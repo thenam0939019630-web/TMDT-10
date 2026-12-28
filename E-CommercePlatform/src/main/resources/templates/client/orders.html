@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đơn hàng của tôi - PCGear Store</title>
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/orders.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current">Đơn hàng của tôi</span>
+            </nav>
+
+            <!-- Flash Messages -->
+            <div th:if="${errorMessage}" class="alert alert-error" style="background-color: #dc2626; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="material-symbols-outlined">error</span>
+                <span th:text="${errorMessage}">Error message</span>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success" style="background-color: #16a34a; color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="material-symbols-outlined">check_circle</span>
+                <span th:text="${successMessage}">Success message</span>
+            </div>
+
+            <!-- Orders Header -->
+            <div class="orders-header">
+                <h1>Đơn hàng của tôi</h1>
+                <div class="order-count">
+                    <span class="material-symbols-outlined">receipt_long</span>
+                    <span th:text="${orders.size()} + ' đơn hàng'">0 đơn hàng</span>
+                </div>
+            </div>
+
+            <!-- Empty Orders -->
+            <div th:if="${orders == null || orders.isEmpty()}" class="empty-orders">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <h2>Chưa có đơn hàng nào</h2>
+                <p>Bạn chưa thực hiện đơn hàng nào</p>
+                <a href="/products" class="btn btn-primary">
+                    <span class="material-symbols-outlined">shopping_bag</span>
+                    Mua sắm ngay
+                </a>
+            </div>
+
+            <!-- Orders List -->
+            <div th:if="${orders != null && !orders.isEmpty()}" class="orders-list">
+                <div th:each="order : ${orders}" class="order-card">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <div class="order-code">
+                                <span class="material-symbols-outlined">tag</span>
+                                <span>Mã đơn: <strong th:text="${order.orderCode}">ORD123</strong></span>
+                            </div>
+                            <div class="order-date">
+                                <span class="material-symbols-outlined">schedule</span>
+                                <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</span>
+                            </div>
+                        </div>
+                        <div class="order-status" th:classappend="${order.paymentStatus}">
+                            <span class="status-icon material-symbols-outlined"
+                                  th:text="${order.paymentStatus == 'PAID' ? 'check_circle' :
+                                           (order.paymentStatus == 'PENDING' ? 'schedule' : 'cancel')}">
+                                schedule
+                            </span>
+                            <span class="status-text"
+                                  th:text="${order.paymentStatus == 'PAID' ? 'Đã thanh toán' :
+                                           (order.paymentStatus == 'PENDING' ? 'Chờ thanh toán' : 'Đã hủy')}">
+                                Trạng thái
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="order-items">
+                        <div th:each="detail : ${order.orderDetails}" class="order-item">
+                            <div class="item-image">
+                                <img th:if="${detail.product.url != null}"
+                                     th:src="${detail.product.url}"
+                                     th:alt="${detail.productNameSnapshot}">
+                                <div th:if="${detail.product.url == null}" class="no-image">
+                                    <span class="material-symbols-outlined">memory</span>
+                                </div>
+                            </div>
+                            <div class="item-details">
+                                <h3 th:text="${detail.productNameSnapshot}">Product Name</h3>
+                                <div class="item-specs">
+                                    <span class="spec-badge" th:if="${detail.product.brand != null}">
+                                        <span class="material-symbols-outlined">verified</span>
+                                        <span th:text="${detail.product.brand.name}"></span>
+                                    </span>
+                                    <span class="spec-badge" th:if="${detail.product.shortSpecs != null and !detail.product.shortSpecs.isEmpty()}">
+                                        <span class="material-symbols-outlined">memory</span>
+                                        <span th:text="${detail.product.shortSpecs}"></span>
+                                    </span>
+                                </div>
+                                <div class="item-quantity">
+                                    Số lượng: <strong th:text="${detail.quantity}">1</strong>
+                                </div>
+                            </div>
+                            <div class="item-price">
+                                <span class="price" th:text="${#numbers.formatDecimal(detail.price * detail.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-footer">
+                        <div class="order-total">
+                            <span>Tổng tiền:</span>
+                            <span class="total-price" th:text="${#numbers.formatDecimal(order.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                        </div>
+                        <div class="order-actions">
+                            <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-detail">
+                                <span class="material-symbols-outlined">visibility</span>
+                                Chi tiết
+                            </a>
+                            <button th:if="${order.paymentStatus == 'PENDING' and order.paymentMethod == 'COD'}"
+                                    type="button"
+                                    class="btn btn-cancel"
+                                    th:onclick="'if(confirm(\'Bạn có chắc muốn hủy đơn hàng này?\')) { document.getElementById(\'cancelForm' + ${order.id} + '\').submit(); }'">
+                                <span class="material-symbols-outlined">cancel</span>
+                                Hủy đơn
+                            </button>
+                            <button th:if="${order.paymentStatus == 'CANCELLED'}"
+                                    type="button"
+                                    class="btn btn-delete"
+                                    th:onclick="'if(confirm(\'Bạn có chắc muốn xóa đơn hàng này?\')) { document.getElementById(\'deleteForm' + ${order.id} + '\').submit(); }'">
+                                <span class="material-symbols-outlined">delete</span>
+                                Xóa đơn
+                            </button>
+                            <form th:if="${order.paymentStatus == 'PENDING' and order.paymentMethod == 'COD'}"
+                                  th:id="'cancelForm' + ${order.id}"
+                                  th:action="@{/orders/{id}/cancel(id=${order.id})}"
+                                  method="post"
+                                  style="display: none;">
+                            </form>
+                            <form th:if="${order.paymentStatus == 'CANCELLED'}"
+                                  th:id="'deleteForm' + ${order.id}"
+                                  th:action="@{/orders/{id}/delete(id=${order.id})}"
+                                  method="post"
+                                  style="display: none;">
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title>Quản lý mã giảm giá</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Danh sách mã giảm giá (Coupon)</h4>
+            <a th:href="@{/admin/coupons/create}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus me-1"></i> Tạo mã giảm giá
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Mô tả</th>
+                        <th>Loại &amp; Giá trị</th>
+                        <th>Đơn tối thiểu</th>
+                        <th>Lượt dùng</th>
+                        <th>Hiệu lực</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${couponList}">
+                        <td><code class="fw-bold" th:text="${c.code}">PCGEAR10</code></td>
+                        <td th:text="${c.description != null ? c.description : '—'}">Mô tả</td>
+                        <td>
+                            <span th:if="${c.discountType == 'PERCENT'}"
+                                  th:text="${#numbers.formatDecimal(c.discountValue, 0, 'COMMA', 0, 'POINT')} + '%'">10%</span>
+                            <span th:if="${c.discountType == 'FIXED'}"
+                                  th:text="${#numbers.formatDecimal(c.discountValue, 0, 'COMMA', 0, 'POINT')} + ' đ'">100,000 đ</span>
+                            <small class="d-block text-muted"
+                                   th:if="${c.maxDiscountAmount != null}"
+                                   th:text="'Tối đa: ' + ${#numbers.formatDecimal(c.maxDiscountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></small>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(c.minOrderAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</td>
+                        <td th:text="${c.usedCount} + ' / ' + ${c.usageLimit != null ? c.usageLimit : '∞'}">0 / 100</td>
+                        <td>
+                            <small th:text="${#temporals.format(c.startDate, 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')}"></small>
+                        </td>
+                        <td>
+                            <span th:if="${c.isActive}" class="badge bg-success-subtle text-success">Hoạt động</span>
+                            <span th:unless="${c.isActive}" class="badge bg-danger-subtle text-danger">Tạm ngưng</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/coupons/detail/{id}(id=${c.id})}" class="btn btn-warning btn-sm">Sửa</a>
+                            <form th:action="@{/admin/coupons/toggle/{id}(id=${c.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm"
+                                        th:text="${c.isActive ? 'Tắt' : 'Bật'}">Tắt</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(couponList)}">
+                        <td colspan="8" class="text-center text-muted py-4">Chưa có mã giảm giá nào.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

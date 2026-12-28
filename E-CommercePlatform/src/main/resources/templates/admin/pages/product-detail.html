@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title>Cập nhật linh kiện</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title mb-0">Cập nhật linh kiện</h4>
+        </div>
+        <div class="card-body">
+            <form id="form-update-product" th:action="@{/admin/products/update/{id}(id=${product.id})}" method="post" th:object="${product}">
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label class="form-label">Tên linh kiện *</label>
+                        <input th:field="*{name}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Mã SKU</label>
+                        <input th:field="*{sku}" class="form-control">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Danh mục *</label>
+                        <select th:field="*{category}" id="categorySelect" class="form-select" required>
+                            <option th:each="cate : ${categoryList}"
+                                    th:value="${cate.id}"
+                                    th:data-code="${cate.code}"
+                                    th:text="${cate.name}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Thương hiệu *</label>
+                        <select th:field="*{brand}" class="form-select" required>
+                            <option th:each="b : ${brandList}"
+                                    th:value="${b.id}"
+                                    th:text="${b.name}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Giá bán (VNĐ) *</label>
+                        <input type="number" step="0.01" min="0.01" th:field="*{price}" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Giá gốc (tùy chọn)</label>
+                        <input type="number" step="0.01" min="0.01" th:field="*{originalPrice}" class="form-control">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Tồn kho *</label>
+                        <input type="number" min="0" th:field="*{stockQuantity}" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Bảo hành (tháng)</label>
+                        <input type="number" min="0" th:field="*{warrantyMonths}" class="form-control">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ảnh đại diện (URL)</label>
+                        <input th:field="*{thumbnailUrl}" class="form-control">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Nổi bật trang chủ</label>
+                        <select th:field="*{isFeatured}" class="form-select">
+                            <option value="false">Bình thường</option>
+                            <option value="true">Nổi bật</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Trạng thái</label>
+                        <select th:field="*{isActive}" class="form-select">
+                            <option value="true">Đang bán</option>
+                            <option value="false">Tạm ngưng</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Thông số tóm tắt</label>
+                    <input th:field="*{shortSpecs}" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mô tả chi tiết</label>
+                    <textarea th:field="*{description}" class="form-control" rows="4"></textarea>
+                </div>
+
+                <!-- Gallery Images -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-semibold">Ảnh thư viện (URL)</label>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addGalleryInput()">+ Thêm URL ảnh</button>
+                    </div>
+                    <div id="galleryContainer">
+                        <div class="input-group input-group-sm mb-2" th:each="img : ${product.images}">
+                            <input type="text" name="galleryUrls" th:value="${img.imageUrl}" class="form-control">
+                            <button type="button" class="btn btn-outline-danger" onclick="this.parentElement.remove()">Xóa</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Specifications -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-semibold">Thông số kỹ thuật chi tiết</label>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addSpecRow()">+ Thêm dòng thông số</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Key (chuẩn)</th>
+                                <th>Tên hiển thị</th>
+                                <th>Giá trị</th>
+                                <th>Đơn vị</th>
+                                <th>Nhóm</th>
+                                <th style="width:60px;"></th>
+                            </tr>
+                            </thead>
+                            <tbody id="specRows">
+                            <tr th:each="spec : ${product.specifications}">
+                                <td><input type="text" name="specKeys" th:value="${spec.specKey}" class="form-control form-control-sm"></td>
+                                <td><input type="text" name="specNames" th:value="${spec.specName}" class="form-control form-control-sm"></td>
+                                <td><input type="text" name="specValues" th:value="${spec.specValue}" class="form-control form-control-sm"></td>
+                                <td><input type="text" name="specUnits" th:value="${spec.specUnit}" class="form-control form-control-sm"></td>
+                                <td><input type="text" name="specGroups" th:value="${spec.specGroup}" class="form-control form-control-sm"></td>
+                                <td><button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('tr').remove()">×</button></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Empty sentinels remain after deleting every dynamic row. -->
+                <input type="hidden" name="specKeys" value="">
+                <input type="hidden" name="galleryUrls" value="">
+                <button type="submit" class="btn btn-primary">Cập nhật</button>
+                <a th:href="@{/admin/products}" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function addSpecRow() {
+            const tr = document.createElement('tr');
+            const names = ['specKeys', 'specNames', 'specValues', 'specUnits', 'specGroups'];
+            names.forEach(name => {
+                const td = document.createElement('td');
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = name;
+                input.className = 'form-control form-control-sm';
+                td.appendChild(input);
+                tr.appendChild(td);
+            });
+            const td = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline-danger btn-sm';
+            btn.textContent = '×';
+            btn.onclick = () => tr.remove();
+            td.appendChild(btn);
+            tr.appendChild(td);
+            document.getElementById('specRows').appendChild(tr);
+        }
+
+        function addGalleryInput() {
+            const div = document.createElement('div');
+            div.className = 'input-group input-group-sm mb-2';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = 'galleryUrls';
+            input.placeholder = 'https://...';
+            input.className = 'form-control';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline-danger';
+            btn.textContent = 'Xóa';
+            btn.onclick = () => div.remove();
+            div.appendChild(input);
+            div.appendChild(btn);
+            document.getElementById('galleryContainer').appendChild(div);
+        }
+    </script>
+</div>
+</body>
+</html>

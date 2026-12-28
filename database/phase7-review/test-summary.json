@@ -1,0 +1,82 @@
+[
+  {
+    "name": "com.group4.ecommerceplatform.ApplicationTests",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.184"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase2RegressionTests",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.578"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase3RegressionTests",
+    "tests": "11",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.257"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase3SecurityTests",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "1.414"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase4StorefrontTests",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.651"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase5AdminRegressionTests",
+    "tests": "12",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.187"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase5AdminTests",
+    "tests": "14",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "1.066"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase6FeatureTests",
+    "tests": "10",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "5.14"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase6RegressionTests",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.24"
+  },
+  {
+    "name": "com.group4.ecommerceplatform.Phase7EndToEndSmokeTests",
+    "tests": "11",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.739"
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "id": "296b13fd-4abe-4c71-bc2e-169a9260118d",
+  "ok": true,
+  "result": {
+    "clicked": {
+      "x": 360,
+      "y": 400,
+      "button": "left",
+      "adjusted": false,
+      "handled": false
+    },
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "  - button \"Mở menu điều hướng\" [expanded=false, ref=e534]",
+          "    - StaticText \"menu\"",
+          "  - link \"PCGear Store PCGear Store\" [ref=e535]",
+          "    - image \"PCGear Store\"",
+          "    - StaticText \"PCGear Store\"",
+          "  - link \"shopping_cart 0\" [ref=e536]",
+          "    - StaticText \"shopping_cart\"",
+          "    - StaticText \"0\"",
+          "  - button \"Tài khoản\" [expanded=false, ref=e551]",
+          "    - StaticText \"person\""
+        ],
+        "removedLines": 42,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "c761f68d-55ce-4f07-a42e-cbbc262be204"
+  }
+}

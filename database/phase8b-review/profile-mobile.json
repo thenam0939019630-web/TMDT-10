@@ -1,0 +1,18 @@
+{
+  "url": "http://localhost:8080/account/profile",
+  "width": 375,
+  "scrollWidth": 375,
+  "bodyWidth": 375,
+  "demoNote": false,
+  "forms": [
+    {
+      "action": "/account/profile",
+      "csrf": true
+    },
+    {
+      "action": "/account/change-password",
+      "csrf": true
+    }
+  ],
+  "overflow": []
+}

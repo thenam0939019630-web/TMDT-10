@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>Chính Sách Bảo Hành - PCGear Store</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/pcgear-logo.svg}">
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/info-pages.css}">
+</head>
+<body>
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <main class="info-main">
+        <div class="info-container">
+            <p class="info-hint">PCGear Store là đồ án minh họa; thông tin cửa hàng và chính sách dưới đây là nội dung demo, không phải cam kết dịch vụ thương mại thực tế.</p>
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current">Chính sách bảo hành</span>
+            </nav>
+
+            <div class="policy-tabs">
+                <a href="/policies/warranty" class="policy-tab active">Chính sách bảo hành</a>
+                <a href="/policies/return" class="policy-tab">Chính sách đổi trả</a>
+                <a href="/policies/shipping" class="policy-tab">Vận chuyển &amp; Thanh toán</a>
+            </div>
+
+            <section class="info-hero">
+                <div class="info-badge">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">shield</span>
+                    <span>Bảo Hành Chính Hãng</span>
+                </div>
+                <h1>Chính Sách Bảo Hành Linh Kiện PC</h1>
+                <p>Mọi linh kiện bán ra tại PCGear Store đều có mã SKU rõ ràng, được bảo hành theo tiêu chuẩn chính hãng của nhà sản xuất từ 12 đến 120 tháng.</p>
+            </section>
+
+            <section class="info-card" style="margin-bottom: 1.5rem;">
+                <h2>
+                    <span class="material-symbols-outlined">schedule</span>
+                    Thời Hạn Bảo Hành Theo Nhóm Linh Kiện
+                </h2>
+                <div class="policy-table-wrap">
+                    <table class="policy-table">
+                        <thead>
+                            <tr>
+                                <th>Nhóm linh kiện</th>
+                                <th>Thời hạn bảo hành tiêu chuẩn</th>
+                                <th>Hình thức tiếp nhận</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>CPU, GPU/VGA, Mainboard, RAM</td><td>36 tháng chính hãng</td><td>Kiểm tra lỗi NSX, đổi mới hoặc gửi TTBH hãng</td></tr>
+                            <tr><td>SSD NVMe / SATA</td><td>36 – 60 tháng (theo TBW hãng)</td><td>Đổi mới tương đương theo quy định hãng</td></tr>
+                            <tr><td>Nguồn máy tính (PSU)</td><td>60 – 120 tháng (80 Plus Bronze/Gold)</td><td>Đổi mới nguồn tương đương hoặc bảo hành hãng</td></tr>
+                            <tr><td>Tản nhiệt khí / Tản nước AIO</td><td>24 – 72 tháng</td><td>Bảo hành bơm, quạt và linh kiện kèm theo</td></tr>
+                            <tr><td>Ổ cứng HDD, Vỏ Case, Phụ kiện</td><td>12 – 24 tháng</td><td>Bảo hành theo tem &amp; mã đơn hàng PCGear Store</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="info-grid-2">
+                <article class="info-card">
+                    <h2>
+                        <span class="material-symbols-outlined">check_circle</span>
+                        Điều Kiện Được Bảo Hành
+                    </h2>
+                    <ul class="info-list">
+                        <li>Sản phẩm còn trong thời hạn bảo hành tính từ ngày giao hàng thành công.</li>
+                        <li>Tem bảo hành PCGear Store / tem nhà phân phối và số Serial Number (S/N) còn nguyên vẹn, rõ chữ.</li>
+                        <li>Lỗi kỹ thuật phát sinh từ nhà sản xuất trong quá trình sử dụng đúng quy cách.</li>
+                    </ul>
+                </article>
+
+                <article class="info-card">
+                    <h2>
+                        <span class="material-symbols-outlined">cancel</span>
+                        Trường Hợp Từ Chối Bảo Hành
+                    </h2>
+                    <ul class="info-list">
+                        <li>Sản phẩm bị cong chân socket/pin CPU, cháy nổ mạch, vào chất lỏng hoặc hư hỏng vật lý do va đập.</li>
+                        <li>Tự ý tháo mở, sửa chữa hoặc can thiệp BIOS/firmware làm hỏng phần cứng.</li>
+                        <li>Sử dụng nguồn điện không ổn định hoặc lắp đặt sai quy cách gây chập cháy.</li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+</body>
+</html>

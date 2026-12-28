@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title>Thêm linh kiện mới</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title mb-0">Thêm linh kiện mới</h4>
+        </div>
+        <div class="card-body">
+            <form id="form-create-product" th:action="@{/admin/products}" method="post" th:object="${product}">
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label class="form-label">Tên linh kiện *</label>
+                        <input th:field="*{name}" class="form-control" required placeholder="VD: Intel Core i5-14600K">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Mã SKU (tự tạo nếu để trống)</label>
+                        <input th:field="*{sku}" class="form-control" placeholder="VD: CPU-INT-14600K">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Danh mục *</label>
+                        <select th:field="*{category}" id="categorySelect" class="form-select" required>
+                            <option th:each="cate : ${categoryList}"
+                                    th:value="${cate.id}"
+                                    th:data-code="${cate.code}"
+                                    th:text="${cate.name}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Thương hiệu *</label>
+                        <select th:field="*{brand}" class="form-select" required>
+                            <option th:each="b : ${brandList}"
+                                    th:value="${b.id}"
+                                    th:text="${b.name}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Giá bán (VNĐ) *</label>
+                        <input type="number" step="0.01" min="0.01" th:field="*{price}" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Giá gốc (tùy chọn)</label>
+                        <input type="number" step="0.01" min="0.01" th:field="*{originalPrice}" class="form-control">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Tồn kho *</label>
+                        <input type="number" min="0" th:field="*{stockQuantity}" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Bảo hành (tháng)</label>
+                        <input type="number" min="0" name="warrantyMonths" class="form-control"
+                               th:value="${product.warrantyMonths != null ? product.warrantyMonths : 36}">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ảnh đại diện (URL)</label>
+                        <input th:field="*{thumbnailUrl}" class="form-control" placeholder="https://...">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Nổi bật trang chủ</label>
+                        <select th:field="*{isFeatured}" class="form-select">
+                            <option value="false">Bình thường</option>
+                            <option value="true">Nổi bật</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Trạng thái</label>
+                        <select th:field="*{isActive}" class="form-select">
+                            <option value="true">Đang bán</option>
+                            <option value="false">Tạm ngưng</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Thông số tóm tắt</label>
+                    <input th:field="*{shortSpecs}" class="form-control" placeholder="VD: LGA1700 | 14C/20T | Boost 5.3 GHz | TDP 125W">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mô tả chi tiết</label>
+                    <textarea th:field="*{description}" class="form-control" rows="4" placeholder="Mô tả linh kiện"></textarea>
+                </div>
+
+                <!-- Gallery Images -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-semibold">Ảnh thư viện bổ sung (URL)</label>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addGalleryInput()">+ Thêm URL ảnh</button>
+                    </div>
+                    <div id="galleryContainer"></div>
+                </div>
+
+                <!-- Dynamic Specifications -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-semibold">Thông số kỹ thuật chi tiết</label>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-info btn-sm" onclick="applyCategoryPreset()">Gợi ý theo danh mục</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addSpecRow()">+ Thêm dòng thông số</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Key (chuẩn)</th>
+                                <th>Tên hiển thị</th>
+                                <th>Giá trị</th>
+                                <th>Đơn vị</th>
+                                <th>Nhóm</th>
+                                <th style="width:60px;"></th>
+                            </tr>
+                            </thead>
+                            <tbody id="specRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Empty sentinels remain after deleting every dynamic row. -->
+                <input type="hidden" name="specKeys" value="">
+                <input type="hidden" name="galleryUrls" value="">
+                <button type="submit" class="btn btn-primary">Tạo linh kiện</button>
+                <a th:href="@{/admin/products}" class="btn btn-secondary">Hủy</a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const PRESETS = {
+            CPU: [
+                ['socket', 'Socket', '', '', 'Tương thích'],
+                ['cores_threads', 'Số nhân / Số luồng', '', '', 'Hiệu năng'],
+                ['boost_clock', 'Xung nhịp tối đa', '', 'GHz', 'Hiệu năng'],
+                ['tdp_watt', 'Công suất tiêu thụ', '', 'W', 'Tương thích'],
+                ['ram_type', 'Chuẩn RAM hỗ trợ', '', '', 'Tương thích']
+            ],
+            GPU: [
+                ['vram', 'Dung lượng VRAM', '', 'GB', 'Hiệu năng'],
+                ['vram_type', 'Chuẩn bộ nhớ', '', '', 'Hiệu năng'],
+                ['tdp_watt', 'Công suất tiêu thụ', '', 'W', 'Tương thích'],
+                ['recommended_psu_watt', 'Nguồn khuyến nghị', '', 'W', 'Tương thích'],
+                ['gpu_length_mm', 'Chiều dài card', '', 'mm', 'Kích thước']
+            ],
+            MAINBOARD: [
+                ['socket', 'Socket', '', '', 'Tương thích'],
+                ['chipset', 'Chipset', '', '', 'Hiệu năng'],
+                ['ram_type', 'Chuẩn RAM hỗ trợ', '', '', 'Tương thích'],
+                ['form_factor', 'Kích thước chuẩn', '', '', 'Tương thích'],
+                ['m2_slots', 'Số khe M.2 NVMe', '', '', 'Kết nối']
+            ],
+            RAM: [
+                ['ram_type', 'Chuẩn RAM', '', '', 'Tương thích'],
+                ['capacity_gb', 'Dung lượng', '', 'GB', 'Hiệu năng'],
+                ['ram_bus', 'Tốc độ Bus', '', 'MHz', 'Hiệu năng'],
+                ['cas_latency', 'Độ trễ CAS', '', '', 'Hiệu năng']
+            ],
+            SSD: [
+                ['capacity_gb', 'Dung lượng', '', 'GB', 'Lưu trữ'],
+                ['interface', 'Chuẩn giao tiếp', '', '', 'Tương thích'],
+                ['read_speed', 'Tốc độ đọc tối đa', '', 'MB/s', 'Hiệu năng'],
+                ['write_speed', 'Tốc độ ghi tối đa', '', 'MB/s', 'Hiệu năng']
+            ],
+            PSU: [
+                ['psu_wattage', 'Công suất thực', '', 'W', 'Tương thích'],
+                ['efficiency_rating', 'Chuẩn hiệu suất', '', '', 'Hiệu năng'],
+                ['modular_type', 'Kiểu dây cáp', '', '', 'Thiết kế']
+            ],
+            CASE: [
+                ['supported_form_factors', 'Mainboard hỗ trợ', '', '', 'Tương thích'],
+                ['max_gpu_length_mm', 'Chiều dài GPU tối đa', '', 'mm', 'Kích thước'],
+                ['max_cooler_height_mm', 'Chiều cao tản khí max', '', 'mm', 'Kích thước']
+            ],
+            COOLER: [
+                ['cooler_type', 'Loại tản nhiệt', '', '', 'Thiết kế'],
+                ['supported_sockets', 'Socket hỗ trợ', '', '', 'Tương thích'],
+                ['cooler_height_mm', 'Chiều cao tản', '', 'mm', 'Kích thước'],
+                ['tdp_support_watt', 'TDP hỗ trợ tối đa', '', 'W', 'Hiệu năng']
+            ]
+        };
+
+        function addSpecRow(k = '', n = '', v = '', u = '', g = '') {
+            const tr = document.createElement('tr');
+            const fields = [
+                ['specKeys', k, 'VD: socket'],
+                ['specNames', n, 'VD: Socket'],
+                ['specValues', v, 'VD: AM5'],
+                ['specUnits', u, 'VD: W, GB, mm'],
+                ['specGroups', g, 'VD: Tương thích']
+            ];
+            fields.forEach(([name, val, ph]) => {
+                const td = document.createElement('td');
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = name;
+                input.value = val;
+                input.placeholder = ph;
+                input.className = 'form-control form-control-sm';
+                td.appendChild(input);
+                tr.appendChild(td);
+            });
+            const actionTd = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline-danger btn-sm';
+            btn.textContent = '×';
+            btn.onclick = () => tr.remove();
+            actionTd.appendChild(btn);
+            tr.appendChild(actionTd);
+            document.getElementById('specRows').appendChild(tr);
+        }
+
+        function applyCategoryPreset() {
+            const select = document.getElementById('categorySelect');
+            const code = select.options[select.selectedIndex]?.getAttribute('data-code');
+            const list = PRESETS[code];
+            if (!list) {
+                addSpecRow();
+                return;
+            }
+            const tbody = document.getElementById('specRows');
+            tbody.innerHTML = '';
+            list.forEach(row => addSpecRow(row[0], row[1], row[2], row[3], row[4]));
+        }
+
+        function addGalleryInput(url = '') {
+            const div = document.createElement('div');
+            div.className = 'input-group input-group-sm mb-2';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = 'galleryUrls';
+            input.value = url;
+            input.placeholder = 'https://...';
+            input.className = 'form-control';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline-danger';
+            btn.textContent = 'Xóa';
+            btn.onclick = () => div.remove();
+            div.appendChild(input);
+            div.appendChild(btn);
+            document.getElementById('galleryContainer').appendChild(div);
+        }
+    </script>
+</div>
+</body>
+</html>

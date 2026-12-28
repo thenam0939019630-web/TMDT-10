@@ -1,0 +1,11 @@
+{
+  "id": "42fdd15f-ff8d-4ef8-9f4b-bb370866687c",
+  "ok": true,
+  "result": {
+    "result": "{\"open\":true,\"expanded\":\"true\",\"visibility\":\"visible\"}",
+    "origin": "http://localhost:8080/products/30"
+  },
+  "_meta": {
+    "runtimeId": "c761f68d-55ce-4f07-a42e-cbbc262be204"
+  }
+}

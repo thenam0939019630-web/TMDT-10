@@ -1,0 +1,1 @@
+PASS: checkout coupon input, submit, CSRF, remove, and stale response checks

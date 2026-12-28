@@ -1,0 +1,50 @@
+{
+  "id": "473e6446-8819-4fa5-b3c1-c5cc3f1c4985",
+  "ok": true,
+  "result": {
+    "url": "http://localhost:8080/auth/login",
+    "title": "Đăng Nhập - PCGear Store",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- generic",
+          "  - generic",
+          "    - StaticText \"PCGear Store\"",
+          "    - heading \"Chào Mừng Trở Lại\" [level=1, ref=e61]",
+          "    - paragraph",
+          "      - StaticText \"Đăng nhập để mua sắm linh kiện PC và quản lý đơn hàng\"",
+          "    - form",
+          "      - LabelText",
+          "        - StaticText \"Địa Chỉ Email\"",
+          "      - textbox \"Địa Chỉ Email\" [required, ref=e68]",
+          "      - LabelText",
+          "        - StaticText \"Mật Khẩu\"",
+          "      - link \"Hỗ trợ tài khoản\" [ref=e64]",
+          "      - textbox \"Mật Khẩu\" [required, ref=e69]",
+          "      - checkbox \"Ghi nhớ đăng nhập\" [checked=false, ref=e65]",
+          "      - button \"Đăng Nhập\" [ref=e66]",
+          "    - StaticText \"HOẶC\"",
+          "    - paragraph",
+          "      - StaticText \"Chưa có tài khoản? \"",
+          "      - link \"Đăng ký ngay\" [ref=e67]",
+          "    - link \"Trang Chủ\" [ref=e62]",
+          "    - StaticText \"•\"",
+          "    - link \"Linh Kiện PC\" [ref=e63]"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      },
+      "authNotice": {
+        "kind": "sign-in-page",
+        "httpStatus": 200,
+        "profileId": "default",
+        "profileLabel": "Default"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "c761f68d-55ce-4f07-a42e-cbbc262be204"
+  }
+}

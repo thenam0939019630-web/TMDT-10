@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - PCGear Store</title>
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/cart.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <a href="/products">Sản phẩm</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current">Giỏ hàng</span>
+            </nav>
+
+            <!-- Empty Cart -->
+            <div th:if="${cartItems == null || cartItems.isEmpty()}" class="empty-cart">
+                <span class="material-symbols-outlined">shopping_cart</span>
+                <h2>Giỏ hàng trống</h2>
+                <p>Bạn chưa có sản phẩm nào trong giỏ hàng</p>
+                <a href="/products" class="btn btn-primary">
+                    <span class="material-symbols-outlined">shopping_bag</span>
+                    Tiếp tục mua sắm
+                </a>
+            </div>
+
+            <!-- Cart Content -->
+            <div th:if="${cartItems != null && !cartItems.isEmpty()}" class="cart-content">
+                <div class="cart-header">
+                    <h1>Giỏ hàng của bạn</h1>
+                    <span class="item-count" th:text="${itemCount} + ' sản phẩm'">0 sản phẩm</span>
+                </div>
+
+                <div class="cart-layout">
+                    <!-- Cart Items -->
+                    <div class="cart-items">
+                        <div th:each="item : ${cartItems}" class="cart-item">
+                            <div class="item-image">
+                                <img th:if="${item.product.url != null}"
+                                     th:src="${item.product.url}"
+                                     th:alt="${item.product.name}">
+                                <div th:if="${item.product.url == null}" class="no-image">
+                                    <span class="material-symbols-outlined">memory</span>
+                                </div>
+                            </div>
+
+                            <div class="item-details">
+                                <h3 class="item-name">
+                                    <a th:href="@{/products/{id}(id=${item.product.id})}"
+                                       th:text="${item.product.name}">Product Name</a>
+                                </h3>
+
+                                <div class="item-specs">
+                                    <span class="spec-badge" th:if="${item.product.brand != null}">
+                                        <span class="material-symbols-outlined">verified</span>
+                                        <span th:text="${item.product.brand.name}"></span>
+                                    </span>
+                                    <span class="spec-badge" th:if="${item.product.shortSpecs != null and !item.product.shortSpecs.isEmpty()}">
+                                        <span class="material-symbols-outlined">memory</span>
+                                        <span th:text="${item.product.shortSpecs}"></span>
+                                    </span>
+                                </div>
+
+                                <div class="item-price">
+                                    <span class="price" th:text="${#numbers.formatDecimal(item.product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                </div>
+                            </div>
+
+                            <div class="item-actions">
+                                <form th:action="@{/cart/update}" method="post" class="quantity-form">
+                                    <input type="hidden" name="productId" th:value="${item.product.id}">
+                                    <div class="quantity-control">
+                                        <button type="button" class="qty-btn" onclick="decreaseQty(this)">
+                                            <span class="material-symbols-outlined">remove</span>
+                                        </button>
+                                        <input type="number"
+                                               name="quantity"
+                                               th:value="${item.quantity}"
+                                               min="1"
+                                               th:max="${item.product.stockQuantity}"
+                                               class="qty-input"
+                                               onchange="this.form.submit()">
+                                        <button type="button" class="qty-btn" onclick="increaseQty(this)">
+                                            <span class="material-symbols-outlined">add</span>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <div class="item-subtotal">
+                                    <span class="subtotal-label">Tổng:</span>
+                                    <span class="subtotal-price" th:text="${#numbers.formatDecimal(item.product.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                </div>
+
+                                <form th:action="@{/cart/remove/{productId}(productId=${item.product.id})}"
+                                      method="post"
+                                      class="remove-form">
+                                    <button type="submit" class="btn-remove">
+                                        <span class="material-symbols-outlined">delete</span>
+                                        Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cart Summary -->
+                    <div class="cart-summary">
+                        <h2>Tóm tắt đơn hàng</h2>
+
+                        <div class="summary-row">
+                            <span>Tạm tính (<span th:text="${itemCount}">0</span> sản phẩm)</span>
+                            <span class="summary-price" th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Phí vận chuyển</span>
+                            <span class="summary-price">Miễn phí</span>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-row summary-total">
+                            <span>Tổng cộng</span>
+                            <span class="total-price" th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                        </div>
+
+                        <a href="/cart/checkout" class="btn btn-checkout">
+                            <span class="material-symbols-outlined">shopping_bag</span>
+                            Thanh toán
+                        </a>
+
+                        <a href="/products" class="btn btn-continue">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                            Tiếp tục mua sắm
+                        </a>
+
+                        <form th:action="@{/cart/clear}" method="post" class="clear-cart-form">
+                            <button type="submit" class="btn btn-clear" onclick="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')">
+                                <span class="material-symbols-outlined">delete_sweep</span>
+                                Xóa tất cả
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+
+    <script>
+        function decreaseQty(btn) {
+            const input = btn.parentElement.querySelector('.qty-input');
+            const currentValue = parseInt(input.value);
+            if (currentValue > 1) {
+                input.value = currentValue - 1;
+                input.form.submit();
+            }
+        }
+
+        function increaseQty(btn) {
+            const input = btn.parentElement.querySelector('.qty-input');
+            const currentValue = parseInt(input.value);
+            const maxValue = parseInt(input.max);
+            if (currentValue < maxValue) {
+                input.value = currentValue + 1;
+                input.form.submit();
+            }
+        }
+    </script>
+</body>
+</html>

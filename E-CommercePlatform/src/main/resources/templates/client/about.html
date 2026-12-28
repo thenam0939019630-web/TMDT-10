@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>Giới Thiệu - PCGear Store</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/pcgear-logo.svg}">
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/info-pages.css}">
+</head>
+<body>
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <main class="info-main">
+        <div class="info-container">
+            <p class="info-hint">PCGear Store là đồ án minh họa; thông tin cửa hàng và chính sách dưới đây là nội dung demo, không phải cam kết dịch vụ thương mại thực tế.</p>
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current">Giới thiệu</span>
+            </nav>
+
+            <section class="info-hero">
+                <div class="info-badge">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">storefront</span>
+                    <span>Về PCGear Store</span>
+                </div>
+                <h1>Hệ Thống Thương Mại Điện Tử Chuyên Linh Kiện Máy Tính Chính Hãng</h1>
+                <p>PCGear Store mang đến trải nghiệm chọn mua linh kiện PC minh bạch thông số kỹ thuật, kiểm tra tương thích phần cứng tự động (Socket, RAM DDR4/DDR5, Form Factor, kích thước GPU và công suất PSU) cùng chính sách bảo hành chính hãng lên đến 120 tháng.</p>
+            </section>
+
+            <div class="info-grid-3">
+                <div class="stat-tile">
+                    <span class="material-symbols-outlined">category</span>
+                    <div class="stat-tile-value" th:text="${categoryCount} + ' Danh Mục'">10 Danh Mục</div>
+                    <div class="stat-tile-label">Đầy đủ CPU, GPU, Mainboard, RAM, SSD, HDD, PSU, Case, Cooler &amp; Phụ kiện</div>
+                </div>
+                <div class="stat-tile">
+                    <span class="material-symbols-outlined">verified</span>
+                    <div class="stat-tile-value" th:text="${brandCount} + ' Thương Hiệu'">18 Thương Hiệu</div>
+                    <div class="stat-tile-label">Thương hiệu trong danh mục: Intel, AMD, ASUS, MSI, Gigabyte, Corsair, Samsung, Seasonic, NZXT...</div>
+                </div>
+                <div class="stat-tile">
+                    <span class="material-symbols-outlined">inventory_2</span>
+                    <div class="stat-tile-value" th:text="${productCount} + '+ Linh Kiện'">30+ Linh Kiện</div>
+                    <div class="stat-tile-label">Chuẩn hóa thông số kỹ thuật, công khai mã SKU &amp; tồn kho thời gian thực</div>
+                </div>
+            </div>
+
+            <div class="info-grid-2">
+                <article class="info-card">
+                    <h2>
+                        <span class="material-symbols-outlined">workspace_premium</span>
+                        Giá Trị Cốt Lõi
+                    </h2>
+                    <ul class="info-list">
+                        <li><strong>100% linh kiện chính hãng:</strong> Đầy đủ tem phân phối, số serial và chế độ bảo hành minh bạch từ 12 đến 120 tháng.</li>
+                        <li><strong>Công cụ PC Builder thông minh:</strong> Kiểm tra tương thích tự động theo thông số chuẩn trước khi đặt mua, giảm rủi ro lắp sai chuẩn phần cứng.</li>
+                        <li><strong>Đóng gói chống tĩnh điện &amp; chống sốc:</strong> Quy trình kiểm hàng và đóng gói chuyên dụng cho linh kiện điện tử nhạy cảm.</li>
+                        <li><strong>Hỗ trợ kỹ thuật tận tâm:</strong> Chat trực tiếp với kỹ thuật viên và trợ lý tư vấn linh kiện ngay trên website.</li>
+                    </ul>
+                </article>
+
+                <article class="info-card">
+                    <h2>
+                        <span class="material-symbols-outlined">location_on</span>
+                        Showroom &amp; Trung Tâm Kỹ Thuật
+                    </h2>
+                    <p>Khách hàng có thể đến trực tiếp showroom để xem linh kiện, nhận tư vấn cấu hình Gaming / Đồ họa / Lập trình hoặc gửi bảo hành trực tiếp.</p>
+                    <div class="contact-detail-list">
+                        <div class="contact-detail-row">
+                            <span class="material-symbols-outlined">pin_drop</span>
+                            <div>
+                                <strong>Địa chỉ Showroom</strong>
+                                <span>165 Võ Văn Ngân, Phường Linh Chiểu, TP. Thủ Đức, TP. Hồ Chí Minh</span>
+                            </div>
+                        </div>
+                        <div class="contact-detail-row">
+                            <span class="material-symbols-outlined">schedule</span>
+                            <div>
+                                <strong>Giờ làm việc</strong>
+                                <span>Thứ 2 – Thứ 7: 08:00 – 17:00 (Nghỉ Chủ Nhật &amp; ngày lễ)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                        <a href="/pc-builder" class="btn-info-primary">
+                            <span class="material-symbols-outlined">build</span>
+                            Thử Công Cụ Build PC
+                        </a>
+                        <a href="/contact" class="policy-tab" style="display: inline-flex; align-items: center;">Liên hệ tư vấn</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+</body>
+</html>

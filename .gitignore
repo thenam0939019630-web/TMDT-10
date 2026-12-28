@@ -1,0 +1,9 @@
+E-CommercePlatform/Code-Explanation-QA-Guide.txt
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-secret.properties
+.DS_Store
+
+**/target/

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Footer</title>
+</head>
+<body>
+    <!-- Footer Fragment -->
+    <footer class="site-footer" th:fragment="footer">
+        <div class="footer-main">
+            <div class="footer-content">
+                <!-- Brand Section -->
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <img th:src="@{/images/brand/pcgear-logo.svg}" alt="PCGear Store" class="brand-logo-img" width="32" height="32">
+                        <span class="footer-brand-name">PCGear Store</span>
+                    </div>
+                    <p class="footer-description">
+                        Hệ thống thương mại điện tử chuyên cung cấp linh kiện máy tính chính hãng: CPU, GPU, Mainboard, RAM, SSD, HDD, PSU, Case, Tản nhiệt và Phụ kiện PC.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="footer-section">
+                    <h4>Linh Kiện &amp; Dịch Vụ</h4>
+                    <div class="footer-links">
+                        <a href="/products" class="footer-link">Tất Cả Linh Kiện</a>
+                        <a href="/pc-builder" class="footer-link">Build PC Tương Thích</a>
+                        <a href="/products?sort=featured" class="footer-link">Linh Kiện Nổi Bật</a>
+                        <a href="/about" class="footer-link">Giới Thiệu PCGear Store</a>
+                        <a href="/contact" class="footer-link">Liên Hệ &amp; Hỗ Trợ</a>
+                    </div>
+                </div>
+
+                <!-- Policies -->
+                <div class="footer-section">
+                    <h4>Chính Sách</h4>
+                    <div class="footer-links">
+                        <a href="/policies/warranty" class="footer-link">Chính Sách Bảo Hành</a>
+                        <a href="/policies/return" class="footer-link">Chính Sách Đổi Trả</a>
+                        <a href="/policies/shipping" class="footer-link">Vận Chuyển &amp; Thanh Toán</a>
+                        <a href="/account/profile" class="footer-link">Hồ Sơ &amp; Địa Chỉ</a>
+                        <a href="/orders" class="footer-link">Tra Cứu Đơn Hàng</a>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="footer-section">
+                    <h4>Liên Hệ PCGear Store</h4>
+                    <div class="contact-item">
+                        <span class="material-symbols-outlined">location_on</span>
+                        <span>165 Võ Văn Ngân, TP. Thủ Đức, TP.HCM</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="material-symbols-outlined">schedule</span>
+                        <span>Thứ 2 – Thứ 7: 08:00 – 17:00</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="material-symbols-outlined">mail</span>
+                        <span>support@pcgear.vn</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="footer-bottom">
+                <p class="copyright">© 2026 PCGear Store. All rights reserved.</p>
+                <div class="footer-bottom-links">
+                    <a href="/about" class="footer-bottom-link">Giới Thiệu</a>
+                    <a href="/policies/warranty" class="footer-bottom-link">Bảo Hành</a>
+                    <a href="/policies/return" class="footer-bottom-link">Đổi Trả</a>
+                    <a href="/policies/shipping" class="footer-bottom-link">Vận Chuyển</a>
+                    <a href="/contact" class="footer-bottom-link">Liên Hệ</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

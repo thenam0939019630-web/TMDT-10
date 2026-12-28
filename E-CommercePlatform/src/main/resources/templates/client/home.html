@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>PCGear Store - Linh Kiện Máy Tính Chính Hãng</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/pcgear-logo.svg}">
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/products.css}">
+    <link rel="stylesheet" th:href="@{/client/home.css}">
+    <link rel="stylesheet" th:href="@{/client/chat-ai.css}">
+    <link rel="stylesheet" th:href="@{/client/chat-admin.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <main class="home-main">
+        <div class="home-container">
+            <!-- Hero Banner -->
+            <section class="hero-banner">
+                <div class="hero-card">
+                    <div>
+                        <div class="hero-badge">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">bolt</span>
+                            <span>PCGear Store — Chuyên Linh Kiện PC Chính Hãng</span>
+                        </div>
+                        <h1 class="hero-title">
+                            Nâng cấp cấu hình <span>PC tối thượng</span> theo cách của bạn
+                        </h1>
+                        <p class="hero-subtitle">
+                            Đầy đủ CPU, Card đồ họa GPU, Mainboard, RAM DDR4/DDR5, SSD NVMe, Nguồn ATX 3.0,
+                            Vỏ Case và Tản nhiệt từ các thương hiệu hàng đầu thế giới. Bảo hành chính hãng lên tới 120 tháng.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="/products" class="hero-btn-primary">
+                                <span class="material-symbols-outlined">shopping_bag</span>
+                                Khám Phá Linh Kiện
+                            </a>
+                            <a href="/pc-builder" class="hero-btn-secondary">
+                                <span class="material-symbols-outlined">build</span>
+                                Build PC &amp; Kiểm Tra Tương Thích
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual-column">
+                        <div class="hero-visual-frame">
+                            <img th:src="@{/images/brand/hero-pcgear-rig.jpg}"
+                                 alt="Dàn PC Gaming tùy biến tại PCGear Store"
+                                 class="hero-visual-img">
+                            <div class="hero-visual-caption">
+                                <span class="material-symbols-outlined">verified</span>
+                                <span>Kiểm tra tương thích Socket • DDR4/DDR5 • PSU tự động</span>
+                            </div>
+                        </div>
+
+                        <div class="hero-stats">
+                            <div class="hero-stat-box">
+                                <span class="material-symbols-outlined">category</span>
+                                <div class="hero-stat-value" th:text="${categories.size()} + ' Nhóm'">10 Nhóm</div>
+                                <div class="hero-stat-label">Danh mục linh kiện chuẩn</div>
+                            </div>
+                            <div class="hero-stat-box">
+                                <span class="material-symbols-outlined">verified</span>
+                                <div class="hero-stat-value" th:text="${brands.size()} + '+ Hãng'">18+ Hãng</div>
+                                <div class="hero-stat-label">Thương hiệu chính hãng</div>
+                            </div>
+                            <div class="hero-stat-box">
+                                <span class="material-symbols-outlined">shield</span>
+                                <div class="hero-stat-value">12–120 Tháng</div>
+                                <div class="hero-stat-label">Bảo hành minh bạch</div>
+                            </div>
+                            <div class="hero-stat-box">
+                                <span class="material-symbols-outlined">support_agent</span>
+                                <div class="hero-stat-value">Tư Vấn 1:1</div>
+                                <div class="hero-stat-label">Hỗ trợ tương thích linh kiện</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories Section -->
+            <section class="home-section" th:if="${categories != null && !categories.isEmpty()}">
+                <div class="section-header">
+                    <h2 class="section-heading">Danh Mục Linh Kiện</h2>
+                    <a href="/products" class="section-link">
+                        Xem tất cả linh kiện
+                        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+                    </a>
+                </div>
+                <div class="category-grid">
+                    <a th:each="cate : ${categories}"
+                       th:href="@{/products(category=${cate.id})}"
+                       class="category-card">
+                        <div class="category-icon">
+                            <span class="material-symbols-outlined"
+                                  th:text="${cate.icon != null && !cate.icon.isEmpty() ? cate.icon : 'memory'}">memory</span>
+                        </div>
+                        <div>
+                            <div class="category-name" th:text="${cate.name}">Danh mục</div>
+                            <div class="category-desc" th:text="${cate.description}">Mô tả danh mục</div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Featured Products Section -->
+            <section class="home-section" th:if="${featuredProducts != null && !featuredProducts.isEmpty()}">
+                <div class="section-header">
+                    <h2 class="section-heading">Linh Kiện Nổi Bật</h2>
+                    <a href="/products?sort=featured" class="section-link">
+                        Xem thêm
+                        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
+                    </a>
+                </div>
+
+                <div class="product-grid">
+                    <div th:each="product : ${featuredProducts}" class="product-card">
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="product-link">
+                            <div class="product-image">
+                                <img th:if="${product.thumbnailUrl != null && !product.thumbnailUrl.isEmpty()}"
+                                     th:src="${product.thumbnailUrl}"
+                                     th:alt="${product.name}">
+                                <div th:if="${product.thumbnailUrl == null || product.thumbnailUrl.isEmpty()}" class="no-image">
+                                    <span class="material-symbols-outlined" style="font-size: 72px;">memory</span>
+                                </div>
+                            </div>
+
+                            <div class="product-info">
+                                <h3 class="product-name" th:text="${product.name}">Tên linh kiện</h3>
+
+                                <div class="product-specs">
+                                    <span class="spec-item" th:if="${product.brand != null}">
+                                        <span class="material-symbols-outlined">verified</span>
+                                        <span th:text="${product.brand.name}">Brand</span>
+                                    </span>
+                                    <span class="spec-item" th:if="${product.category != null}">
+                                        <span class="material-symbols-outlined">category</span>
+                                        <span th:text="${product.category.name}">Category</span>
+                                    </span>
+                                    <span class="spec-item" th:if="${product.warrantyMonths != null}">
+                                        <span class="material-symbols-outlined">shield</span>
+                                        <span th:text="'BH ' + ${product.warrantyMonths} + 'T'">BH 36T</span>
+                                    </span>
+                                </div>
+
+                                <div class="product-specs-secondary" th:if="${product.shortSpecs != null && !product.shortSpecs.isEmpty()}">
+                                    <span class="spec-item">
+                                        <span class="material-symbols-outlined">tune</span>
+                                        <span th:text="${product.shortSpecs}">Thông số</span>
+                                    </span>
+                                </div>
+
+                                <div class="product-price-section">
+                                    <div class="price-row">
+                                        <div class="current-price"
+                                             th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                            0đ
+                                        </div>
+                                        <span class="original-price"
+                                              th:if="${product.originalPrice != null && product.originalPrice > product.price}"
+                                              th:text="${#numbers.formatDecimal(product.originalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="product-rating">
+                                    <span class="rating-stars" th:text="${productRatings[product.id] != null ? productRatings[product.id] : 0.0} + ' ★'">0.0 ★</span>
+                                    <span class="rating-count" th:text="'(' + ${productReviewCounts[product.id] != null ? productReviewCounts[product.id] : 0} + ' đánh giá)'">(0 đánh giá)</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Partner Brands -->
+            <section class="home-section" th:if="${brands != null && !brands.isEmpty()}">
+                <div class="section-header">
+                    <h2 class="section-heading">Thương Hiệu Đối Tác</h2>
+                </div>
+                <div class="brand-grid">
+                    <a th:each="brand : ${brands}"
+                       th:href="@{/products(brand=${brand.id})}"
+                       class="brand-pill"
+                       th:text="${brand.name}">Brand</a>
+                </div>
+            </section>
+
+            <!-- Service Commitments -->
+            <section class="home-section">
+                <div class="trust-grid">
+                    <div class="trust-card">
+                        <span class="material-symbols-outlined">verified_user</span>
+                        <div>
+                            <h4>100% Linh Kiện Chính Hãng</h4>
+                            <p>Đầy đủ mã SKU, tem phân phối và chế độ bảo hành minh bạch từ nhà sản xuất.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card">
+                        <span class="material-symbols-outlined">local_shipping</span>
+                        <div>
+                            <h4>Đóng Gói Chống Sốc An Toàn</h4>
+                            <p>Hỗ trợ thanh toán COD và ví điện tử MoMo, giao hàng cẩn thận cho từng linh kiện.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card">
+                        <span class="material-symbols-outlined">build</span>
+                        <div>
+                            <h4>Tư Vấn Tương Thích Chuẩn Xác</h4>
+                            <p>Đội ngũ kỹ thuật và trợ lý AI hỗ trợ kiểm tra Socket, RAM DDR4/DDR5 và nguồn PSU.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div th:replace="~{client/fragments/chat-ai :: chat-widget}"></div>
+        <div th:replace="~{client/fragments/chat-admin :: admin-chat-widget}"></div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+</body>
+</html>

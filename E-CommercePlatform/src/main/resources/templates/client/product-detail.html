@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title th:text="${product.name} + ' - PCGear Store'">Chi Tiết Linh Kiện - PCGear Store</title>
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/product-detail.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <a href="/products">Linh kiện PC</a>
+                <span class="material-symbols-outlined" th:if="${product.category != null}">chevron_right</span>
+                <a th:if="${product.category != null}"
+                   th:href="@{/products(category=${product.category.id})}"
+                   th:text="${product.category.name}">Danh mục</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current" th:text="${product.name}">Tên sản phẩm</span>
+            </nav>
+
+            <!-- Product Detail -->
+            <div class="product-detail">
+                <!-- Product Images Gallery -->
+                <div class="product-images"
+                     th:with="mainImageUrl=${product.thumbnailUrl != null && !product.thumbnailUrl.isEmpty() ? product.thumbnailUrl : (!#lists.isEmpty(product.images) ? product.images[0].imageUrl : null)}">
+                    <div class="main-image">
+                        <img id="mainProductImage"
+                             th:if="${mainImageUrl != null && !mainImageUrl.isEmpty()}"
+                             th:src="${mainImageUrl}"
+                             th:alt="${product.name}"
+                             class="product-img">
+                        <div th:if="${mainImageUrl == null || mainImageUrl.isEmpty()}"
+                             class="no-image">
+                            <span class="material-symbols-outlined">memory</span>
+                            <p>Chưa có hình ảnh</p>
+                        </div>
+                    </div>
+
+                    <div class="thumbnail-list"
+                         th:if="${!#lists.isEmpty(product.images)}"
+                         style="display:flex; gap:0.75rem; margin-top:0.75rem; flex-wrap:wrap;">
+                        <button type="button"
+                                th:if="${product.thumbnailUrl != null && !product.thumbnailUrl.isEmpty()}"
+                                th:data-src="${product.thumbnailUrl}"
+                                onclick="switchMainImage(this)"
+                                aria-label="Xem ảnh đại diện"
+                                style="border:1px solid #333; background:#1a1a1a; border-radius:8px; padding:4px; cursor:pointer;">
+                            <img th:src="${product.thumbnailUrl}" th:alt="${product.name}"
+                                 style="width:72px; height:54px; object-fit:cover; border-radius:4px; display:block;">
+                        </button>
+                        <button type="button"
+                                th:each="img : ${product.images}"
+                                th:if="${img.imageUrl != product.thumbnailUrl}"
+                                th:data-src="${img.imageUrl}"
+                                onclick="switchMainImage(this)"
+                                style="border:1px solid #333; background:#1a1a1a; border-radius:8px; padding:4px; cursor:pointer;">
+                            <img th:src="${img.imageUrl}" th:alt="${product.name}"
+                                 style="width:72px; height:54px; object-fit:cover; border-radius:4px; display:block;">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="product-info">
+                    <h1 class="product-name" th:text="${product.name}">Tên linh kiện</h1>
+
+                    <div class="product-meta">
+                        <a th:if="${product.category != null}"
+                           th:href="@{/products(category=${product.category.id})}"
+                           class="category"
+                           style="text-decoration:none;"
+                           th:text="${product.category.name}">Danh mục</a>
+                        <a th:if="${product.brand != null}"
+                           th:href="@{/products(brand=${product.brand.id})}"
+                           class="category"
+                           style="text-decoration:none; margin-left:0.5rem;"
+                           th:text="${product.brand.name}">Thương hiệu</a>
+                        <span class="product-id">SKU: <strong th:text="${product.sku}">SKU</strong></span>
+                    </div>
+
+                    <div class="product-price">
+                        <span class="price" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                        <span th:if="${product.originalPrice != null && product.originalPrice > product.price}"
+                              style="margin-left:0.75rem; color:#9ca3af; text-decoration:line-through; font-size:1.1rem;"
+                              th:text="${#numbers.formatDecimal(product.originalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                        </span>
+                    </div>
+
+                    <div class="product-stock">
+                        <span class="material-symbols-outlined">inventory_2</span>
+                        <span th:if="${product.stockQuantity > 10}" class="in-stock">
+                            Còn hàng: <strong th:text="${product.stockQuantity}">0</strong> sản phẩm
+                        </span>
+                        <span th:if="${product.stockQuantity > 0 && product.stockQuantity <= 10}" class="low-stock">
+                            Chỉ còn <strong th:text="${product.stockQuantity}">0</strong> sản phẩm
+                        </span>
+                        <span th:if="${product.stockQuantity <= 0}" class="out-of-stock">
+                            Hết hàng
+                        </span>
+                    </div>
+
+                    <div class="product-description" th:if="${product.shortSpecs != null && !product.shortSpecs.isEmpty()}">
+                        <h3>Điểm nổi bật</h3>
+                        <p th:text="${product.shortSpecs}">Thông số nổi bật</p>
+                    </div>
+
+                    <div class="product-description">
+                        <h3>Mô tả sản phẩm</h3>
+                        <p th:text="${product.description}" th:if="${product.description != null && !product.description.isEmpty()}">
+                            Mô tả linh kiện
+                        </p>
+                        <p th:if="${product.description == null || product.description.isEmpty()}" class="no-description">
+                            Chưa có mô tả chi tiết cho linh kiện này.
+                        </p>
+                    </div>
+
+                    <!-- Product Specifications -->
+                    <div class="product-specifications">
+                        <h3>Thông số kỹ thuật</h3>
+                        <div class="specs-grid">
+                            <div class="spec-row" th:if="${product.brand != null}">
+                                <span class="spec-label">
+                                    <span class="material-symbols-outlined">verified</span>
+                                    Thương hiệu:
+                                </span>
+                                <span class="spec-value" th:text="${product.brand.name}">Brand</span>
+                            </div>
+
+                            <div class="spec-row" th:if="${product.sku != null and !product.sku.isEmpty()}">
+                                <span class="spec-label">
+                                    <span class="material-symbols-outlined">qr_code</span>
+                                    Mã SKU:
+                                </span>
+                                <span class="spec-value" th:text="${product.sku}">SKU</span>
+                            </div>
+
+                            <div class="spec-row" th:if="${product.warrantyMonths != null}">
+                                <span class="spec-label">
+                                    <span class="material-symbols-outlined">shield</span>
+                                    Bảo hành chính hãng:
+                                </span>
+                                <span class="spec-value" th:text="${product.warrantyMonths} + ' tháng'">36 tháng</span>
+                            </div>
+
+                            <div class="spec-row" th:each="spec : ${product.specifications}">
+                                <span class="spec-label">
+                                    <span class="material-symbols-outlined">tune</span>
+                                    <span th:text="${spec.specName} + ':'">Thông số:</span>
+                                </span>
+                                <span class="spec-value" th:text="${spec.displayValue}">Giá trị</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Login Required Message -->
+                    <div th:if="${currentUser == null}" class="login-required-message">
+                        <span class="material-symbols-outlined">info</span>
+                        <span>Vui lòng <a href="/auth/login">đăng nhập</a> để thêm linh kiện vào giỏ hàng</span>
+                    </div>
+
+                    <!-- Add to Cart Form -->
+                    <form th:action="@{/cart/add}" method="post" class="add-to-cart-form">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+
+                        <div class="quantity-selector">
+                            <label for="quantity">Số lượng:</label>
+                            <div class="quantity-input">
+                                <input type="number" id="quantity" name="quantity" value="1" min="1"
+                                       th:max="${product.stockQuantity > 0 ? product.stockQuantity : 1}">
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button type="submit" class="btn btn-primary"
+                                    th:disabled="${product.stockQuantity <= 0 || currentUser == null}">
+                                <span class="material-symbols-outlined">shopping_cart</span>
+                                <span th:if="${product.stockQuantity > 0 && currentUser != null}">Thêm Vào Giỏ Hàng</span>
+                                <span th:if="${product.stockQuantity <= 0}">Hết Hàng</span>
+                                <span th:if="${product.stockQuantity > 0 && currentUser == null}">Đăng Nhập Để Mua</span>
+                            </button>
+
+                            <a href="/products" class="btn btn-secondary">
+                                <span class="material-symbols-outlined">arrow_back</span>
+                                Tiếp Tục Mua Sắm
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Reviews and Ratings Section -->
+            <div class="reviews-section">
+                <h2 class="section-title">Đánh Giá & Nhận Xét</h2>
+
+                <div class="rating-summary">
+                    <div class="rating-overview">
+                        <div class="average-rating">
+                            <span class="rating-number" id="avgRatingDisplay">0.0</span>
+                            <div class="stars" id="avgStarsDisplay">
+                                <span class="material-symbols-outlined star">star</span>
+                                <span class="material-symbols-outlined star">star</span>
+                                <span class="material-symbols-outlined star">star</span>
+                                <span class="material-symbols-outlined star">star</span>
+                                <span class="material-symbols-outlined star">star</span>
+                            </div>
+                            <div class="review-count" id="reviewCountDisplay">0 đánh giá</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-info-note">
+                    <span class="material-symbols-outlined">info</span>
+                    <span>Để viết đánh giá, vui lòng vào <a href="/orders">đơn hàng của bạn</a> sau khi nhận hàng thành công.</span>
+                </div>
+
+                <div class="reviews-list" id="reviewsList">
+                    <div class="loading">Đang tải đánh giá...</div>
+                </div>
+            </div>
+
+            <!-- Related Products Section -->
+            <div class="related-products" th:if="${relatedProducts != null && !relatedProducts.isEmpty()}">
+                <h2>Linh Kiện Cùng Danh Mục</h2>
+                <div class="product-grid">
+                    <div class="product-card" th:each="related : ${relatedProducts}">
+                        <a th:href="@{/products/{id}(id=${related.id})}" class="product-link">
+                            <div class="product-image">
+                                <img th:if="${related.thumbnailUrl != null && !related.thumbnailUrl.isEmpty()}"
+                                     th:src="${related.thumbnailUrl}" th:alt="${related.name}">
+                                <div th:if="${related.thumbnailUrl == null || related.thumbnailUrl.isEmpty()}" class="no-image-small">
+                                    <span class="material-symbols-outlined">memory</span>
+                                </div>
+                            </div>
+                            <div class="product-info-card">
+                                <h3 class="product-name-card" th:text="${related.name}">Linh kiện</h3>
+                                <p class="product-price-card" th:text="${#numbers.formatDecimal(related.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        const productId = /*[[${product.id}]]*/ 0;
+
+        function switchMainImage(btn) {
+            const mainImg = document.getElementById('mainProductImage');
+            const src = btn.getAttribute('data-src');
+            if (mainImg && src) {
+                mainImg.src = src;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReviews();
+        });
+
+        async function loadReviews() {
+            try {
+                const response = await fetch(`/reviews/product/${productId}`);
+                const data = await response.json();
+
+                document.getElementById('avgRatingDisplay').textContent = (data.averageRating || 0).toFixed(1);
+                document.getElementById('reviewCountDisplay').textContent = `${data.reviewCount || 0} đánh giá`;
+                updateStars('avgStarsDisplay', data.averageRating || 0);
+
+                const reviewsList = document.getElementById('reviewsList');
+                if (!data.reviews || data.reviews.length === 0) {
+                    reviewsList.innerHTML = '<div class="no-reviews">Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá linh kiện này!</div>';
+                } else {
+                    reviewsList.innerHTML = data.reviews.map(review => `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-user">
+                                    <span class="material-symbols-outlined">account_circle</span>
+                                    <strong>${escapeHtml(review.userName || 'Khách hàng')}</strong>
+                                </div>
+                                <div class="review-rating">
+                                    ${generateStars(review.rating)}
+                                </div>
+                            </div>
+                            <div class="review-comment">${escapeHtml(review.comment || '')}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+                document.getElementById('reviewsList').innerHTML =
+                    '<div class="error">Không thể tải đánh giá</div>';
+            }
+        }
+
+        function updateStars(elementId, rating) {
+            const stars = document.querySelectorAll(`#${elementId} .star`);
+            stars.forEach((star, index) => {
+                if (index < Math.floor(rating)) {
+                    star.classList.add('filled');
+                } else if (index < rating) {
+                    star.classList.add('half-filled');
+                } else {
+                    star.classList.remove('filled', 'half-filled');
+                }
+            });
+        }
+
+        function generateStars(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    html += '<span class="material-symbols-outlined star filled">star</span>';
+                } else {
+                    html += '<span class="material-symbols-outlined star">star</span>';
+                }
+            }
+            return html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

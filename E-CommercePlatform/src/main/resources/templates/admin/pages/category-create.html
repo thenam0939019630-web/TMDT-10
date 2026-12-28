@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title>Tạo danh mục</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title mb-0">Tạo danh mục linh kiện</h4>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/categories}" method="post" th:object="${category}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tên danh mục *</label>
+                        <input th:field="*{name}" class="form-control" required placeholder="VD: Màn hình (Monitor)">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Mã code (tự tạo nếu trống)</label>
+                        <input th:field="*{code}" class="form-control" placeholder="VD: MONITOR">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Slug (tự tạo nếu trống)</label>
+                        <input th:field="*{slug}" class="form-control" placeholder="VD: monitor">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Icon (Material Symbols)</label>
+                        <input th:field="*{icon}" class="form-control" placeholder="VD: memory, monitor">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Thứ tự hiển thị</label>
+                        <input type="number" min="0" th:field="*{displayOrder}" class="form-control">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Trạng thái</label>
+                        <select th:field="*{isActive}" class="form-select">
+                            <option value="true">Hoạt động</option>
+                            <option value="false">Tạm ngưng</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea th:field="*{description}" class="form-control" rows="3" placeholder="Mô tả danh mục linh kiện"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Tạo mới</button>
+                <a th:href="@{/admin/categories}" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

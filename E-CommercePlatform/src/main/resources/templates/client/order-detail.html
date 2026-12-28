@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>Chi tiết đơn hàng - PCGear Store</title>
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/order-detail.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <a href="/orders">Đơn hàng</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current" th:text="${order.orderCode}">Order Code</span>
+            </nav>
+
+            <!-- Order Detail Header -->
+            <div class="order-detail-header">
+                <div class="header-left">
+                    <h1>Chi tiết đơn hàng</h1>
+                    <div class="order-code">
+                        <span class="material-symbols-outlined">tag</span>
+                        <span th:text="${order.orderCode}">ORD123</span>
+                    </div>
+                </div>
+                <div class="order-status" th:classappend="${order.paymentStatus}">
+                    <span class="status-icon material-symbols-outlined"
+                          th:text="${order.paymentStatus == 'PAID' ? 'check_circle' :
+                                   (order.paymentStatus == 'PENDING' ? 'schedule' : 'cancel')}">
+                        schedule
+                    </span>
+                    <span class="status-text"
+                          th:text="${order.paymentStatus == 'PAID' ? 'Đã thanh toán' :
+                                   (order.paymentStatus == 'PENDING' ? 'Chờ thanh toán' : 'Đã hủy')}">
+                        Trạng thái
+                    </span>
+                </div>
+            </div>
+
+            <!-- Shipping Status Progress Bar -->
+            <div class="shipping-status-card">
+                <h2>Trạng thái vận chuyển</h2>
+                <div class="shipping-progress">
+                    <div th:with="
+                        currentIndex=${
+                            order.shippingStatus == 'PENDING' ? 0 :
+                            order.shippingStatus == 'PROCESSING' ? 1 :
+                            order.shippingStatus == 'PACKAGING' ? 2 :
+                            order.shippingStatus == 'DELIVERING' ? 3 : 4
+                        }"
+                        class="progress-track">
+                        <!-- Step 1: PENDING -->
+                        <div th:classappend="${currentIndex >= 0 ? 'completed' : ''} + ' ' + ${currentIndex == 0 ? 'active' : ''}" class="progress-step">
+                            <div class="step-connector left-connector" th:classappend="${currentIndex >= 0 ? 'filled' : ''}"></div>
+                            <div class="step-circle">
+                                <span class="material-symbols-outlined" th:text="${currentIndex > 0 ? 'check' : 'hourglass_empty'}">hourglass_empty</span>
+                            </div>
+                            <div class="step-connector right-connector" th:classappend="${currentIndex >= 1 ? 'filled' : ''}"></div>
+                            <div class="step-label">
+                                <span class="step-name">Chờ xử lý</span>
+                                <span class="step-sub">Pending</span>
+                            </div>
+                        </div>
+                        <!-- Step 2: PROCESSING -->
+                        <div th:classappend="${currentIndex >= 1 ? 'completed' : ''} + ' ' + ${currentIndex == 1 ? 'active' : ''}" class="progress-step">
+                            <div class="step-connector left-connector" th:classappend="${currentIndex >= 1 ? 'filled' : ''}"></div>
+                            <div class="step-circle">
+                                <span class="material-symbols-outlined" th:text="${currentIndex > 1 ? 'check' : 'settings'}">settings</span>
+                            </div>
+                            <div class="step-connector right-connector" th:classappend="${currentIndex >= 2 ? 'filled' : ''}"></div>
+                            <div class="step-label">
+                                <span class="step-name">Đang xử lý</span>
+                                <span class="step-sub">Processing</span>
+                            </div>
+                        </div>
+                        <!-- Step 3: PACKAGING -->
+                        <div th:classappend="${currentIndex >= 2 ? 'completed' : ''} + ' ' + ${currentIndex == 2 ? 'active' : ''}" class="progress-step">
+                            <div class="step-connector left-connector" th:classappend="${currentIndex >= 2 ? 'filled' : ''}"></div>
+                            <div class="step-circle">
+                                <span class="material-symbols-outlined" th:text="${currentIndex > 2 ? 'check' : 'inventory_2'}">inventory_2</span>
+                            </div>
+                            <div class="step-connector right-connector" th:classappend="${currentIndex >= 3 ? 'filled' : ''}"></div>
+                            <div class="step-label">
+                                <span class="step-name">Đang đóng gói</span>
+                                <span class="step-sub">Packaging</span>
+                            </div>
+                        </div>
+                        <!-- Step 4: DELIVERING -->
+                        <div th:classappend="${currentIndex >= 3 ? 'completed' : ''} + ' ' + ${currentIndex == 3 ? 'active' : ''}" class="progress-step">
+                            <div class="step-connector left-connector" th:classappend="${currentIndex >= 3 ? 'filled' : ''}"></div>
+                            <div class="step-circle">
+                                <span class="material-symbols-outlined" th:text="${currentIndex > 3 ? 'check' : 'local_shipping'}">local_shipping</span>
+                            </div>
+                            <div class="step-connector right-connector" th:classappend="${currentIndex >= 4 ? 'filled' : ''}"></div>
+                            <div class="step-label">
+                                <span class="step-name">Đang giao hàng</span>
+                                <span class="step-sub">Delivering</span>
+                            </div>
+                        </div>
+                        <!-- Step 5: DELIVERED -->
+                        <div th:classappend="${currentIndex >= 4 ? 'completed' : ''} + ' ' + ${currentIndex == 4 ? 'active' : ''}" class="progress-step">
+                            <div class="step-connector left-connector" th:classappend="${currentIndex >= 4 ? 'filled' : ''}"></div>
+                            <div class="step-circle">
+                                <span class="material-symbols-outlined">home</span>
+                            </div>
+                            <div class="step-connector right-connector"></div>
+                            <div class="step-label">
+                                <span class="step-name">Đã giao hàng</span>
+                                <span class="step-sub">Delivered</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirm Received Banner (only when DELIVERING) -->
+            <div class="confirm-received-banner" th:if="${order.shippingStatus == 'DELIVERING'}">
+                <div class="confirm-received-content">
+                    <span class="material-symbols-outlined confirm-icon">local_shipping</span>
+                    <div class="confirm-received-text">
+                        <strong>Đơn hàng đang trên đường giao đến bạn!</strong>
+                        <span>Nếu bạn đã nhận được hàng, vui lòng xác nhận để hoàn tất đơn hàng.</span>
+                    </div>
+                    <form th:action="@{/orders/{id}/confirm-received(id=${order.id})}" method="post">
+                        <button type="button" class="btn-confirm-received" onclick="showConfirmModal()">
+                            <span class="material-symbols-outlined">check_circle</span>
+                            Đã nhận được hàng
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Confirm Modal -->
+            <div id="confirmReceivedModal" class="confirm-modal-overlay" style="display:none;">
+                <div class="confirm-modal">
+                    <div class="confirm-modal-icon">
+                        <span class="material-symbols-outlined">inventory_2</span>
+                    </div>
+                    <h3>Xác nhận đã nhận hàng?</h3>
+                    <p>Bạn xác nhận đã nhận được đơn hàng <strong th:text="${order.orderCode}"></strong> và hàng hóa đầy đủ, đúng với đơn đặt hàng?</p>
+                    <div class="confirm-modal-actions">
+                        <button class="btn-modal-cancel" onclick="closeConfirmModal()">Chưa nhận được</button>
+                        <form th:action="@{/orders/{id}/confirm-received(id=${order.id})}" method="post">
+                            <button type="submit" class="btn-modal-confirm">
+                                <span class="material-symbols-outlined">check</span>
+                                Xác nhận đã nhận
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Layout -->
+            <div class="order-layout">
+                <!-- Main Content -->
+                <div class="order-main">
+                    <!-- Order Info -->
+                    <div class="order-info-card">
+                        <h2>Thông tin đơn hàng</h2>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="material-symbols-outlined">schedule</span>
+                                <div>
+                                    <span class="info-label">Ngày đặt hàng</span>
+                                    <span class="info-value" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="material-symbols-outlined">payment</span>
+                                <div>
+                                    <span class="info-label">Phương thức thanh toán</span>
+                                    <span class="info-value" th:text="${order.paymentMethod == 'MOMO' ? 'Thanh toán MoMo' : 'Thanh toán bằng tiền mặt'}">Payment Method</span>
+                                </div>
+                            </div>
+                            <div class="info-item" th:if="${order.address != null}">
+                                <span class="material-symbols-outlined">location_on</span>
+                                <div>
+                                    <span class="info-label">Địa chỉ giao hàng</span>
+                                    <span class="info-value" th:text="${order.address}">Address</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="order-items-card">
+                        <h2>Sản phẩm trong đơn hàng</h2>
+                        <div class="items-list">
+                            <div th:each="detail : ${order.orderDetails}" class="order-item">
+                                <div class="item-image">
+                                    <img th:if="${detail.product.url != null}"
+                                         th:src="${detail.product.url}"
+                                         th:alt="${detail.productNameSnapshot}">
+                                    <div th:if="${detail.product.url == null}" class="no-image">
+                                        <span class="material-symbols-outlined">memory</span>
+                                    </div>
+                                </div>
+                                <div class="item-details">
+                                    <h3 th:text="${detail.productNameSnapshot}">Product Name</h3>
+                                    <div class="item-specs">
+                                        <span class="spec-badge" th:if="${detail.product.brand != null}">
+                                            <span class="material-symbols-outlined">verified</span>
+                                            <span th:text="${detail.product.brand.name}"></span>
+                                        </span>
+                                        <span class="spec-badge" th:if="${detail.product.shortSpecs != null and !detail.product.shortSpecs.isEmpty()}">
+                                            <span class="material-symbols-outlined">memory</span>
+                                            <span th:text="${detail.product.shortSpecs}"></span>
+                                        </span>
+                                    </div>
+                                    <div class="item-pricing">
+                                        <div class="unit-price">
+                                            <span>Đơn giá:</span>
+                                            <span th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                        </div>
+                                        <div class="quantity">
+                                            <span>Số lượng:</span>
+                                            <strong th:text="${detail.quantity}">1</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="item-total">
+                                    <span class="total-label">Thành tiền</span>
+                                    <span class="total-price" th:text="${#numbers.formatDecimal(detail.price * detail.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                                </div>
+                                <!-- Review Placeholder -->
+                                <div class="item-review-wrapper"
+                                     th:data-product-id="${detail.product.id}"
+                                     th:data-product-name="${detail.productNameSnapshot}"
+                                     th:data-order-id="${order.id}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="order-summary">
+                    <h2>Tổng quan đơn hàng</h2>
+
+                    <div class="summary-section">
+                        <h3>Tổng tiền</h3>
+                        <div class="summary-row">
+                            <span>Tạm tính</span>
+                            <span th:text="${#numbers.formatDecimal(order.subtotalPrice != null ? order.subtotalPrice : order.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                        </div>
+                        <div class="summary-row" th:if="${order.discountAmount != null && order.discountAmount.signum() > 0}">
+                            <span>Giảm giá<span th:if="${order.coupon != null}" th:text="' (' + ${order.coupon.code} + ')'"></span></span>
+                            <span style="color: #34d399;" th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">-0 đ</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Phí vận chuyển</span>
+                            <span>Miễn phí</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-total">
+                            <span>Tổng cộng</span>
+                            <span class="total-amount" th:text="${#numbers.formatDecimal(order.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-actions">
+                        <a href="/orders" class="btn btn-back">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                            Quay lại danh sách
+                        </a>
+                        <a href="/products" class="btn btn-continue">
+                            <span class="material-symbols-outlined">shopping_bag</span>
+                            Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+
+    <script>
+        // ===== REVIEW SYSTEM FOR ORDER DETAIL =====
+
+        const selectedRatings = {}; // Track selected rating per product
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const reviewWrappers = document.querySelectorAll('.item-review-wrapper');
+            reviewWrappers.forEach(wrapper => {
+                const productId = wrapper.dataset.productId;
+                const productName = wrapper.dataset.productName;
+                const orderId = wrapper.dataset.orderId;
+                if (productId) {
+                    loadReviewStatus(wrapper, parseInt(productId), productName, parseInt(orderId));
+                }
+            });
+        });
+
+        async function loadReviewStatus(wrapper, productId, productName, orderId) {
+            try {
+                const response = await fetch(`/reviews/status/${orderId}/${productId}`);
+                const data = await response.json();
+
+                if (data.alreadyReviewed) {
+                    wrapper.innerHTML = `
+                        <div class="review-done-badge">
+                            <span class="material-symbols-outlined">verified</span>
+                            <span>Bạn đã đánh giá sản phẩm này</span>
+                        </div>`;
+                } else if (data.canReview) {
+                    wrapper.innerHTML = buildReviewSection(productId, productName, orderId);
+                    initReviewForm(wrapper, productId);
+                }
+                // else: hasn't purchased / not eligible — show nothing
+            } catch (e) {
+                console.error('Error loading review status for product ' + productId, e);
+            }
+        }
+
+        function buildReviewSection(productId, productName, orderId) {
+            return `
+                <div class="item-review-section" id="review-section-${productId}">
+                    <div class="review-toggle-area">
+                        <button class="btn-write-review" onclick="toggleReviewForm(${productId})">
+                            <span class="material-symbols-outlined">rate_review</span>
+                            Viết Đánh Giá
+                        </button>
+                    </div>
+                    <div class="review-form-inline" id="review-form-inline-${productId}" style="display:none;"
+                         data-order-id="${orderId}">
+                        <h4>Đánh giá: <span class="review-product-name">${escapeHtml(productName)}</span></h4>
+                        <div class="star-row">
+                            <span class="star-interactive" data-product="${productId}" data-val="1">★</span>
+                            <span class="star-interactive" data-product="${productId}" data-val="2">★</span>
+                            <span class="star-interactive" data-product="${productId}" data-val="3">★</span>
+                            <span class="star-interactive" data-product="${productId}" data-val="4">★</span>
+                            <span class="star-interactive" data-product="${productId}" data-val="5">★</span>
+                            <span class="star-label" id="star-label-${productId}">Chọn số sao</span>
+                        </div>
+                        <div class="error-msg" id="rating-err-${productId}"></div>
+                        <textarea class="review-textarea" id="comment-${productId}" rows="4"
+                            placeholder="Chia sẻ trải nghiệm của bạn... (tối thiểu 10 ký tự)"></textarea>
+                        <div class="error-msg" id="comment-err-${productId}"></div>
+                        <div class="review-form-actions">
+                            <button class="btn-submit-review" onclick="submitOrderReview(${productId})">Gửi Đánh Giá</button>
+                            <button class="btn-cancel-review" onclick="toggleReviewForm(${productId})">Hủy</button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function initReviewForm(wrapper, productId) {
+            selectedRatings[productId] = 0;
+            wrapper.querySelectorAll(`.star-interactive[data-product="${productId}"]`).forEach(star => {
+                star.addEventListener('mouseover', () => highlightStars(productId, parseInt(star.dataset.val)));
+                star.addEventListener('mouseout', () => highlightStars(productId, selectedRatings[productId]));
+                star.addEventListener('click', () => {
+                    selectedRatings[productId] = parseInt(star.dataset.val);
+                    highlightStars(productId, selectedRatings[productId]);
+                    const labels = ['', 'Rất tệ', 'Tệ', 'Bình thường', 'Tốt', 'Rất tốt'];
+                    document.getElementById(`star-label-${productId}`).textContent = labels[selectedRatings[productId]];
+                    document.getElementById(`rating-err-${productId}`).textContent = '';
+                });
+            });
+        }
+
+        function highlightStars(productId, count) {
+            document.querySelectorAll(`.star-interactive[data-product="${productId}"]`).forEach((s, i) => {
+                s.classList.toggle('active', i < count);
+            });
+        }
+
+        function toggleReviewForm(productId) {
+            const form = document.getElementById(`review-form-inline-${productId}`);
+            const toggleArea = form.previousElementSibling;
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                toggleArea.style.display = 'none';
+            } else {
+                form.style.display = 'none';
+                toggleArea.style.display = 'block';
+                // Reset form
+                selectedRatings[productId] = 0;
+                highlightStars(productId, 0);
+                document.getElementById(`comment-${productId}`).value = '';
+                document.getElementById(`star-label-${productId}`).textContent = 'Chọn số sao';
+                document.getElementById(`rating-err-${productId}`).textContent = '';
+                document.getElementById(`comment-err-${productId}`).textContent = '';
+            }
+        }
+
+        async function submitOrderReview(productId) {
+            const rating = selectedRatings[productId] || 0;
+            const comment = document.getElementById(`comment-${productId}`).value.trim();
+            const orderId = parseInt(document.getElementById(`review-form-inline-${productId}`).dataset.orderId);
+
+            let hasError = false;
+            if (!rating || rating < 1 || rating > 5) {
+                document.getElementById(`rating-err-${productId}`).textContent = 'Vui lòng chọn số sao';
+                hasError = true;
+            } else {
+                document.getElementById(`rating-err-${productId}`).textContent = '';
+            }
+            if (!comment || comment.length < 10) {
+                document.getElementById(`comment-err-${productId}`).textContent = 'Nhận xét phải có ít nhất 10 ký tự';
+                hasError = true;
+            } else {
+                document.getElementById(`comment-err-${productId}`).textContent = '';
+            }
+            if (hasError) return;
+
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+                const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+                if (csrfToken && csrfHeader) {
+                    headers[csrfHeader] = csrfToken;
+                }
+                const response = await fetch('/reviews/submit', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({ orderId, productId, rating, comment })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    // Replace the whole review section with a success badge
+                    const wrapper = document.querySelector(`.item-review-wrapper[data-product-id="${productId}"]`);
+                    wrapper.innerHTML = `
+                        <div class="review-done-badge">
+                            <span class="material-symbols-outlined">verified</span>
+                            <span>Đánh giá đã được gửi thành công!</span>
+                        </div>`;
+                } else {
+                    alert(data.message || 'Có lỗi xảy ra khi gửi đánh giá');
+                }
+            } catch (e) {
+                console.error('Error submitting review:', e);
+                alert('Có lỗi xảy ra. Vui lòng thử lại sau.');
+            }
+        }
+
+        function escapeHtml(text) {
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        function showConfirmModal() {
+            document.getElementById('confirmReceivedModal').style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmReceivedModal').style.display = 'none';
+        }
+
+        // Close modal on overlay click
+        document.addEventListener('DOMContentLoaded', function () {
+            const overlay = document.getElementById('confirmReceivedModal');
+            if (overlay) {
+                overlay.addEventListener('click', function (e) {
+                    if (e.target === overlay) closeConfirmModal();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

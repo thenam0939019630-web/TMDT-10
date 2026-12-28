@@ -1,0 +1,397 @@
+/* ===================================
+   PCGEAR STORE - HOMEPAGE STYLES
+   =================================== */
+
+.home-main {
+    flex: 1;
+    background: linear-gradient(180deg, #121212 0%, #0a0a0a 100%);
+    padding-bottom: 3rem;
+}
+
+.home-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Hero Section */
+.hero-banner {
+    padding: 3.5rem 0 2.5rem;
+}
+
+.hero-card {
+    position: relative;
+    border-radius: 1.25rem;
+    padding: 3rem 2.5rem;
+    background: radial-gradient(circle at top right, rgba(212, 17, 50, 0.25), transparent 50%),
+                linear-gradient(135deg, #1e1e1e 0%, #141414 100%);
+    border: 1px solid #2a2a2a;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2rem;
+    align-items: center;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
+    background: rgba(212, 17, 50, 0.15);
+    border: 1px solid rgba(212, 17, 50, 0.4);
+    color: #ff4d6d;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.hero-title {
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    color: #ffffff;
+}
+
+.hero-title span {
+    background: linear-gradient(135deg, #ff4d6d 0%, #d41132 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    color: #a0a0a0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 1.75rem;
+    max-width: 600px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.hero-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.75rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, #d41132 0%, #b00c28 100%);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 6px 18px rgba(212, 17, 50, 0.35);
+}
+
+.hero-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(212, 17, 50, 0.5);
+}
+
+.hero-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border-radius: 0.75rem;
+    background: #252525;
+    border: 1px solid #383838;
+    color: #e5e7eb;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.hero-btn-secondary:hover {
+    border-color: #d41132;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.hero-stat-box {
+    background: rgba(18, 18, 18, 0.8);
+    border: 1px solid #2e2e2e;
+    border-radius: 0.875rem;
+    padding: 1.25rem;
+}
+
+.hero-stat-box .material-symbols-outlined {
+    color: #d41132;
+    font-size: 28px;
+    margin-bottom: 0.5rem;
+}
+
+.hero-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.hero-stat-label {
+    font-size: 0.8125rem;
+    color: #9ca3af;
+    margin-top: 0.25rem;
+}
+
+/* Section Headers */
+.home-section {
+    padding: 2rem 0;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.section-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.section-heading::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(180deg, #d41132 0%, #b00c28 100%);
+    border-radius: 2px;
+}
+
+.section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #ff4d6d;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.section-link:hover {
+    text-decoration: underline;
+}
+
+/* Category Grid */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.category-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.15rem 1.25rem;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 0.875rem;
+    text-decoration: none;
+    color: #fff;
+    transition: all 0.25s ease;
+}
+
+.category-card:hover {
+    border-color: #d41132;
+    transform: translateY(-3px);
+    background: #222;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.category-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: rgba(212, 17, 50, 0.14);
+    color: #ff4d6d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.category-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.category-desc {
+    font-size: 0.75rem;
+    color: #8c8c8c;
+    margin-top: 0.2rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Brand Strip */
+.brand-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.brand-pill {
+    padding: 0.65rem 1.2rem;
+    border-radius: 9999px;
+    background: #1c1c1c;
+    border: 1px solid #2d2d2d;
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.brand-pill:hover {
+    border-color: #d41132;
+    color: #fff;
+    background: rgba(212, 17, 50, 0.14);
+}
+
+/* Trust / Service Highlights */
+.trust-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.trust-card {
+    background: #181818;
+    border: 1px solid #282828;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.trust-card .material-symbols-outlined {
+    font-size: 28px;
+    color: #d41132;
+}
+
+.trust-card h4 {
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+    color: #fff;
+}
+
+.trust-card p {
+    font-size: 0.85rem;
+    color: #9ca3af;
+    line-height: 1.5;
+}
+
+.hero-visual-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.hero-visual-frame {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid #323232;
+    background: #101010;
+    aspect-ratio: 16 / 9;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.hero-visual-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hero-visual-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(180deg, rgba(10, 10, 10, 0) 0%, rgba(10, 10, 10, 0.9) 100%);
+    color: #f3f4f6;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.hero-visual-caption .material-symbols-outlined {
+    font-size: 18px;
+    color: #fb7185;
+}
+
+@media (max-width: 900px) {
+    .hero-banner {
+        padding: 1.75rem 0 1.5rem;
+    }
+
+    .hero-card {
+        grid-template-columns: 1fr;
+        padding: 1.75rem 1.25rem;
+    }
+
+    .hero-title {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 1.6rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.92rem;
+    }
+
+    .hero-actions a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hero-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .hero-stat-box {
+        padding: 0.9rem;
+    }
+
+    .hero-stat-value {
+        font-size: 1.15rem;
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+}

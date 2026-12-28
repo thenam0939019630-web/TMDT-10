@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - PCGear Store</title>
+    <link rel="stylesheet" th:href="@{/client/login.css}">
+</head>
+<body>
+    <div class="bg-gradient-1"></div>
+    <div class="bg-gradient-2"></div>
+
+    <div class="login-wrapper">
+        <div class="brand">
+            <div class="brand-icon"></div>
+            <span class="brand-name">PCGear Store</span>
+        </div>
+
+        <div class="login-container">
+            <div class="login-header">
+                <h1>Chào Mừng Trở Lại</h1>
+                <p>Đăng nhập để mua sắm linh kiện PC và quản lý đơn hàng</p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error">
+                <span th:text="${error}"></span>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success">
+                <span th:text="${success}"></span>
+            </div>
+
+            <form th:action="@{/auth/login}" method="post" class="login-form">
+                <div class="form-group">
+                    <label for="email">Địa Chỉ Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" name="email" placeholder="name@example.com" required class="input-email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="password">Mật Khẩu</label>
+                        <a href="mailto:support@pcgear.vn" class="forgot-link">Hỗ trợ tài khoản</a>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" name="password" placeholder="••••••••" required class="input-password">
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="remember-me">
+                    <label for="remember-me">Ghi nhớ đăng nhập</label>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Đăng Nhập
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>Hoặc</span>
+            </div>
+
+            <div class="register-link">
+                <p>Chưa có tài khoản?
+                    <a th:href="@{/auth/register}">Đăng ký ngay</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="footer-links">
+            <a href="/">Trang Chủ</a>
+            <span class="separator">•</span>
+            <a href="/products">Linh Kiện PC</a>
+        </div>
+    </div>
+
+</body>
+</html>

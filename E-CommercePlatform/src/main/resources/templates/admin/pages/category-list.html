@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title>Danh sách danh mục</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Danh mục linh kiện</h4>
+            <a th:href="@{/admin/categories/create}" class="btn btn-primary btn-sm">Tạo mới</a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Thứ tự</th>
+                        <th>Mã (Code)</th>
+                        <th>Tên danh mục</th>
+                        <th>Slug</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${categoryList}">
+                        <td th:text="${item.displayOrder}">0</td>
+                        <td><code th:text="${item.code}">CPU</code></td>
+                        <td class="fw-semibold" th:text="${item.name}">Vi xử lý</td>
+                        <td><small class="text-muted" th:text="${item.slug}">cpu</small></td>
+                        <td>
+                            <span th:if="${item.isActive}" class="badge bg-success-subtle text-success">Hoạt động</span>
+                            <span th:unless="${item.isActive}" class="badge bg-danger-subtle text-danger">Tạm ngưng</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/categories/detail/{id}(id=${item.id})}" class="btn btn-warning btn-sm">Sửa</a>
+                            <form th:action="@{/admin/categories/toggle/{id}(id=${item.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm"
+                                        th:text="${item.isActive ? 'Ẩn' : 'Hiện'}">Ẩn</button>
+                            </form>
+                            <form th:action="@{/admin/categories/delete/{id}(id=${item.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa danh mục này?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(categoryList)}">
+                        <td colspan="6" class="text-center text-muted py-4">Chưa có danh mục nào.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

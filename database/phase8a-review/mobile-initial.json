@@ -1,0 +1,11 @@
+{
+  "id": "d8fdda0b-c10f-4581-8bc4-e9c588757358",
+  "ok": true,
+  "result": {
+    "result": "{\"url\":\"/products\",\"width\":375,\"scroll\":375,\"inert\":true,\"closedVisibility\":\"hidden\",\"css\":[{\"url\":\"http://localhost:8080/client/global.css\",\"rules\":113},{\"url\":\"http://localhost:8080/client/products.css\",\"rules\":79},{\"url\":\"http://localhost:8080/client/chat-ai.css\",\"rules\":5},{\"url\":\"http://localhost:8080/client/chat-admin.css\",\"rules\":7}]}",
+    "origin": "http://localhost:8080/products"
+  },
+  "_meta": {
+    "runtimeId": "c761f68d-55ce-4f07-a42e-cbbc262be204"
+  }
+}

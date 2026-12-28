@@ -1,0 +1,109 @@
+package com.group4.ecommerceplatform.entities;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "orders")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Order {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "order_code", length = 100, nullable = false, unique = true)
+    private String orderCode;
+
+    @Column(name = "receiver_name", columnDefinition = "NVARCHAR(255)")
+    private String receiverName;
+
+    @Column(name = "receiver_phone", length = 20)
+    private String receiverPhone;
+
+    @Column(name = "shipping_address", columnDefinition = "NVARCHAR(500)", nullable = false)
+    private String shippingAddress;
+
+    @Column(name = "note", columnDefinition = "NVARCHAR(500)")
+    private String note;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "coupon_id")
+    private Coupon coupon;
+
+    @Column(name = "subtotal_price", precision = 18, scale = 2, nullable = false)
+    private BigDecimal subtotalPrice = BigDecimal.ZERO;
+
+    @Column(name = "discount_amount", precision = 18, scale = 2, nullable = false)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
+    @Column(name = "final_price", precision = 18, scale = 2, nullable = false)
+    private BigDecimal finalPrice = BigDecimal.ZERO;
+
+    @Column(name = "payment_method", length = 50, nullable = false)
+    private String paymentMethod;
+
+    @Column(name = "payment_status", length = 50, nullable = false)
+    private String paymentStatus = "PENDING";
+
+    @Column(name = "shipping_status", length = 50, nullable = false)
+    private String shippingStatus = "PENDING";
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<OrderDetail> orderDetails = new ArrayList<>();
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<TransactionHistory> transactionHistories = new ArrayList<>();
+
+    /**
+     * Alias tương thích ngược cho các template/service cũ gọi order.address trong giai đoạn chuyển đổi.
+     */
+    @Transient
+    public String getAddress() {
+        return this.shippingAddress;
+    }
+
+    public void setAddress(String address) {
+        this.shippingAddress = address;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        if (this.createdAt == null) {
+            this.createdAt = now;
+        }
+        this.updatedAt = now;
+        if (this.subtotalPrice == null && this.finalPrice != null) {
+            this.subtotalPrice = this.finalPrice;
+        }
+        if (this.discountAmount == null) {
+            this.discountAmount = BigDecimal.ZERO;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+}

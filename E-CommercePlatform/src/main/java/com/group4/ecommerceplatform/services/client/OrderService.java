@@ -1,0 +1,30 @@
+package com.group4.ecommerceplatform.services.client;
+
+import com.group4.ecommerceplatform.entities.CartProduct;
+import com.group4.ecommerceplatform.entities.Order;
+import com.group4.ecommerceplatform.entities.User;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public interface OrderService {
+    Order createOrderFromCart(User user, String orderCode, List<CartProduct> cartItems,
+                              BigDecimal cartTotal, String paymentMethod, String address,
+                              String phone, String note, String couponCode);
+    default Order createOrderFromCart(User user, String orderCode, List<CartProduct> cartItems,
+                                      BigDecimal cartTotal, String paymentMethod, String address, String phone, String note) {
+        return createOrderFromCart(user, orderCode, cartItems, cartTotal, paymentMethod, address, phone, note, null);
+    }
+    default Order createOrderFromCart(User user, String orderCode, List<CartProduct> cartItems,
+                                      BigDecimal cartTotal, String paymentMethod, String address) {
+        return createOrderFromCart(user, orderCode, cartItems, cartTotal, paymentMethod, address,
+                user != null ? user.getPhone() : null, null, null);
+    }
+    User findUserById(Integer userId);
+    List<Order> getOrdersByUserId(Integer userId);
+    Order getOrderDetail(Integer orderId, Integer userId);
+    Order findByOrderCode(String orderCode);
+    void cancelOrder(Integer orderId);
+    void deleteOrder(Integer orderId);
+    void confirmReceived(Integer orderId, Integer userId);
+}

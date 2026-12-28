@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>Liên Hệ &amp; Hỗ Trợ - PCGear Store</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/pcgear-logo.svg}">
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/info-pages.css}">
+</head>
+<body>
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <main class="info-main">
+        <div class="info-container">
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current">Liên hệ</span>
+            </nav>
+
+            <section class="info-hero">
+                <div class="info-badge">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">support_agent</span>
+                    <span>Hỗ Trợ Khách Hàng</span>
+                </div>
+                <h1>Liên Hệ PCGear Store</h1>
+                <p>Cần tư vấn tương thích linh kiện, báo giá cấu hình PC theo ngân sách hoặc hỗ trợ đơn hàng? Đây là trang liên hệ minh họa của đồ án; thông tin showroom, hotline và email bên dưới là dữ liệu demo.</p>
+            </section>
+
+            <div class="info-grid-2">
+                <section class="info-card">
+                    <h2>
+                        <span class="material-symbols-outlined">contact_phone</span>
+                        Thông Tin Liên Hệ Trực Tiếp
+                    </h2>
+                    <div class="contact-detail-list">
+                        <div class="contact-detail-row">
+                            <span class="material-symbols-outlined">location_on</span>
+                            <div>
+                                <strong>Showroom &amp; Tiếp nhận bảo hành</strong>
+                                <span>165 Võ Văn Ngân, TP. Thủ Đức, TP. Hồ Chí Minh</span>
+                            </div>
+                        </div>
+                        <div class="contact-detail-row">
+                            <span class="material-symbols-outlined">call</span>
+                            <div>
+                                <strong>Hotline tư vấn &amp; kỹ thuật</strong>
+                                <span>0901 000 001 (Nhánh 1: Tư vấn Build PC • Nhánh 2: Bảo hành)</span>
+                            </div>
+                        </div>
+                        <div class="contact-detail-row">
+                            <span class="material-symbols-outlined">mail</span>
+                            <div>
+                                <strong>Email hỗ trợ</strong>
+                                <span>support@pcgear.vn</span>
+                            </div>
+                        </div>
+                        <div class="contact-detail-row">
+                            <span class="material-symbols-outlined">schedule</span>
+                            <div>
+                                <strong>Thời gian hoạt động</strong>
+                                <span>Thứ 2 – Thứ 7: 08:00 – 17:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="info-card">
+                    <h2>
+                        <span class="material-symbols-outlined">send</span>
+                        Biểu Mẫu Tư Vấn Minh Họa
+                    </h2>
+                    <p class="info-hint">Biểu mẫu chỉ kiểm tra thông tin, chưa lưu yêu cầu hoặc gửi email. Để trao đổi trực tiếp, hãy đăng nhập và mở Tin nhắn hỗ trợ.</p>
+
+                    <div class="info-alert success" th:if="${contactSuccess != null}">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        <span th:text="${contactSuccess}">Thành công</span>
+                    </div>
+                    <div class="info-alert error" th:if="${contactError != null}">
+                        <span class="material-symbols-outlined">error</span>
+                        <span th:text="${contactError}">Lỗi</span>
+                    </div>
+
+                    <form th:action="@{/contact}" th:object="${contactForm}" method="post">
+                        <div class="info-form-group">
+                            <label for="contactName">Họ và tên *</label>
+                            <input type="text" id="contactName" th:field="*{fullName}" class="info-input" required maxlength="120" placeholder="Nguyễn Văn A">
+                        </div>
+
+                        <div class="info-form-group">
+                            <label for="contactEmail">Email liên hệ *</label>
+                            <input type="email" id="contactEmail" th:field="*{email}" class="info-input" required maxlength="150" placeholder="email@example.com">
+                        </div>
+
+                        <div class="info-form-group">
+                            <label for="contactPhone">Số điện thoại (tuỳ chọn)</label>
+                            <input type="tel" id="contactPhone" th:field="*{phone}" class="info-input" maxlength="20" placeholder="090x xxx xxx">
+                        </div>
+
+                        <div class="info-form-group">
+                            <label for="contactSubject">Chủ đề *</label>
+                            <input type="text" id="contactSubject" th:field="*{subject}" class="info-input" required maxlength="150" placeholder="VD: Tư vấn build PC Gaming 2K 35 triệu">
+                        </div>
+
+                        <div class="info-form-group">
+                            <label for="contactMessage">Nội dung cần hỗ trợ *</label>
+                            <textarea id="contactMessage" th:field="*{message}" class="info-textarea" rows="4" required minlength="10" maxlength="1000" placeholder="Mô tả nhu cầu sử dụng, ngân sách hoặc mã đơn hàng cần hỗ trợ..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-info-primary">
+                            <span class="material-symbols-outlined">send</span>
+                            Kiểm Tra Thông Tin
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+</body>
+</html>

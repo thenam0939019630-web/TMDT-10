@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title>Quản lý người dùng</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="card-title mb-0">Quản lý người dùng</h4>
+            <span class="text-muted small" th:text="'Tổng: ' + ${totalItems} + ' tài khoản'">Tổng: 0</span>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/users}" method="get" class="input-group mb-3">
+                <input type="hidden" name="size" th:value="${size}">
+                <input type="text" name="keyword" class="form-control"
+                       placeholder="Tìm theo họ tên hoặc email..." th:value="${keyword}">
+                <button type="submit" class="btn btn-secondary">Tìm kiếm</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${userList}">
+                        <td th:text="${u.id}">1</td>
+                        <td class="fw-semibold" th:text="${u.fullName}">Tên</td>
+                        <td th:text="${u.email}">email@pcgear.vn</td>
+                        <td th:text="${u.phone != null ? u.phone : '—'}">—</td>
+                        <td>
+                            <span th:if="${u.role == 'ADMIN'}" class="badge bg-primary-subtle text-primary">ADMIN</span>
+                            <span th:unless="${u.role == 'ADMIN'}" class="badge bg-secondary-subtle text-secondary">USER</span>
+                        </td>
+                        <td>
+                            <span th:if="${u.isActive}" class="badge bg-success-subtle text-success">Đang hoạt động</span>
+                            <span th:unless="${u.isActive}" class="badge bg-danger-subtle text-danger">Đã khóa</span>
+                        </td>
+                        <td class="text-end">
+                            <span th:if="${currentAdminId != null && currentAdminId == u.id}" class="text-muted small">Tài khoản hiện tại</span>
+                            <form th:if="${currentAdminId == null || currentAdminId != u.id}"
+                                  th:action="@{/admin/users/toggle/{id}(id=${u.id})}" method="post" class="d-inline">
+                                <button type="submit"
+                                        th:class="${u.isActive} ? 'btn btn-outline-danger btn-sm' : 'btn btn-outline-success btn-sm'"
+                                        th:text="${u.isActive ? 'Khóa tài khoản' : 'Mở khóa'}">
+                                    Khóa
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(userList)}">
+                        <td colspan="7" class="text-center text-muted py-4">Không tìm thấy người dùng nào.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row mt-3" th:if="${totalPages > 1}">
+                <div class="col-lg-2 col-md-3 col-6">
+                    <select class="form-select" onchange="window.location.href=this.value">
+                        <option th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                th:value="@{/admin/users(page=${i}, keyword=${keyword}, size=${size})}"
+                                th:selected="${i == currentPage}"
+                                th:text="'Trang ' + ${i}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

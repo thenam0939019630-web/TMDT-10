@@ -1,0 +1,11 @@
+{
+  "id": "74186193-7a4a-43b8-a865-c7f44c0027d6",
+  "ok": true,
+  "result": {
+    "result": "{\"url\":\"/products/30\",\"width\":375,\"scroll\":375,\"headerActions\":{\"direction\":\"row\",\"height\":40,\"y\":12},\"overflow\":[]}",
+    "origin": "http://localhost:8080/products/30"
+  },
+  "_meta": {
+    "runtimeId": "c761f68d-55ce-4f07-a42e-cbbc262be204"
+  }
+}

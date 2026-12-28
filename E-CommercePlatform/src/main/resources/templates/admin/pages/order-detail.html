@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title>Chi tiết đơn hàng</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="mb-1">Chi tiết đơn hàng <span class="text-primary" th:text="${order.orderCode}">PCG-0001</span></h4>
+            <small class="text-muted" th:text="'Ngày tạo: ' + ${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
+        </div>
+        <a th:href="@{/admin/orders}" class="btn btn-secondary btn-sm">Quay lại danh sách</a>
+    </div>
+
+    <div class="row">
+        <!-- Customer & Shipping Info -->
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Thông tin giao hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Khách hàng:</strong> <span th:text="${order.user != null ? order.user.fullName : '—'}"></span></p>
+                    <p class="mb-2"><strong>Email:</strong> <span th:text="${order.user != null ? order.user.email : '—'}"></span></p>
+                    <p class="mb-2"><strong>Người nhận:</strong> <span th:text="${order.receiverName != null ? order.receiverName : (order.user != null ? order.user.fullName : '—')}"></span></p>
+                    <p class="mb-2"><strong>Số điện thoại:</strong> <span th:text="${order.receiverPhone != null ? order.receiverPhone : '—'}"></span></p>
+                    <p class="mb-2"><strong>Địa chỉ giao hàng:</strong> <span th:text="${order.shippingAddress}"></span></p>
+                    <p class="mb-0" th:if="${order.note != null && !order.note.isEmpty()}">
+                        <strong>Ghi chú:</strong> <span th:text="${order.note}"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Status & Actions -->
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Trạng thái &amp; Xử lý</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Phương thức thanh toán:</strong> <span class="badge bg-info-subtle text-info" th:text="${order.paymentMethod}">COD</span></p>
+                    <p class="mb-2">
+                        <strong>Trạng thái thanh toán:</strong>
+                        <span class="badge"
+                              th:classappend="${order.paymentStatus == 'PAID' ? 'bg-success-subtle text-success' : (order.paymentStatus == 'CANCELLED' || order.paymentStatus == 'FAILED' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning')}"
+                              th:text="${order.paymentStatus}">PENDING</span>
+                    </p>
+                    <p class="mb-2" th:if="${order.paidAt != null}">
+                        <strong>Thời gian thanh toán:</strong>
+                        <span th:text="${#temporals.format(order.paidAt, 'dd/MM/yyyy HH:mm')}"></span>
+                    </p>
+                    <p class="mb-3">
+                        <strong>Trạng thái vận chuyển:</strong>
+                        <span class="badge bg-primary-subtle text-primary" th:text="${order.shippingStatus}">PENDING</span>
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED'}"
+                              th:action="@{/admin/orders/to-next-handle-status/{id}(id=${order.id})}" method="post">
+                            <input type="hidden" name="fromDetail" value="true">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                Chuyển bước vận chuyển tiếp theo
+                            </button>
+                        </form>
+
+                        <form th:if="${order.paymentMethod == 'COD' && order.paymentStatus != 'CANCELLED' && order.shippingStatus != 'CANCELLED'}"
+                              th:action="@{/admin/orders/change-status/{id}/{status}(id=${order.id}, status=${order.paymentStatus == 'PAID' ? 'UNPAID' : 'PAID'})}"
+                              method="post">
+                            <input type="hidden" name="fromDetail" value="true">
+                            <button type="submit" class="btn btn-outline-success btn-sm"
+                                    th:text="${order.paymentStatus == 'PAID' ? 'Đánh dấu chưa thu tiền (UNPAID)' : 'Xác nhận đã thu tiền COD (PAID)'}">
+                                Cập nhật COD
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Linh kiện trong đơn hàng</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Sản phẩm (Snapshot)</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-center">Số lượng</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="detail : ${order.orderDetails}">
+                        <td th:text="${detail.productNameSnapshot != null ? detail.productNameSnapshot : (detail.product != null ? detail.product.name : 'Sản phẩm')}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                        <td class="text-center" th:text="${detail.quantity}">1</td>
+                        <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(detail.price * detail.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end">Tạm tính:</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(order.subtotalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    </tr>
+                    <tr th:if="${order.discountAmount != null && order.discountAmount > 0}">
+                        <td colspan="3" class="text-end text-success">Giảm giá:</td>
+                        <td class="text-end text-success" th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Tổng thanh toán:</td>
+                        <td class="text-end fw-bold text-primary" th:text="${#numbers.formatDecimal(order.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Lịch sử giao dịch</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Mã giao dịch</th>
+                        <th>Cổng thanh toán</th>
+                        <th class="text-end">Số tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Thời gian</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="tx : ${transactions}">
+                        <td><code th:text="${tx.transactionCode}">TRX</code></td>
+                        <td th:text="${tx.paymentGateway}">MOMO</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(tx.amount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                        <td><span class="badge bg-secondary-subtle text-secondary" th:text="${tx.status}">SUCCESS</span></td>
+                        <td th:text="${tx.paidAt != null ? #temporals.format(tx.paidAt, 'dd/MM/yyyy HH:mm') : #temporals.format(tx.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(transactions)}">
+                        <td colspan="5" class="text-center text-muted py-3">Chưa có bản ghi giao dịch nào.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

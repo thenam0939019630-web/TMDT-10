@@ -1,0 +1,86 @@
+<div th:fragment="startbar" xmlns:th="http://www.thymeleaf.org">
+    <div class="startbar d-print-none">
+        <div class="brand">
+            <a class="logo" href="/admin/dashboard">
+                <span>
+                    <img class="logo-sm" src="/admin/assets/images/logo-sm.png" alt="PCGear Store"/>
+                </span>
+                <span class="fw-bold fs-16 ms-2 text-primary">PCGear Admin</span>
+            </a>
+        </div>
+
+        <div class="startbar-menu">
+            <div id="startbarCollapse" class="startbar-collapse" data-simplebar>
+                <div class="d-flex align-items-start flex-column w-100">
+                    <ul class="navbar-nav mb-auto w-100">
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/dashboard">
+                                <i class="iconoir-home-simple menu-icon"></i>
+                                <span>Tổng quan</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/products">
+                                <i class="iconoir-shop-four-tiles menu-icon"></i>
+                                <span>Linh kiện / Sản phẩm</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/categories">
+                                <i class="iconoir-media-image-folder menu-icon"></i>
+                                <span>Danh mục linh kiện</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/brands">
+                                <i class="las la-award menu-icon"></i>
+                                <span>Thương hiệu</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/orders">
+                                <i class="las la-shopping-bag menu-icon"></i>
+                                <span>Đơn hàng</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/coupons">
+                                <i class="las la-ticket-alt menu-icon"></i>
+                                <span>Mã giảm giá</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/users">
+                                <i class="las la-users menu-icon"></i>
+                                <span>Người dùng</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/messages">
+                                <i class="las la-comments menu-icon"></i>
+                                <span>Tin nhắn khách hàng</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item mt-3 border-top pt-2">
+                            <a class="nav-link" href="/">
+                                <i class="las la-external-link-alt menu-icon"></i>
+                                <span>Xem cửa hàng</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="startbar-overlay d-print-none"></div>
+    </div>
+</div>

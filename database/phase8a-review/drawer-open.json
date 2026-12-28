@@ -1,0 +1,62 @@
+{
+  "id": "3a82b9a5-467a-48c6-a6af-a92a5a16680b",
+  "ok": true,
+  "result": {
+    "clicked": "#mobileMenuToggle",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "  - button \"Mở menu điều hướng\" [expanded=true, ref=e275]",
+          "    - StaticText \"menu\"",
+          "  - link \"PCGear Store PCGear Store\" [ref=e276] hint=\"img:pcgear-logo\"",
+          "    - image \"PCGear Store\"",
+          "    - StaticText \"PCGear Store\"",
+          "  - link \"shopping_cart 0\" [ref=e277]",
+          "    - StaticText \"shopping_cart\"",
+          "    - StaticText \"0\"",
+          "  - button \"Tài khoản\" [expanded=false, ref=e304]",
+          "    - StaticText \"person\"",
+          "- dialog \"Menu di động\"",
+          "  - link \"PCGear Store PCGear Store\" [ref=e312] hint=\"img:pcgear-logo\"",
+          "    - image \"PCGear Store\"",
+          "    - StaticText \"PCGear Store\"",
+          "  - button \"Đóng menu\" [ref=e313]",
+          "    - StaticText \"close\"",
+          "  - form",
+          "    - StaticText \"search\"",
+          "    - textbox \"Tìm CPU, GPU, RAM, SSD...\" [ref=e314]",
+          "    - button \"Tìm\" [ref=e315]",
+          "  - navigation",
+          "    - link \"home Trang chủ\" [ref=e316]",
+          "      - StaticText \"home\"",
+          "      - StaticText \"Trang chủ\"",
+          "    - link \"memory Linh kiện PC\" [ref=e317]",
+          "      - StaticText \"memory\"",
+          "      - StaticText \"Linh kiện PC\"",
+          "    - link \"build Build PC & Kiểm tra tương thích\" [ref=e318]",
+          "      - StaticText \"build\"",
+          "      - StaticText \"Build PC & Kiểm tra tương thích\"",
+          "    - link \"local_fire_department Linh kiện nổi bật\" [ref=e319]",
+          "      - StaticText \"local_fire_department\"",
+          "      - StaticText \"Linh kiện nổi bật\"",
+          "    - link \"shopping_cart Giỏ hàng\" [ref=e320]",
+          "      - StaticText \"shopping_cart\"",
+          "      - StaticText \"Giỏ hàng\"",
+          "    - link \"login Đăng nhập\" [ref=e321]",
+          "      - StaticText \"login\"",
+          "      - StaticText \"Đăng nhập\"",
+          "    - link \"person_add Đăng ký thành viên\" [ref=e322]",
+          "      - StaticText \"person_add\"",
+          "      - StaticText \"Đăng ký thành viên\""
+        ],
+        "removedLines": 10,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "c761f68d-55ce-4f07-a42e-cbbc262be204"
+  }
+}

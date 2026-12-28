@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>Xây Dựng Cấu Hình PC (PC Builder) - PCGear Store</title>
+    <link rel="stylesheet" th:href="@{/client/global.css}">
+    <link rel="stylesheet" th:href="@{/client/pc-builder.css}">
+    <link rel="stylesheet" th:href="@{/client/chat-ai.css}">
+    <link rel="stylesheet" th:href="@{/client/chat-admin.css}">
+</head>
+<body>
+    <div th:replace="~{client/fragments/header :: header}"></div>
+
+    <main class="builder-main">
+        <div class="builder-container"
+             id="pc-builder-app"
+             th:data-authenticated="${isAuthenticated}"
+             th:data-build-id="${loadedBuild != null ? loadedBuild.id : ''}">
+
+            <nav class="breadcrumb">
+                <a href="/">Trang chủ</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span class="current">Build PC &amp; Kiểm tra tương thích</span>
+            </nav>
+
+            <section class="builder-header">
+                <div class="builder-header-text">
+                    <h1>
+                        <span class="material-symbols-outlined">build</span>
+                        Xây Dựng Cấu Hình PC Tự Động
+                    </h1>
+                    <p>Chọn từng linh kiện CPU, Mainboard, RAM, GPU, SSD, Nguồn, Case và Tản nhiệt — tự động kiểm tra Socket, DDR4/DDR5, Form Factor, chiều dài GPU và công suất nguồn.</p>
+                </div>
+                <div class="builder-header-actions">
+                    <a href="/pc-builder/my-builds" class="btn-outline-light" th:if="${isAuthenticated}">
+                        <span class="material-symbols-outlined">bookmarks</span>
+                        Cấu hình đã lưu
+                    </a>
+                    <button type="button" id="btnResetBuild" class="btn-outline-light">
+                        <span class="material-symbols-outlined">restart_alt</span>
+                        Làm mới
+                    </button>
+                </div>
+            </section>
+
+            <div class="builder-layout">
+                <!-- Left: 10 Component Slots -->
+                <div class="slots-column">
+                    <div class="slot-card" th:each="slot : ${slots}" th:data-slot="${slot.code}">
+                        <div class="slot-top">
+                            <div class="slot-title">
+                                <div class="slot-icon">
+                                    <span class="material-symbols-outlined" th:text="${slot.icon}">memory</span>
+                                </div>
+                                <span class="slot-label" th:text="${slot.label}">Linh kiện</span>
+                            </div>
+                            <span class="slot-badge"
+                                  th:classappend="${slot.required ? 'required' : ''}"
+                                  th:text="${slot.required ? 'Linh kiện chính' : 'Tùy chọn'}">Tùy chọn</span>
+                        </div>
+
+                        <div class="slot-controls">
+                            <select class="slot-select" th:data-slot="${slot.code}" th:aria-label="${slot.label}">
+                                <option value="">-- Chọn [[${slot.label}]] --</option>
+                                <option th:each="prod : ${catalogBySlots[slot.code]}"
+                                        th:value="${prod.id}"
+                                        th:selected="${preselectedProductIds[slot.code] != null && preselectedProductIds[slot.code] == prod.id}"
+                                        th:data-price="${prod.price}"
+                                        th:data-specs="${prod.shortSpecs != null ? prod.shortSpecs : ''}"
+                                        th:data-stock="${prod.stockQuantity}"
+                                        th:text="${prod.name} + ' — ' + ${#numbers.formatDecimal(prod.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                    Sản phẩm
+                                </option>
+                            </select>
+
+                            <div class="slot-qty-wrap" th:if="${slot.allowMultipleQty}">
+                                <span>SL:</span>
+                                <input type="number"
+                                       class="slot-qty-input"
+                                       th:data-slot="${slot.code}"
+                                       min="1"
+                                       max="10"
+                                       th:value="${preselectedQuantities[slot.code] != null ? preselectedQuantities[slot.code] : 1}"
+                                       aria-label="Số lượng">
+                            </div>
+
+                            <button type="button"
+                                    class="btn-clear-slot"
+                                    th:data-slot="${slot.code}"
+                                    title="Bỏ chọn linh kiện này">
+                                <span class="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+
+                        <div class="slot-selected-preview" th:data-slot="${slot.code}">
+                            <div class="slot-preview-meta">
+                                <span class="slot-preview-specs"></span>
+                                <a href="#" class="slot-preview-link" target="_blank" rel="noopener">Xem chi tiết linh kiện →</a>
+                            </div>
+                            <span class="slot-preview-price">0đ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Compatibility Summary & Actions -->
+                <aside class="builder-sidebar">
+                    <div class="summary-panel">
+                        <h2>
+                            <span class="material-symbols-outlined" style="color: #d41132;">verified</span>
+                            Kiểm Tra Tương Thích
+                        </h2>
+
+                        <div id="compatBanner" class="compat-banner neutral">
+                            <span id="compatIcon" class="material-symbols-outlined">info</span>
+                            <span id="compatText">Hãy chọn linh kiện bên trái để hệ thống tự động kiểm tra tương thích.</span>
+                        </div>
+
+                        <ul id="issuesList" class="issues-list"></ul>
+
+                        <div class="metrics-grid">
+                            <div class="metric-box">
+                                <div class="metric-label">Công suất ước tính</div>
+                                <div class="metric-value" id="metricWattage">0 W</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-label">Nguồn khuyến nghị</div>
+                                <div class="metric-value" id="metricRecommendedPsu">0 W</div>
+                            </div>
+                        </div>
+
+                        <div class="total-box">
+                            <div>
+                                <div class="total-box-label">Tổng chi phí (<span id="selectedCountDisplay">0</span> món)</div>
+                            </div>
+                            <div class="total-box-value" id="totalPriceDisplay">0đ</div>
+                        </div>
+
+                        <div id="builderToast" class="builder-toast"></div>
+
+                        <button type="button" id="btnAddBuildToCart" class="btn-builder-primary">
+                            <span class="material-symbols-outlined">add_shopping_cart</span>
+                            Thêm Tất Cả Vào Giỏ Hàng
+                        </button>
+
+                        <div class="save-form-group">
+                            <label for="buildNameInput">Tên cấu hình PC</label>
+                            <input type="text"
+                                   id="buildNameInput"
+                                   class="save-input"
+                                   maxlength="255"
+                                   placeholder="VD: PC Gaming 2K RTX 4070 Super"
+                                   th:value="${loadedBuild != null ? loadedBuild.name : ''}">
+                            <label for="buildPurposeInput">Mục đích sử dụng (tuỳ chọn)</label>
+                            <input type="text"
+                                   id="buildPurposeInput"
+                                   class="save-input"
+                                   maxlength="100"
+                                   placeholder="VD: Gaming 2K, Đồ họa 3D, Lập trình"
+                                   th:value="${loadedBuild != null && loadedBuild.purpose != null ? loadedBuild.purpose : ''}">
+                        </div>
+
+                        <button type="button" id="btnSaveBuild" class="btn-builder-secondary">
+                            <span class="material-symbols-outlined">bookmark_add</span>
+                            <span th:text="${loadedBuild != null ? 'Cập Nhật Cấu Hình' : 'Lưu Cấu Hình Của Tôi'}">Lưu Cấu Hình Của Tôi</span>
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <div th:replace="~{client/fragments/chat-ai :: chat-widget}"></div>
+        <div th:replace="~{client/fragments/chat-admin :: admin-chat-widget}"></div>
+    </main>
+
+    <div th:replace="~{client/fragments/footer :: footer}"></div>
+    <script th:src="@{/client/js/pc-builder.js}"></script>
+</body>
+</html>

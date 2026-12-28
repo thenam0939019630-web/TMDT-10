@@ -1,0 +1,11 @@
+{
+  "id": "28d2c1dd-25bb-474e-8189-865044f5d91a",
+  "ok": true,
+  "result": {
+    "result": "{\"open\":true,\"inert\":false,\"focus\":\"mobileMenuClose\",\"overflow\":\"hidden\"}",
+    "origin": "http://localhost:8080/"
+  },
+  "_meta": {
+    "runtimeId": "c761f68d-55ce-4f07-a42e-cbbc262be204"
+  }
+}

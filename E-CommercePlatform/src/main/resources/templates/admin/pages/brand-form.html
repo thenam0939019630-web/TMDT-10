@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title th:text="${isEdit ? 'Cập nhật thương hiệu' : 'Thêm thương hiệu'}">Thương hiệu</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title mb-0" th:text="${isEdit ? 'Cập nhật thương hiệu' : 'Thêm thương hiệu mới'}">Thương hiệu</h4>
+        </div>
+        <div class="card-body">
+            <form th:action="${isEdit} ? @{/admin/brands/update/{id}(id=${brand.id})} : @{/admin/brands}"
+                  method="post" th:object="${brand}">
+                <div class="mb-3">
+                    <label class="form-label">Tên thương hiệu *</label>
+                    <input th:field="*{name}" class="form-control" required placeholder="VD: Intel, AMD, ASUS...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Slug (tự tạo nếu để trống)</label>
+                    <input th:field="*{slug}" class="form-control" placeholder="VD: intel, asus">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Logo URL (tùy chọn)</label>
+                    <input th:field="*{logoUrl}" class="form-control" placeholder="https://...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea th:field="*{description}" class="form-control" rows="3" placeholder="Mô tả thương hiệu"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái</label>
+                    <select th:field="*{isActive}" class="form-select">
+                        <option value="true">Hoạt động</option>
+                        <option value="false">Tạm ngưng</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" th:text="${isEdit ? 'Cập nhật' : 'Tạo mới'}">Lưu</button>
+                <a th:href="@{/admin/brands}" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

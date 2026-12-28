@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/default}">
+<head>
+    <title th:text="${isEdit ? 'Cập nhật mã giảm giá' : 'Tạo mã giảm giá'}">Mã giảm giá</title>
+</head>
+<body>
+<div layout:fragment="main">
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title mb-0" th:text="${isEdit ? 'Cập nhật mã giảm giá' : 'Tạo mã giảm giá mới'}">Mã giảm giá</h4>
+        </div>
+        <div class="card-body">
+            <form th:action="${isEdit} ? @{/admin/coupons/update/{id}(id=${coupon.id})} : @{/admin/coupons}"
+                  method="post" th:object="${coupon}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Mã giảm giá (Code) *</label>
+                        <input th:field="*{code}" class="form-control" required placeholder="VD: PCGEAR10">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Loại giảm giá *</label>
+                        <select th:field="*{discountType}" class="form-select">
+                            <option value="PERCENT">Phần trăm (%)</option>
+                            <option value="FIXED">Số tiền cố định (VNĐ)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <input th:field="*{description}" class="form-control" placeholder="Mô tả điều kiện áp dụng">
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Giá trị giảm *</label>
+                        <input type="number" step="0.01" min="0.01" th:field="*{discountValue}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Đơn tối thiểu (VNĐ)</label>
+                        <input type="number" step="0.01" min="0" th:field="*{minOrderAmount}" class="form-control">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Giảm tối đa (VNĐ, tùy chọn)</label>
+                        <input type="number" step="0.01" min="0" th:field="*{maxDiscountAmount}" class="form-control">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Giới hạn lượt dùng</label>
+                        <input type="number" min="1" th:field="*{usageLimit}" class="form-control" placeholder="Để trống = không giới hạn">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Ngày bắt đầu *</label>
+                        <input type="datetime-local" name="startDate" class="form-control" required
+                               th:value="${coupon.startDate != null ? #temporals.format(coupon.startDate, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Ngày kết thúc *</label>
+                        <input type="datetime-local" name="endDate" class="form-control" required
+                               th:value="${coupon.endDate != null ? #temporals.format(coupon.endDate, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái</label>
+                    <select th:field="*{isActive}" class="form-select">
+                        <option value="true">Hoạt động</option>
+                        <option value="false">Tạm ngưng</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" th:text="${isEdit ? 'Cập nhật' : 'Tạo mới'}">Lưu</button>
+                <a th:href="@{/admin/coupons}" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

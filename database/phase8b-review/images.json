@@ -1,0 +1,38 @@
+[
+  {
+    "file": "E-CommercePlatform/src/main/resources/static/images/products/acc-tg-kryo1g.jpg",
+    "format": "JPEG",
+    "size": [
+      850,
+      504
+    ],
+    "bytes": 40291
+  },
+  {
+    "file": "E-CommercePlatform/src/main/resources/static/images/products/cpu-amd-7600.jpg",
+    "format": "JPEG",
+    "size": [
+      850,
+      850
+    ],
+    "bytes": 300507
+  },
+  {
+    "file": "E-CommercePlatform/src/main/resources/static/images/products/gpu-msi-4070sv.jpg",
+    "format": "JPEG",
+    "size": [
+      850,
+      378
+    ],
+    "bytes": 141279
+  },
+  {
+    "file": "E-CommercePlatform/src/main/resources/static/images/products/acc-cor-ar120.jpg",
+    "format": "JPEG",
+    "size": [
+      850,
+      819
+    ],
+    "bytes": 85017
+  }
+]
