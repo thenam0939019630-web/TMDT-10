@@ -22,7 +22,7 @@ public class AIConfig {
     @ConditionalOnExpression("!'${spring.ai.google.genai.api-key:}'.trim().isEmpty()")
     public ChatClient chatClient(
             @Value("${spring.ai.google.genai.api-key}") String apiKey,
-            @Value("${spring.ai.google.genai.chat.options.model:gemma-3-27b-it}") String model) {
+            @Value("${spring.ai.google.genai.chat.options.model:gemini-2.5-flash}") String model) {
         log.info("Initializing Google GenAI ChatClient with model: {}", model);
         Client genAiClient = Client.builder()
                 .apiKey(apiKey.trim())

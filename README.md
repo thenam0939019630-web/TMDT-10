@@ -105,7 +105,7 @@ GEMINI_API_KEY=
 
 > Spring Boot tự động đọc `.env` qua `spring.config.import=optional:file:.env[.properties],optional:file:../.env[.properties]`. Bạn cũng có thể export trực tiếp các biến môi trường trong shell zsh nếu muốn.
 
-Các biến tùy chọn khác trong `.env.example`: `MOMO_ENDPOINT` (mặc định sandbox), `MOMO_RETURN_URL`, `MOMO_NOTIFY_URL`, `MOMO_REQUEST_TYPE` (`captureWallet`), `GEMINI_MODEL` (`gemma-3-27b-it`). Khi đổi cổng/hostname, cập nhật cả hai URL callback MoMo; `SERVER_PORT` không tự đổi các URL này. `application.properties` còn hỗ trợ `JPA_SHOW_SQL` (mặc định `false`).
+Các biến tùy chọn khác trong `.env.example`: `MOMO_ENDPOINT` (mặc định sandbox), `MOMO_RETURN_URL`, `MOMO_NOTIFY_URL`, `MOMO_REQUEST_TYPE` (`captureWallet`), `GEMINI_MODEL` (`gemini-2.5-flash`). Khi đổi cổng/hostname, cập nhật cả hai URL callback MoMo; `SERVER_PORT` không tự đổi các URL này. `application.properties` còn hỗ trợ `JPA_SHOW_SQL` (mặc định `false`).
 
 ### 4. Chạy ứng dụng
 
