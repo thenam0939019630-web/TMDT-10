@@ -5,30 +5,31 @@
 
                 <ul class="topbar-item list-unstyled d-inline-flex align-items-center mb-0">
                     <li>
-                        <button id="togglemenu" class="nav-link mobile-menu-btn nav-icon">
-                            <i class="iconoir-menu-scale"></i>
+                        <button type="button" aria-label="Mở hoặc thu gọn menu quản trị" aria-controls="startbarCollapse" id="togglemenu" class="nav-link mobile-menu-btn nav-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
                         </button>
                     </li>
+                    <li class="pc-admin-title">Quản trị</li>
                 </ul>
 
                 <ul class="topbar-item list-unstyled d-inline-flex align-items-center mb-0">
 
                     <li class="topbar-item">
-                        <a id="light-dark-mode" class="nav-link nav-icon" href="javascript:void(0);">
-                            <i class="icofont-moon dark-mode"></i>
-                            <i class="icofont-sun light-mode"></i>
+                        <a aria-label="Đổi giao diện sáng hoặc tối" id="light-dark-mode" class="nav-link nav-icon" href="javascript:void(0);">
+                            <i class="pc-symbol dark-mode" aria-hidden="true">dark_mode</i>
+                            <i class="pc-symbol light-mode" aria-hidden="true">light_mode</i>
                         </a>
                     </li>
 
                     <li class="dropdown topbar-item">
-                        <a class="nav-link dropdown-toggle arrow-none nav-icon" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="icofont-bell-alt"></i>
+                        <a aria-label="Thông báo" class="nav-link dropdown-toggle arrow-none nav-icon" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="pc-symbol" aria-hidden="true">notifications</i>
                             <span class="alert-badge"></span>
                         </a>
                     </li>
 
                     <li class="dropdown topbar-item">
-                        <a class="nav-link dropdown-toggle arrow-none nav-icon" href="#" role="button" data-bs-toggle="dropdown">
+                        <a aria-label="Tài khoản quản trị" class="nav-link dropdown-toggle arrow-none nav-icon" href="#" role="button" data-bs-toggle="dropdown">
                             <img class="thumb-lg rounded-circle" src="/admin/assets/images/users/avatar-1.jpg" alt="avatar"/>
                         </a>
 
@@ -46,8 +47,8 @@
                             <div class="dropdown-divider mt-0"></div>
                             <small class="text-muted px-2 pb-1 d-block">Tài khoản</small>
 
-                            <a class="dropdown-item" href="#">
-                                <i class="las la-user fs-18 me-1 align-text-bottom"></i> Profile
+                            <a class="dropdown-item" href="/account/profile">
+                                <i class="las la-user fs-18 me-1 align-text-bottom"></i> Hồ sơ cá nhân
                             </a>
 
                             <div class="dropdown-divider mb-0"></div>

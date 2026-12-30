@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thanh Toán Thành Công - PCGear Store</title>
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
     <link rel="stylesheet" th:href="@{/client/icons.css}">
     <link rel="stylesheet" th:href="@{/client/payment-success.css}">
+    <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
 <body>
     <div class="container">
@@ -19,12 +21,12 @@
             </div>
 
             <!-- Success Message -->
-            <h1>Thanh Toán Thành Công!</h1>
+            <h1>Thanh toán thành công</h1>
             <p class="subtitle">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được xác nhận.</p>
 
             <!-- Order Details -->
             <div class="order-details" th:if="${order}">
-                <h2>Thông Tin Đơn Hàng</h2>
+                <h2>Thông tin đơn hàng</h2>
 
                 <div class="detail-box">
                     <div class="detail-row">

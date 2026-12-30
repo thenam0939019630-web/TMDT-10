@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thanh Toán Thất Bại - PCGear Store</title>
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
     <link rel="stylesheet" th:href="@{/client/icons.css}">
     <link rel="stylesheet" th:href="@{/client/payment-failed.css}">
+    <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
 <body>
     <div class="container">
@@ -19,14 +21,14 @@
             </div>
 
             <!-- Failed Message -->
-            <h1>Thanh Toán Thất Bại</h1>
+            <h1>Thanh toán chưa thành công</h1>
             <p class="subtitle" th:text="${error != null ? error : (message != null ? message : 'Đã có lỗi xảy ra trong quá trình thanh toán')}">
                 Đã có lỗi xảy ra trong quá trình thanh toán
             </p>
 
             <!-- Order Details -->
             <div class="order-details" th:if="${order}">
-                <h2>Thông Tin Đơn Hàng</h2>
+                <h2>Thông tin đơn hàng</h2>
 
                 <div class="detail-box">
                     <div class="detail-row">

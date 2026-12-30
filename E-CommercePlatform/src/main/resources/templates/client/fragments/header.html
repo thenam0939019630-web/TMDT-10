@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Header</title>
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
 </head>
 <body>
     <!-- Header Fragment -->
@@ -22,8 +23,8 @@
 
                     <!-- Brand Logo -->
                     <a href="/" class="brand-logo">
-                        <img th:src="@{/images/brand/pcgear-logo.svg}"
-                             alt="PCGear Store"
+                        <img th:src="@{/images/brand/pcgear-logo.png}"
+                             alt=""
                              class="brand-logo-img"
                              width="34"
                              height="34">
@@ -34,7 +35,7 @@
                     <nav class="main-nav" aria-label="Điều hướng chính">
                         <a href="/" class="nav-item">Trang chủ</a>
                         <a href="/products" class="nav-item">Linh kiện PC</a>
-                        <a href="/pc-builder" class="nav-item">Build PC</a>
+                        <a href="/pc-builder" class="nav-item">Xây dựng PC</a>
                         <a href="/about" class="nav-item">Giới thiệu</a>
                         <a href="/contact" class="nav-item">Liên hệ</a>
                         <a href="/orders" class="nav-item" th:if="${session.user != null}">Đơn hàng</a>
@@ -53,7 +54,7 @@
                                     class="search-field"
                                     placeholder="Tìm CPU, GPU, RAM, SSD..."
                                     type="text"
-                                    name="search"
+                                    name="search" aria-label="Tìm linh kiện"
                                     th:value="${search}"
                                 />
                             </form>
@@ -61,10 +62,10 @@
 
                         <!-- Action Buttons -->
                         <div class="action-buttons">
-                            <a href="/orders" class="action-btn hide-xs" title="Đơn hàng của tôi">
+                            <a href="/orders" class="action-btn hide-xs" title="Đơn hàng của tôi" aria-label="Đơn hàng của tôi">
                                 <span class="material-symbols-outlined">receipt_long</span>
                             </a>
-                            <a href="/cart" class="action-btn" title="Giỏ hàng">
+                            <a href="/cart" class="action-btn" title="Giỏ hàng" aria-label="Giỏ hàng">
                                 <span class="material-symbols-outlined">shopping_cart</span>
                                 <span class="cart-counter" th:text="${session.cartItemCount != null ? session.cartItemCount : 0}">0</span>
                             </a>
@@ -127,7 +128,7 @@
         <aside id="mobileNavDrawer" class="mobile-drawer" aria-hidden="true" aria-label="Menu di động" role="dialog" aria-modal="true" inert>
             <div class="mobile-drawer-header">
                 <a href="/" class="brand-logo">
-                    <img th:src="@{/images/brand/pcgear-logo.svg}" alt="PCGear Store" class="brand-logo-img" width="30" height="30">
+                    <img th:src="@{/images/brand/pcgear-logo.png}" alt="" class="brand-logo-img" width="30" height="30">
                     <span class="brand-name">PCGear Store</span>
                 </a>
                 <button type="button" id="mobileMenuClose" class="mobile-close-btn" aria-label="Đóng menu">
@@ -137,7 +138,7 @@
 
             <form th:action="@{/products}" method="get" class="mobile-search-form">
                 <span class="material-symbols-outlined">search</span>
-                <input type="text" name="search" th:value="${search}" placeholder="Tìm CPU, GPU, RAM, SSD...">
+                <input type="text" name="search" aria-label="Tìm linh kiện" th:value="${search}" placeholder="Tìm CPU, GPU, RAM, SSD...">
                 <button type="submit">Tìm</button>
             </form>
 

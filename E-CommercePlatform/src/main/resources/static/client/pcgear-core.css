@@ -1,0 +1,27 @@
+/* Storefront and administration share brand tokens. */
+:root {
+    --pc-bg: #f4f6fa;
+    --pc-surface: #fff;
+    --pc-soft: #eff3f9;
+    --pc-line: #dce3ee;
+    --pc-ink: #102343;
+    --pc-text: #30415c;
+    --pc-muted: #52637b;
+    --pc-red: #cb1032;
+    --pc-deep-red: #a20d2c;
+    --pc-green: #087443;
+    --pc-blue: #194ebc;
+    --pc-shadow: 0 5px 18px rgba(18, 43, 79, .055);
+}
+:root {
+    --pc-font: "Segoe UI", system-ui, Arial, sans-serif;
+    --pc-radius: 14px;
+    --pc-gap: clamp(12px, 1.5vw, 24px);
+    --pc-gutter: clamp(14px, 3vw, 42px);
+}
+:root { --pc-navy:var(--pc-ink); --pc-border:var(--pc-line); }
+
+/* The transparent mark needs a light ground on navy. */
+.site-footer .brand-logo-img, .startbar .brand .pc-admin-logo img {
+    box-sizing:border-box; background:white; padding:4px; border-radius:10px; object-fit:contain;
+}

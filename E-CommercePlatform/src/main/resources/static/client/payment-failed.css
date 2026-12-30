@@ -6,7 +6,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+    background: linear-gradient(135deg,#edf3fc,#fff);
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -42,7 +42,7 @@ body {
     stroke-dasharray: 166;
     stroke-dashoffset: 166;
     stroke-width: 2;
-    stroke: #e74c3c;
+    stroke: #c01030;
     fill: none;
     animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
 }
@@ -50,7 +50,7 @@ body {
 .cross-line {
     stroke-dasharray: 54;
     stroke-dashoffset: 54;
-    stroke: #e74c3c;
+    stroke: #c01030;
     stroke-width: 3;
     animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
 }
@@ -65,7 +65,7 @@ body {
 h1 {
     text-align: center;
     font-size: 36px;
-    color: #e74c3c;
+    color: #c01030;
     margin-bottom: 15px;
     font-weight: 700;
 }
@@ -127,13 +127,13 @@ h1 {
 }
 
 .value.price {
-    color: #fc4a1a;
+    color: #c01030;
     font-size: 20px;
     font-weight: 700;
 }
 
 .status-failed {
-    color: #e74c3c;
+    color: #c01030;
     background: #ffebee;
     padding: 6px 16px;
     border-radius: 20px;
@@ -177,7 +177,7 @@ h1 {
 
 .message-box svg {
     flex-shrink: 0;
-    stroke: #e74c3c;
+    stroke: #c01030;
     stroke-width: 2;
 }
 
@@ -231,7 +231,7 @@ h1 {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+    background: linear-gradient(135deg, #c01030 0%, #a20e29 100%);
     color: white;
     border: none;
 }
@@ -243,8 +243,8 @@ h1 {
 
 .btn-secondary {
     background: white;
-    color: #fc4a1a;
-    border: 2px solid #fc4a1a;
+    color: #c01030;
+    border: 2px solid #c01030;
 }
 
 .btn-secondary:hover {
@@ -296,7 +296,7 @@ h1 {
 }
 
 .support-box a {
-    color: #fc4a1a;
+    color: #c01030;
     text-decoration: none;
     font-weight: 600;
 }

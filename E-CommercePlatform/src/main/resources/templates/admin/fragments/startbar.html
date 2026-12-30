@@ -1,11 +1,9 @@
 <div th:fragment="startbar" xmlns:th="http://www.thymeleaf.org">
     <div class="startbar d-print-none">
         <div class="brand">
-            <a class="logo" href="/admin/dashboard">
-                <span>
-                    <img class="logo-sm" src="/admin/assets/images/logo-sm.png" alt="PCGear Store"/>
-                </span>
-                <span class="fw-bold fs-16 ms-2 text-primary">PCGear Admin</span>
+            <a class="logo pc-admin-logo" href="/admin/dashboard" aria-label="PCGear Store – Tổng quan quản trị">
+                <img src="/images/brand/pcgear-logo.png" alt="" width="36" height="36"/>
+                <span class="pc-admin-name">PCGear Store</span>
             </a>
         </div>
 
@@ -15,64 +13,64 @@
                     <ul class="navbar-nav mb-auto w-100">
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/dashboard">
-                                <i class="iconoir-home-simple menu-icon"></i>
+                            <a class="nav-link" href="/admin/dashboard" aria-label="Tổng quan" title="Tổng quan">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">dashboard</i>
                                 <span>Tổng quan</span>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/products">
-                                <i class="iconoir-shop-four-tiles menu-icon"></i>
-                                <span>Linh kiện / Sản phẩm</span>
+                            <a class="nav-link" href="/admin/products" aria-label="Sản phẩm" title="Sản phẩm">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">devices</i>
+                                <span>Sản phẩm</span>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/categories">
-                                <i class="iconoir-media-image-folder menu-icon"></i>
+                            <a class="nav-link" href="/admin/categories" aria-label="Danh mục linh kiện" title="Danh mục linh kiện">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">category</i>
                                 <span>Danh mục linh kiện</span>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/brands">
-                                <i class="las la-award menu-icon"></i>
+                            <a class="nav-link" href="/admin/brands" aria-label="Thương hiệu" title="Thương hiệu">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">verified</i>
                                 <span>Thương hiệu</span>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/orders">
-                                <i class="las la-shopping-bag menu-icon"></i>
+                            <a class="nav-link" href="/admin/orders" aria-label="Đơn hàng" title="Đơn hàng">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">shopping_bag</i>
                                 <span>Đơn hàng</span>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/coupons">
-                                <i class="las la-ticket-alt menu-icon"></i>
+                            <a class="nav-link" href="/admin/coupons" aria-label="Mã giảm giá" title="Mã giảm giá">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">sell</i>
                                 <span>Mã giảm giá</span>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/users">
-                                <i class="las la-users menu-icon"></i>
+                            <a class="nav-link" href="/admin/users" aria-label="Người dùng" title="Người dùng">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">group</i>
                                 <span>Người dùng</span>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin/messages">
-                                <i class="las la-comments menu-icon"></i>
+                            <a class="nav-link" href="/admin/messages" aria-label="Tin nhắn khách hàng" title="Tin nhắn khách hàng">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">forum</i>
                                 <span>Tin nhắn khách hàng</span>
                             </a>
                         </li>
 
                         <li class="nav-item mt-3 border-top pt-2">
-                            <a class="nav-link" href="/">
-                                <i class="las la-external-link-alt menu-icon"></i>
+                            <a class="nav-link" href="/" aria-label="Xem cửa hàng" title="Xem cửa hàng">
+                                <i class="pc-symbol menu-icon" aria-hidden="true">storefront</i>
                                 <span>Xem cửa hàng</span>
                             </a>
                         </li>

@@ -2,7 +2,7 @@
 <html
         xmlns:th="http://www.thymeleaf.org"
         xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-        lang="en"
+        lang="vi"
         dir="ltr"
         data-bs-theme="light"
         data-startbar="light"
@@ -10,13 +10,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+          content="width=device-width, initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
+    <title>Không thể mở trang quản trị | PCGear</title>
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
+    <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
-<body>
-<h1>Error</h1>
+<body class="pc-error">
+<main class="box">
+    <img src="/images/brand/pcgear-logo.png" alt="PCGear Store" width="52" height="52">
+<h1>PCGear</h1>
+<h2>Không thể mở trang quản trị</h2>
 <p th:text="${message}"></p>
-<a href="/admin/dashboard">Trở về trang chủ</a>
+<a href="/admin/dashboard">Về trang tổng quan</a>
+</main>
 </body>
 </html>

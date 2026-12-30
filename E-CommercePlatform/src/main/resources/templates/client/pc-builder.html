@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html class="pc-light" xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title>Xây Dựng Cấu Hình PC (PC Builder) - PCGear Store</title>
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
     <link rel="stylesheet" th:href="@{/client/global.css}">
     <link rel="stylesheet" th:href="@{/client/pc-builder.css}">
     <link rel="stylesheet" th:href="@{/client/chat-ai.css}">
     <link rel="stylesheet" th:href="@{/client/chat-admin.css}">
+    <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
 <body>
     <div th:replace="~{client/fragments/header :: header}"></div>
@@ -20,17 +22,17 @@
              th:data-authenticated="${isAuthenticated}"
              th:data-build-id="${loadedBuild != null ? loadedBuild.id : ''}">
 
-            <nav class="breadcrumb">
+            <nav class="breadcrumb" aria-label="Đường dẫn">
                 <a href="/">Trang chủ</a>
                 <span class="material-symbols-outlined">chevron_right</span>
-                <span class="current">Build PC &amp; Kiểm tra tương thích</span>
+                <span class="current" aria-current="page">Xây dựng PC</span>
             </nav>
 
             <section class="builder-header">
                 <div class="builder-header-text">
                     <h1>
                         <span class="material-symbols-outlined">build</span>
-                        Xây Dựng Cấu Hình PC Tự Động
+                        Xây dựng cấu hình PC
                     </h1>
                     <p>Chọn từng linh kiện CPU, Mainboard, RAM, GPU, SSD, Nguồn, Case và Tản nhiệt — tự động kiểm tra Socket, DDR4/DDR5, Form Factor, chiều dài GPU và công suất nguồn.</p>
                 </div>
@@ -113,9 +115,9 @@
                             Kiểm Tra Tương Thích
                         </h2>
 
-                        <div id="compatBanner" class="compat-banner neutral">
+                        <div id="compatBanner" role="status" class="compat-banner neutral">
                             <span id="compatIcon" class="material-symbols-outlined">info</span>
-                            <span id="compatText">Hãy chọn linh kiện bên trái để hệ thống tự động kiểm tra tương thích.</span>
+                            <span id="compatText">Chọn linh kiện để kiểm tra độ tương thích của cấu hình.</span>
                         </div>
 
                         <ul id="issuesList" class="issues-list"></ul>

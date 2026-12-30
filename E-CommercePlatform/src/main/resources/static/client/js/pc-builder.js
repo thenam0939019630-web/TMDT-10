@@ -135,7 +135,7 @@
         if (items.length === 0) {
             compatBanner.className = 'compat-banner neutral';
             compatIcon.textContent = 'info';
-            compatText.textContent = 'Hãy chọn linh kiện bên trái để hệ thống tự động kiểm tra tương thích Socket, RAM, Case, GPU và Nguồn.';
+            compatText.textContent = 'Chọn linh kiện để kiểm tra độ tương thích của cấu hình.';
             return;
         }
 
@@ -146,11 +146,15 @@
         } else if (warnings.length > 0) {
             compatBanner.className = 'compat-banner warn';
             compatIcon.textContent = 'warning';
-            compatText.textContent = 'Linh kiện tương thích, có ' + warnings.length + ' lưu ý cần cân nhắc.';
+            compatText.textContent = 'Có ' + warnings.length + ' lưu ý cần cân nhắc.';
+        } else if (items.length === 1) {
+            compatBanner.className = 'compat-banner neutral';
+            compatIcon.textContent = 'info';
+            compatText.textContent = 'Chọn thêm linh kiện để kiểm tra độ tương thích.';
         } else {
             compatBanner.className = 'compat-banner ok';
             compatIcon.textContent = 'check_circle';
-            compatText.textContent = 'Tuyệt vời! Các linh kiện bạn chọn hoàn toàn tương thích với nhau.';
+            compatText.textContent = 'Chưa phát hiện xung đột giữa các linh kiện đã chọn.';
         }
 
         errors.forEach(issue => {

@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html class="pc-light" xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title>Thanh toán - PCGear Store</title>
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
     <link rel="stylesheet" th:href="@{/client/global.css}">
     <link rel="stylesheet" th:href="@{/client/checkout.css}">
+    <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
 <body>
     <!-- Header -->
@@ -17,14 +19,14 @@
     <main class="main-content">
         <div class="container">
             <!-- Breadcrumb -->
-            <nav class="breadcrumb">
+            <nav class="breadcrumb" aria-label="Đường dẫn">
                 <a href="/">Trang chủ</a>
                 <span class="material-symbols-outlined">chevron_right</span>
                 <a href="/products">Sản phẩm</a>
                 <span class="material-symbols-outlined">chevron_right</span>
                 <a href="/cart">Giỏ hàng</a>
                 <span class="material-symbols-outlined">chevron_right</span>
-                <span class="current">Thanh toán</span>
+                <span class="current" aria-current="page">Thanh toán</span>
             </nav>
 
             <!-- Flash Messages -->
@@ -108,7 +110,7 @@
                                         <span class="material-symbols-outlined">location_on</span>
                                         Địa chỉ giao hàng
                                     </span>
-                                    <a href="/account/profile" style="font-size: 0.8rem; color: #fb7185; text-decoration: none; font-weight: 500;">Cập nhật địa chỉ mặc định</a>
+                                    <a href="/account/profile" style="font-size: 0.8rem; color: #b00c28; text-decoration: none; font-weight: 500;">Cập nhật địa chỉ mặc định</a>
                                 </label>
                                 <textarea id="address"
                                           name="address"
@@ -188,7 +190,7 @@
                             <button type="button" id="btnApplyCoupon" class="btn-apply-coupon">Áp dụng</button>
                             <button type="button" id="btnRemoveCoupon" class="btn-remove-coupon" style="display: none;" title="Gỡ mã">✕</button>
                         </div>
-                        <div id="couponFeedback" class="coupon-feedback"></div>
+                        <div id="couponFeedback" role="status" aria-live="polite" class="coupon-feedback"></div>
 
                         <div class="coupon-suggestions" th:if="${availableCoupons != null && !availableCoupons.isEmpty()}">
                             <span class="coupon-suggestions-title">Mã hiện có:</span>

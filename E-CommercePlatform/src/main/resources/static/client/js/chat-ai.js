@@ -1,6 +1,6 @@
 // Đảm bảo DOM đã load xong mới gán sự kiện
 document.addEventListener('DOMContentLoaded', function() {
-    const btn = document.querySelector('.chat-toggle-btn');
+    const btn = document.querySelector('#chat-ai-widget .chat-toggle-btn');
     const chatBox = document.getElementById('chatBox');
 
     if (btn && chatBox) {
@@ -85,7 +85,7 @@ function appendMessage(text, sender) {
         .replace(/>/g, '&gt;');
     let formattedText = escaped.replace(
         /\[(.*?)\]\((\/products\/\d+)\)/g,
-        '<a href="$2" style="color: #007bff; text-decoration: underline;">$1</a>'
+        '<a href="$2" style="color: #174dbb; text-decoration: underline;">$1</a>'
     );
     formattedText = formattedText.replace(/\n/g, '<br>');
 

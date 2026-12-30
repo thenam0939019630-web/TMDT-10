@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html class="dark" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html class="pc-light" xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title>Chính Sách Vận Chuyển &amp; Thanh Toán - PCGear Store</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/pcgear-logo.svg}">
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
     <link rel="stylesheet" th:href="@{/client/global.css}">
     <link rel="stylesheet" th:href="@{/client/info-pages.css}">
+    <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
 <body>
     <div th:replace="~{client/fragments/header :: header}"></div>
@@ -16,10 +17,10 @@
     <main class="info-main">
         <div class="info-container">
             <p class="info-hint">PCGear Store là đồ án minh họa; thông tin cửa hàng và chính sách dưới đây là nội dung demo, không phải cam kết dịch vụ thương mại thực tế.</p>
-            <nav class="breadcrumb">
+            <nav class="breadcrumb" aria-label="Đường dẫn">
                 <a href="/">Trang chủ</a>
                 <span class="material-symbols-outlined">chevron_right</span>
-                <span class="current">Vận chuyển &amp; Thanh toán</span>
+                <span class="current" aria-current="page">Vận chuyển &amp; Thanh toán</span>
             </nav>
 
             <div class="policy-tabs">
@@ -33,7 +34,7 @@
                     <span class="material-symbols-outlined" style="font-size: 16px;">local_shipping</span>
                     <span>Giao Hàng An Toàn</span>
                 </div>
-                <h1>Chính Sách Vận Chuyển &amp; Thanh Toán</h1>
+                <h1>Chính sách vận chuyển và thanh toán</h1>
                 <p>Linh kiện máy tính được đóng gói nhiều lớp chống sốc và bảo vệ chống tĩnh điện, giao hàng toàn quốc miễn phí vận chuyển với quy trình theo dõi trạng thái minh bạch 5 bước.</p>
             </section>
 
@@ -47,7 +48,7 @@
                         <li><strong>Nội thành TP.HCM:</strong> Giao nhanh trong ngày hoặc 24 giờ kể từ lúc xác nhận đơn.</li>
                         <li><strong>Các tỉnh thành khác:</strong> Thời gian dự kiến từ 2 – 4 ngày làm việc.</li>
                         <li><strong>Phí vận chuyển:</strong> Miễn phí vận chuyển toàn quốc cho mọi đơn hàng linh kiện tại PCGear Store.</li>
-                        <li><strong>Theo dõi 5 bước trực tuyến:</strong> Chờ xử lý → Đang xử lý → Đang đóng gói → Đang giao hàng → Đã giao hàng trên trang <a href="/orders" style="color: #fb7185;">Đơn hàng của tôi</a>.</li>
+                        <li><strong>Theo dõi 5 bước trực tuyến:</strong> Chờ xử lý → Đang xử lý → Đang đóng gói → Đang giao hàng → Đã giao hàng trên trang <a href="/orders" style="color: #b00c28;">Đơn hàng của tôi</a>.</li>
                     </ul>
                 </article>
 

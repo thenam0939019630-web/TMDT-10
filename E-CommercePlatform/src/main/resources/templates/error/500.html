@@ -4,17 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lỗi hệ thống | PCGear Store</title>
-    <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-        .box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 32px; max-width: 460px; text-align: center; }
-        h1 { font-size: 48px; margin: 0 0 8px; color: #ef4444; }
-        h2 { margin: 0 0 12px; font-size: 20px; }
-        p { color: #94a3b8; margin-bottom: 24px; }
-        a { display: inline-block; padding: 10px 20px; background: #3b82f6; color: #fff; text-decoration: none; border-radius: 8px; }
-    </style>
+    <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
+    
+    <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
-<body>
+<body class="pc-error">
 <div class="box">
+    <img th:src="@{/images/brand/pcgear-logo.png}" alt="PCGear Store" width="52" height="52">
     <h1>500</h1>
     <h2>Đã xảy ra lỗi</h2>
     <p th:text="${message != null ? message : 'Hệ thống đang gặp sự cố, vui lòng thử lại sau.'}">Hệ thống đang gặp sự cố.</p>

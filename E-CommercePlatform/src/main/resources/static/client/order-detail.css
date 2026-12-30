@@ -6,7 +6,7 @@
 .main-content {
     flex: 1;
     padding: 2rem 1rem;
-    background: linear-gradient(180deg, #121212 0%, #0a0a0a 100%);
+    background: linear-gradient(180deg, var(--pc-bg) 0%, var(--pc-bg) 100%);
 }
 
 /* Container */
@@ -23,11 +23,11 @@
     gap: 0.5rem;
     margin-bottom: 2rem;
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--pc-muted);
     padding: 0.75rem 1rem;
-    background: #1E1E1E;
+    background: var(--pc-surface);
     border-radius: 0.75rem;
-    border: 1px solid #2A2A2A;
+    border: 1px solid var(--pc-line);
 }
 
 /* Order Detail Header */
@@ -37,10 +37,10 @@
     align-items: center;
     margin-bottom: 2rem;
     padding: 2rem;
-    background: linear-gradient(135deg, #1E1E1E 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, var(--pc-surface) 0%, var(--pc-surface) 100%);
     border-radius: 1rem;
-    border: 1px solid #2A2A2A;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--pc-line);
+    box-shadow: 0 4px 6px rgba(15,35,70,.09);
 }
 
 .header-left {
@@ -52,7 +52,7 @@
 .order-detail-header h1 {
     font-size: 1.75rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -63,7 +63,7 @@
     content: '';
     width: 4px;
     height: 32px;
-    background: linear-gradient(180deg, #d41132 0%, #b00c28 100%);
+    background: linear-gradient(180deg, var(--pc-red) 0%, var(--pc-deep-red) 100%);
     border-radius: 2px;
     box-shadow: 0 2px 8px rgba(212, 17, 50, 0.4);
 }
@@ -73,16 +73,16 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    background: #2A2A2A;
+    background: var(--pc-soft);
     border-radius: 0.5rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     width: fit-content;
 }
 
 .order-code .material-symbols-outlined {
     font-size: 20px;
-    color: #d41132;
+    color: var(--pc-red);
 }
 
 /* Order Status */
@@ -98,19 +98,19 @@
 
 .order-status.PENDING {
     background: rgba(251, 191, 36, 0.15);
-    color: #fbbf24;
+    color: #935305;
     border: 2px solid rgba(251, 191, 36, 0.4);
 }
 
 .order-status.PAID {
     background: rgba(16, 185, 129, 0.15);
-    color: #10b981;
+    color: var(--pc-green);
     border: 2px solid rgba(16, 185, 129, 0.4);
 }
 
 .order-status.CANCELLED {
     background: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
+    color: var(--pc-red);
     border: 2px solid rgba(239, 68, 68, 0.4);
 }
 
@@ -140,16 +140,16 @@
 
 /* Order Info Card */
 .order-info-card {
-    background: linear-gradient(135deg, #1E1E1E 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, var(--pc-surface) 0%, var(--pc-surface) 100%);
     border-radius: 1rem;
     padding: 2rem;
-    border: 1px solid #2A2A2A;
+    border: 1px solid var(--pc-line);
 }
 
 .order-info-card h2 {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     margin-bottom: 1.5rem;
     display: flex;
     align-items: center;
@@ -160,7 +160,7 @@
     content: '';
     width: 4px;
     height: 24px;
-    background: linear-gradient(180deg, #d41132 0%, #b00c28 100%);
+    background: linear-gradient(180deg, var(--pc-red) 0%, var(--pc-deep-red) 100%);
     border-radius: 2px;
 }
 
@@ -174,20 +174,20 @@
     align-items: flex-start;
     gap: 1rem;
     padding: 1.25rem;
-    background: #2A2A2A;
+    background: var(--pc-soft);
     border-radius: 0.75rem;
     border: 1px solid transparent;
     transition: all 0.3s;
 }
 
 .info-item:hover {
-    background: linear-gradient(135deg, #2f2f2f 0%, #2a2a2a 100%);
-    border-color: #3A3A3A;
+    background: linear-gradient(135deg, var(--pc-soft) 0%, var(--pc-soft) 100%);
+    border-color: var(--pc-line);
 }
 
 .info-item .material-symbols-outlined {
     font-size: 28px;
-    color: #d41132;
+    color: var(--pc-red);
     flex-shrink: 0;
 }
 
@@ -200,30 +200,30 @@
 
 .info-label {
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--pc-muted);
     font-weight: 600;
     text-transform: uppercase;
 }
 
 .info-value {
     font-size: 1rem;
-    color: #fff;
+    color: var(--pc-ink);
     font-weight: 600;
     line-height: 1.6;
 }
 
 /* Order Items Card */
 .order-items-card {
-    background: linear-gradient(135deg, #1E1E1E 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, var(--pc-surface) 0%, var(--pc-surface) 100%);
     border-radius: 1rem;
     padding: 2rem;
-    border: 1px solid #2A2A2A;
+    border: 1px solid var(--pc-line);
 }
 
 .order-items-card h2 {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     margin-bottom: 1.5rem;
     display: flex;
     align-items: center;
@@ -234,7 +234,7 @@
     content: '';
     width: 4px;
     height: 24px;
-    background: linear-gradient(180deg, #d41132 0%, #b00c28 100%);
+    background: linear-gradient(180deg, var(--pc-red) 0%, var(--pc-deep-red) 100%);
     border-radius: 2px;
 }
 
@@ -249,15 +249,15 @@
     grid-template-columns: 100px 1fr auto;
     gap: 1.5rem;
     padding: 1.5rem;
-    background: #2A2A2A;
+    background: var(--pc-soft);
     border-radius: 0.75rem;
     border: 1px solid transparent;
     transition: all 0.3s;
 }
 
 .order-item:hover {
-    background: linear-gradient(135deg, #2f2f2f 0%, #2a2a2a 100%);
-    border-color: #3A3A3A;
+    background: linear-gradient(135deg, var(--pc-soft) 0%, var(--pc-soft) 100%);
+    border-color: var(--pc-line);
 }
 
 @media (max-width: 768px) {
@@ -270,7 +270,7 @@
 .item-image {
     width: 100px;
     height: 100px;
-    background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+    background: linear-gradient(135deg, var(--pc-surface) 0%, var(--pc-surface) 100%);
     border-radius: 0.75rem;
     overflow: hidden;
     display: flex;
@@ -290,7 +290,7 @@
     justify-content: center;
     width: 100%;
     height: 100%;
-    color: #3f3f46;
+    color: var(--pc-muted);
 }
 
 .no-image .material-symbols-outlined {
@@ -302,7 +302,7 @@
 .item-details h3 {
     font-size: 1.125rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     margin-bottom: 0.75rem;
 }
 
@@ -318,16 +318,16 @@
     align-items: center;
     gap: 0.375rem;
     padding: 0.375rem 0.75rem;
-    background: #1E1E1E;
+    background: var(--pc-surface);
     border-radius: 0.5rem;
     font-size: 0.75rem;
-    color: #A0A0A0;
+    color: var(--pc-muted);
     font-weight: 600;
 }
 
 .spec-badge .material-symbols-outlined {
     font-size: 14px;
-    color: #d41132;
+    color: var(--pc-red);
 }
 
 .item-pricing {
@@ -341,11 +341,11 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.875rem;
-    color: #A0A0A0;
+    color: var(--pc-muted);
 }
 
 .quantity strong {
-    color: #fff;
+    color: var(--pc-ink);
 }
 
 /* Item Total */
@@ -358,7 +358,7 @@
 
 .total-label {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--pc-muted);
     text-transform: uppercase;
     font-weight: 600;
 }
@@ -366,7 +366,7 @@
 .total-price {
     font-size: 1.5rem;
     font-weight: 700;
-    background: linear-gradient(135deg, #d41132 0%, #ff1744 100%);
+    background: linear-gradient(135deg, var(--pc-red) 0%, #bd1134 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -375,22 +375,22 @@
 /* Order Summary */
 .order-summary {
     position: sticky;
-    top: 5rem;
-    background: linear-gradient(135deg, #1E1E1E 0%, #1a1a1a 100%);
+    top: var(--pc-sticky-top, 5rem);
+    background: linear-gradient(135deg, var(--pc-surface) 0%, var(--pc-surface) 100%);
     border-radius: 1rem;
     padding: 2rem;
-    border: 1px solid #2A2A2A;
+    border: 1px solid var(--pc-line);
     display: flex;
     flex-direction: column;
     gap: 2rem;
     height: fit-content;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 6px rgba(15,35,70,.09);
 }
 
 .order-summary h2 {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     margin: 0;
     display: flex;
     align-items: center;
@@ -401,7 +401,7 @@
     content: '';
     width: 4px;
     height: 24px;
-    background: linear-gradient(180deg, #d41132 0%, #b00c28 100%);
+    background: linear-gradient(180deg, var(--pc-red) 0%, var(--pc-deep-red) 100%);
     border-radius: 2px;
 }
 
@@ -414,7 +414,7 @@
 .summary-section h3 {
     font-size: 1rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     margin: 0 0 1rem 0;
 }
 
@@ -423,17 +423,17 @@
     justify-content: space-between;
     align-items: center;
     font-size: 0.9375rem;
-    color: #A0A0A0;
+    color: var(--pc-muted);
 }
 
 .summary-row span:last-child {
-    color: #fff;
+    color: var(--pc-ink);
     font-weight: 600;
 }
 
 .summary-divider {
     height: 1px;
-    background: linear-gradient(90deg, transparent, #2A2A2A, transparent);
+    background: linear-gradient(90deg, transparent, var(--pc-soft), transparent);
     margin: 1rem 0;
 }
 
@@ -442,16 +442,16 @@
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem;
-    background: #2A2A2A;
+    background: var(--pc-soft);
     border-radius: 0.75rem;
     font-size: 1.125rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
 }
 
 .total-amount {
     font-size: 1.75rem;
-    background: linear-gradient(135deg, #d41132 0%, #ff1744 100%);
+    background: linear-gradient(135deg, var(--pc-red) 0%, #bd1134 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -477,7 +477,7 @@
     transition: all 0.3s;
     border: none;
     cursor: pointer;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family:var(--pc-font);
 }
 
 .btn .material-symbols-outlined {
@@ -485,20 +485,20 @@
 }
 
 .btn-back {
-    background: #2A2A2A;
-    color: #fff;
-    border: 2px solid #3A3A3A;
+    background: var(--pc-soft);
+    color: var(--pc-ink);
+    border: 2px solid var(--pc-line);
 }
 
 .btn-back:hover {
-    background: #3A3A3A;
-    border-color: #d41132;
+    background: #e5ecf6;
+    border-color: var(--pc-red);
     transform: translateY(-2px);
 }
 
 .btn-continue {
-    background: linear-gradient(135deg, #d41132 0%, #b00c28 100%);
-    color: white;
+    background: linear-gradient(135deg, var(--pc-red) 0%, var(--pc-deep-red) 100%);
+    color: #fff;
     box-shadow: 0 4px 12px rgba(212, 17, 50, 0.4);
 }
 
@@ -511,17 +511,17 @@
    SHIPPING STATUS PROGRESS BAR
    =================================== */
 .shipping-status-card {
-    background: linear-gradient(135deg, #1E1E1E 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, var(--pc-surface) 0%, var(--pc-surface) 100%);
     border-radius: 1rem;
     padding: 2rem;
-    border: 1px solid #2A2A2A;
+    border: 1px solid var(--pc-line);
     margin-bottom: 2rem;
 }
 
 .shipping-status-card h2 {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     margin-bottom: 2rem;
     display: flex;
     align-items: center;
@@ -532,7 +532,7 @@
     content: '';
     width: 4px;
     height: 24px;
-    background: linear-gradient(180deg, #d41132 0%, #b00c28 100%);
+    background: linear-gradient(180deg, var(--pc-red) 0%, var(--pc-deep-red) 100%);
     border-radius: 2px;
 }
 
@@ -562,7 +562,7 @@
 .step-connector {
     flex: 1;
     height: 3px;
-    background: #2A2A2A;
+    background: var(--pc-soft);
     align-self: center;
     transition: background 0.4s;
     margin-top: -0px;
@@ -576,7 +576,7 @@
     right: 50%;
     left: 0;
     height: 3px;
-    background: #2A2A2A;
+    background: var(--pc-soft);
 }
 
 .step-connector.right-connector {
@@ -586,11 +586,11 @@
     left: 50%;
     right: 0;
     height: 3px;
-    background: #2A2A2A;
+    background: var(--pc-soft);
 }
 
 .step-connector.filled {
-    background: linear-gradient(90deg, #d41132, #ff1744);
+    background: linear-gradient(90deg, var(--pc-red), #bd1134);
 }
 
 /* Circle */
@@ -599,8 +599,8 @@
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    background: #2A2A2A;
-    border: 3px solid #3A3A3A;
+    background: var(--pc-soft);
+    border: 3px solid var(--pc-line);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -611,7 +611,7 @@
 
 .step-circle .material-symbols-outlined {
     font-size: 22px;
-    color: #6b7280;
+    color: var(--pc-muted);
     transition: color 0.4s;
 }
 
@@ -629,7 +629,7 @@
 .step-name {
     font-size: 0.8125rem;
     font-weight: 700;
-    color: #6b7280;
+    color: var(--pc-muted);
     transition: color 0.4s;
 }
 
@@ -641,33 +641,33 @@
 
 /* Completed step */
 .progress-step.completed .step-circle {
-    background: linear-gradient(135deg, #d41132, #b00c28);
-    border-color: #d41132;
+    background: linear-gradient(135deg, var(--pc-red), var(--pc-deep-red));
+    border-color: var(--pc-red);
     box-shadow: 0 0 12px rgba(212, 17, 50, 0.5);
 }
 
 .progress-step.completed .step-circle .material-symbols-outlined {
-    color: #fff;
+    color: var(--pc-ink);
 }
 
 .progress-step.completed .step-name {
-    color: #d41132;
+    color: var(--pc-red);
 }
 
 /* Active (current) step */
 .progress-step.active .step-circle {
     background: rgba(212, 17, 50, 0.15);
-    border-color: #d41132;
+    border-color: var(--pc-red);
     box-shadow: 0 0 0 4px rgba(212, 17, 50, 0.2);
     animation: pulse-ring 1.8s ease-out infinite;
 }
 
 .progress-step.active .step-circle .material-symbols-outlined {
-    color: #d41132;
+    color: var(--pc-red);
 }
 
 .progress-step.active .step-name {
-    color: #fff;
+    color: var(--pc-ink);
 }
 
 @keyframes pulse-ring {
@@ -732,7 +732,7 @@
 .item-review-wrapper {
     grid-column: 1 / -1;
     padding: 1rem 0 0.25rem;
-    border-top: 1px solid #2A2A2A;
+    border-top: 1px solid var(--pc-line);
     margin-top: 0.75rem;
 }
 
@@ -743,8 +743,8 @@
     gap: 0.4rem;
     padding: 0.45rem 1rem;
     background: transparent;
-    border: 1px solid #d41132;
-    color: #ff4d6d;
+    border: 1px solid var(--pc-red);
+    color: var(--pc-red);
     border-radius: 0.5rem;
     font-size: 0.85rem;
     cursor: pointer;
@@ -753,7 +753,7 @@
 
 .btn-write-review:hover {
     background: rgba(212, 17, 50, 0.12);
-    color: #fff;
+    color: var(--pc-ink);
 }
 
 .btn-write-review .material-symbols-outlined {
@@ -764,20 +764,20 @@
 .review-form-inline {
     margin-top: 0.75rem;
     padding: 1.25rem;
-    background: #1a1a1a;
-    border: 1px solid #2A2A2A;
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
     border-radius: 0.75rem;
 }
 
 .review-form-inline h4 {
     font-size: 0.95rem;
-    color: #d1d5db;
+    color: var(--pc-text);
     margin-bottom: 0.75rem;
     font-weight: 600;
 }
 
 .review-product-name {
-    color: #ff4d6d;
+    color: var(--pc-red);
 }
 
 /* Star rating row */
@@ -799,13 +799,13 @@
 
 .star-interactive:hover,
 .star-interactive.active {
-    color: #f59e0b;
+    color: #935305;
     transform: scale(1.1);
 }
 
 .star-label {
     font-size: 0.8rem;
-    color: #6b7280;
+    color: var(--pc-muted);
     margin-left: 0.5rem;
 }
 
@@ -813,10 +813,10 @@
 .review-textarea {
     width: 100%;
     padding: 0.75rem;
-    background: #111827;
-    border: 1px solid #374151;
+    background: var(--pc-soft);
+    border: 1px solid var(--pc-line);
     border-radius: 0.5rem;
-    color: #d1d5db;
+    color: var(--pc-text);
     font-size: 0.875rem;
     resize: vertical;
     outline: none;
@@ -826,13 +826,13 @@
 }
 
 .review-textarea:focus {
-    border-color: #d41132;
+    border-color: var(--pc-red);
 }
 
 /* Error messages */
 .error-msg {
     font-size: 0.8rem;
-    color: #f87171;
+    color: var(--pc-red);
     min-height: 1.1rem;
     margin-bottom: 0.25rem;
 }
@@ -864,9 +864,9 @@
 .btn-cancel-review {
     padding: 0.5rem 1rem;
     background: transparent;
-    border: 1px solid #374151;
+    border: 1px solid var(--pc-line);
     border-radius: 0.5rem;
-    color: #9ca3af;
+    color: var(--pc-muted);
     font-size: 0.875rem;
     cursor: pointer;
     transition: border-color 0.2s, color 0.2s;
@@ -874,7 +874,7 @@
 
 .btn-cancel-review:hover {
     border-color: #6b7280;
-    color: #d1d5db;
+    color: var(--pc-text);
 }
 
 /* Already-reviewed badge */
@@ -886,7 +886,7 @@
     background: rgba(16, 185, 129, 0.1);
     border: 1px solid rgba(16, 185, 129, 0.3);
     border-radius: 9999px;
-    color: #34d399;
+    color: var(--pc-green);
     font-size: 0.82rem;
     font-weight: 500;
 }
@@ -900,7 +900,7 @@
    =================================== */
 
 .confirm-received-banner {
-    background: linear-gradient(135deg, #1a2a1a 0%, #1e2e1e 100%);
+    background: linear-gradient(135deg, #e6f7ee 0%, #e6f7ee 100%);
     border: 1px solid #2d5a2d;
     border-left: 4px solid #4caf50;
     border-radius: 1rem;
@@ -918,7 +918,7 @@
 
 .confirm-icon {
     font-size: 2.5rem;
-    color: #4caf50;
+    color: var(--pc-green);
     flex-shrink: 0;
     animation: pulse-truck 1.8s ease-in-out infinite;
 }
@@ -937,12 +937,12 @@
 
 .confirm-received-text strong {
     font-size: 1rem;
-    color: #81c784;
+    color: var(--pc-green);
 }
 
 .confirm-received-text span {
     font-size: 0.875rem;
-    color: #9e9e9e;
+    color: var(--pc-muted);
 }
 
 .btn-confirm-received {
@@ -950,7 +950,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1.5rem;
-    background: linear-gradient(135deg, #388e3c, #2e7d32);
+    background: linear-gradient(135deg, var(--pc-green), #2e7d32);
     color: #fff;
     border: none;
     border-radius: 0.75rem;
@@ -963,7 +963,7 @@
 }
 
 .btn-confirm-received:hover {
-    background: linear-gradient(135deg, #43a047, #388e3c);
+    background: linear-gradient(135deg, var(--pc-green), var(--pc-green));
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(56, 142, 60, 0.5);
 }
@@ -985,14 +985,14 @@
 }
 
 .confirm-modal {
-    background: #1e1e1e;
-    border: 1px solid #2a2a2a;
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-line);
     border-radius: 1.25rem;
     padding: 2.5rem 2rem;
     max-width: 420px;
     width: 90%;
     text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 20px 60px rgba(15,35,70,.09);
     animation: modal-in 0.25s ease;
 }
 
@@ -1005,7 +1005,7 @@
     width: 70px;
     height: 70px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #1b3d1b, #2e5d2e);
+    background: linear-gradient(135deg, #e6f7ee, #e6f7ee);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1015,25 +1015,25 @@
 
 .confirm-modal-icon .material-symbols-outlined {
     font-size: 2.25rem;
-    color: #4caf50;
+    color: var(--pc-green);
 }
 
 .confirm-modal h3 {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--pc-ink);
     margin-bottom: 0.75rem;
 }
 
 .confirm-modal p {
     font-size: 0.9rem;
-    color: #9e9e9e;
+    color: var(--pc-muted);
     margin-bottom: 1.75rem;
     line-height: 1.6;
 }
 
 .confirm-modal p strong {
-    color: #e0e0e0;
+    color: var(--pc-ink);
 }
 
 .confirm-modal-actions {
@@ -1044,9 +1044,9 @@
 
 .btn-modal-cancel {
     padding: 0.65rem 1.25rem;
-    background: #2a2a2a;
-    color: #9e9e9e;
-    border: 1px solid #3a3a3a;
+    background: var(--pc-soft);
+    color: var(--pc-muted);
+    border: 1px solid var(--pc-line);
     border-radius: 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;
@@ -1055,8 +1055,8 @@
 }
 
 .btn-modal-cancel:hover {
-    background: #333;
-    color: #e0e0e0;
+    background: var(--pc-soft);
+    color: var(--pc-ink);
 }
 
 .btn-modal-confirm {
@@ -1064,7 +1064,7 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.65rem 1.25rem;
-    background: linear-gradient(135deg, #388e3c, #2e7d32);
+    background: linear-gradient(135deg, var(--pc-green), #2e7d32);
     color: #fff;
     border: none;
     border-radius: 0.75rem;
@@ -1076,7 +1076,7 @@
 }
 
 .btn-modal-confirm:hover {
-    background: linear-gradient(135deg, #43a047, #388e3c);
+    background: linear-gradient(135deg, var(--pc-green), var(--pc-green));
     transform: translateY(-1px);
 }
 
