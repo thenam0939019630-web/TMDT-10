@@ -1,4 +1,4 @@
-name: SQL Server integration
+name: SQL Server and browser tests
 on:
   push:
     branches: [fix/audit-stability]
@@ -45,7 +45,7 @@ jobs:
           DB_USERNAME: sa
           DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
         run: |
-          bash mvnw -B -ntp -Dgroups=sqlserver -DfailIfNoTests=true test
+          bash mvnw -B -ntp -Dgroups=sqlserver -DfailIfNoTests=true package
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -57,6 +57,20 @@ jobs:
           if len(names) != 3 or set(names) != expected or any(c.find("skipped") is not None for c in cases):
               raise SystemExit("Expected all three SQL Server tests")
           PY
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install Playwright and Chromium
+        working-directory: e2e
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Run browser journeys
+        working-directory: e2e
+        env:
+          DB_USERNAME: sa
+          DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
+        run: npm test
       - name: Remove temporary database
         if: always()
         run: docker rm -f pcgear-sql || true
