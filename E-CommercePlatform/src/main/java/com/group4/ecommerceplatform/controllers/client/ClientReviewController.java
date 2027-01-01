@@ -1,6 +1,7 @@
 package com.group4.ecommerceplatform.controllers.client;
 
 import com.group4.ecommerceplatform.entities.Review;
+import com.group4.ecommerceplatform.exceptions.NotFoundException;
 import com.group4.ecommerceplatform.security.CurrentUserHelper;
 import com.group4.ecommerceplatform.services.client.ReviewService;
 import jakarta.servlet.http.HttpSession;
@@ -111,7 +112,7 @@ public class ClientReviewController {
     @PostMapping("/submit")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> submitReview(
-            @RequestBody Map<String, Object> requestBody,
+            @RequestBody(required = false) Map<String, Object> requestBody,
             HttpSession session) {
 
         Map<String, Object> response = new HashMap<>();
@@ -121,6 +122,12 @@ public class ClientReviewController {
             response.put("success", false);
             response.put("message", "Vui lòng đăng nhập để review");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+
+        if (requestBody == null) {
+            response.put("success", false);
+            response.put("message", "Vui lòng điền đầy đủ thông tin");
+            return ResponseEntity.badRequest().body(response);
         }
 
         try {
@@ -142,18 +149,19 @@ public class ClientReviewController {
                 return ResponseEntity.badRequest().body(response);
             }
 
-            if (comment.length() < 10 || comment.length() > 1000) {
+            String trimmedComment = comment.trim();
+            if (trimmedComment.length() < 10 || trimmedComment.length() > 1000) {
                 response.put("success", false);
                 response.put("message", "Comment phải có từ 10 đến 1000 ký tự");
                 return ResponseEntity.badRequest().body(response);
             }
 
-            Review review = reviewService.submitReview(userId, orderId, productId, rating, comment);
+            Review review = reviewService.submitReview(userId, orderId, productId, rating, trimmedComment);
             response.put("success", true);
             response.put("message", "Đánh giá của bạn đã được gửi thành công!");
             response.put("reviewId", review.getId());
             return ResponseEntity.ok(response);
-        } catch (SecurityException | org.springframework.security.access.AccessDeniedException e) {
+        } catch (NotFoundException | SecurityException | org.springframework.security.access.AccessDeniedException e) {
             throw e;
         } catch (ClassCastException e) {
             response.put("success", false);

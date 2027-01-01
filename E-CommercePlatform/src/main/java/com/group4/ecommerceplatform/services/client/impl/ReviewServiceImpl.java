@@ -1,6 +1,7 @@
 package com.group4.ecommerceplatform.services.client.impl;
 
 import com.group4.ecommerceplatform.entities.*;
+import com.group4.ecommerceplatform.exceptions.NotFoundException;
 import com.group4.ecommerceplatform.repositories.*;
 import com.group4.ecommerceplatform.services.client.ReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -164,11 +165,11 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     public Review submitReview(Integer userId, Integer orderId, Integer productId, Integer rating, String comment) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
 
         // 1. Load order and verify ownership
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn hàng"));
 
         if (!order.getUser().getId().equals(userId)) {
             throw new SecurityException("Đơn hàng này không thuộc về bạn");
@@ -186,7 +187,7 @@ public class ReviewServiceImpl implements ReviewService {
         }
 
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm"));
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm"));
 
         // 4. Prevent duplicate review for this specific (user, order, product)
         if (reviewRepository.existsByUserAndProductAndOrder(user, product, order)) {

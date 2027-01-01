@@ -23,6 +23,7 @@ import java.util.List;
 @Controller
 @RequestMapping("/cart")
 public class ClientCartController {
+    private final java.util.Set<Integer> activeCheckouts = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     @Autowired
     @Qualifier("clientCartService")
@@ -279,6 +280,10 @@ public class ClientCartController {
             return "redirect:/cart/checkout";
         }
 
+        if (!activeCheckouts.add(userId)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Đơn hàng đang được xử lý. Vui lòng chờ.");
+            return "redirect:/orders";
+        }
         try {
             // Lấy thông tin giỏ hàng
             List<CartProduct> cartItems = cartService.getCartItems(userId);
@@ -332,6 +337,8 @@ public class ClientCartController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi xảy ra: " + e.getMessage());
             return "redirect:/cart/checkout";
+        } finally {
+            activeCheckouts.remove(userId);
         }
     }
 

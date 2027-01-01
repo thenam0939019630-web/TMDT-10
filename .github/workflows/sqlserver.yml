@@ -1,0 +1,93 @@
+name: SQL Server and browser tests
+on:
+  push:
+    branches: [fix/audit-stability]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlserver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: E-CommercePlatform/pom.xml
+      - name: Start SQL Server 2022 and seed PCGearDB
+        run: |
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 20)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          echo "DB_PASSWORD=$MSSQL_SA_PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name pcgear-sql -p 127.0.0.1:1433:1433 \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD \
+            mcr.microsoft.com/mssql/server:2022-latest
+          sql() {
+            docker exec -i pcgear-sql bash -c \
+              'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 3 "$@"' bash "$@"
+          }
+          for attempt in {1..60}; do
+            if sql -Q 'SELECT 1' </dev/null >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          sql -Q 'SELECT @@VERSION' </dev/null
+          sql < database/pcgear_db.sql
+      - name: Run SQL Server contracts
+        working-directory: E-CommercePlatform
+        env:
+          DB_USERNAME: sa
+          DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
+        run: |
+          bash mvnw -B -ntp -Dgroups=sqlserver -DfailIfNoTests=true package
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          expected = {"entityColumnsMatchSqlServerSchema", "seededSchemaAndDashboardQueriesAreReadable",
+                      "databaseStatusIsReadableWithoutBusinessWrites"}
+          cases = [c for p in Path("target/surefire-reports").glob("TEST-*.xml") for c in ET.parse(p).iter("testcase")]
+          names = [c.attrib["name"] for c in cases]
+          print("SQL Server tests:", names)
+          if len(names) != 3 or set(names) != expected or any(c.find("skipped") is not None for c in cases):
+              raise SystemExit("Expected all three SQL Server tests")
+          PY
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install Playwright and Chromium
+        working-directory: e2e
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Snapshot stock and coupon usage
+        run: |
+          docker exec -i pcgear-sql bash -c 'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d PCGearDB' <<'SQL'
+          SELECT id,stock_quantity INTO e2e_stock FROM products;
+          SELECT id,used_count INTO e2e_usage FROM coupons;
+          SQL
+      - name: Run browser journeys
+        working-directory: e2e
+        env:
+          DB_USERNAME: sa
+          DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
+        run: npm test
+      - name: Verify cancellation restored stock and coupon usage
+        run: |
+          docker exec -i pcgear-sql bash -c 'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d PCGearDB' <<'SQL'
+          IF NOT EXISTS (SELECT 1 FROM orders WHERE payment_method='COD' AND payment_status='CANCELLED'
+              AND shipping_status='CANCELLED' AND coupon_id IS NOT NULL AND discount_amount > 0)
+            THROW 51000, 'Missing cancelled coupon order', 1;
+          IF EXISTS (SELECT id,stock_quantity FROM e2e_stock EXCEPT SELECT id,stock_quantity FROM products)
+            THROW 51001, 'Stock changed after cancellation', 1;
+          IF EXISTS (SELECT id,used_count FROM e2e_usage EXCEPT SELECT id,used_count FROM coupons)
+            THROW 51002, 'Coupon usage changed after cancellation', 1;
+          SQL
+      - name: Remove temporary database
+        if: always()
+        run: docker rm -f pcgear-sql || true

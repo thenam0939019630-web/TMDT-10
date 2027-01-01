@@ -216,10 +216,8 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
-        // Chỉ cho phép hủy đơn hàng đang chờ thanh toán
-        if (!"PENDING".equals(order.getPaymentStatus())
-                || !java.util.Set.of("PENDING", "PROCESSING").contains(order.getShippingStatus())) {
-            throw new RuntimeException("Chỉ có thể hủy đơn hàng đang chờ thanh toán");
+        if (!order.canCancelBeforeShipping()) {
+            throw new RuntimeException("Chỉ có thể hủy đơn chưa thanh toán và chưa đóng gói");
         }
 
         // Cập nhật trạng thái thành CANCELLED

@@ -306,6 +306,37 @@ class Phase6RegressionTests {
     }
 
     @Test
+    void checkoutRejectsOverlappingRequestsButAllowsRetryAfterFailure() throws Exception {
+        var controller = new ClientCartController();
+        var current = mock(CurrentUserHelper.class);
+        var carts = mock(CartService.class);
+        ReflectionTestUtils.setField(controller, "cartService", carts);
+        ReflectionTestUtils.setField(controller, "currentUserHelper", current);
+        when(current.getCurrentUserId()).thenReturn(1);
+        var entered = new java.util.concurrent.CountDownLatch(1);
+        var release = new java.util.concurrent.CountDownLatch(1);
+        when(carts.getCartItems(1)).thenAnswer(call -> {
+            entered.countDown();
+            release.await();
+            throw new IllegalStateException("Cart read failed");
+        }).thenReturn(List.of());
+        java.util.concurrent.Callable<String> checkout = () -> controller.proceedCheckout(
+                "Test delivery address", null, null, "COD", null, new MockHttpSession(),
+                new RedirectAttributesModelMap());
+        try (var executor = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var first = executor.submit(checkout);
+            try {
+                assertTrue(entered.await(10, java.util.concurrent.TimeUnit.SECONDS));
+                assertEquals("redirect:/orders", checkout.call());
+            } finally {
+                release.countDown();
+            }
+            assertEquals("redirect:/cart/checkout", first.get());
+            assertEquals("redirect:/cart", checkout.call());
+        }
+    }
+
+    @Test
     void paymentUrlFailureCancelsCouponOrderAndRetainsCart() throws Exception {
         ClientCartController controller = new ClientCartController();
         CartService carts = mock(CartService.class);

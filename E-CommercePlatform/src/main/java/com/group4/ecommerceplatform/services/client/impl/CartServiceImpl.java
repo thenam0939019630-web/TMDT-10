@@ -64,7 +64,7 @@ public class CartServiceImpl implements CartService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm với ID: " + productId));
 
-        if (!product.getIsActive()) {
+        if (!Boolean.TRUE.equals(product.getIsActive())) {
             throw new IllegalArgumentException("Sản phẩm này hiện không còn bán");
         }
 
@@ -78,9 +78,9 @@ public class CartServiceImpl implements CartService {
 
         if (cartProduct != null) {
             // Sản phẩm đã có → tăng quantity
-            int newQuantity = cartProduct.getQuantity() + quantity;
+            long newQuantity = (long) cartProduct.getQuantity() + quantity;
             validateStockQuantity(product, newQuantity);
-            cartProduct.setQuantity(newQuantity);
+            cartProduct.setQuantity(Math.toIntExact(newQuantity));
         } else {
             // Sản phẩm chưa có → tạo mới
             validateStockQuantity(product, quantity);
@@ -106,9 +106,11 @@ public class CartServiceImpl implements CartService {
                 .findByCartIdAndProductId(cart.getId(), productId)
                 .orElseThrow(() -> new NotFoundException("Sản phẩm không có trong giỏ hàng"));
 
-        // Validate stock
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm"));
+        if (!Boolean.TRUE.equals(product.getIsActive())) {
+            throw new IllegalArgumentException("Sản phẩm này hiện không còn bán");
+        }
         validateStockQuantity(product, quantity);
 
         cartProduct.setQuantity(quantity);
@@ -188,11 +190,12 @@ public class CartServiceImpl implements CartService {
         }
     }
 
-    private void validateStockQuantity(Product product, Integer requestedQuantity) {
-        if (product.getStockQuantity() < requestedQuantity) {
+    private void validateStockQuantity(Product product, long requestedQuantity) {
+        int availableStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+        if (availableStock < requestedQuantity) {
             throw new IllegalArgumentException(
                     String.format("Số lượng tồn kho không đủ. Còn lại: %d, yêu cầu: %d",
-                            product.getStockQuantity(), requestedQuantity));
+                            availableStock, requestedQuantity));
         }
     }
 }

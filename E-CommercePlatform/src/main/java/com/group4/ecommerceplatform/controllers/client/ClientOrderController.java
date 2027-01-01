@@ -103,7 +103,7 @@ public class ClientOrderController {
             Order order = orderService.getOrderDetail(id, userId);
 
             // Chỉ cho phép hủy đơn hàng đang chờ thanh toán
-            if ("PENDING".equals(order.getPaymentStatus()) && "COD".equals(order.getPaymentMethod())) {
+            if ("COD".equals(order.getPaymentMethod()) && order.canCancelBeforeShipping()) {
                 orderService.cancelOrder(id);
                 redirectAttributes.addFlashAttribute("successMessage", "Đã hủy đơn hàng thành công");
             } else {

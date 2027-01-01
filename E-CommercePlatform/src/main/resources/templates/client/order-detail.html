@@ -39,12 +39,11 @@
                 <div class="order-status" th:classappend="${order.paymentStatus}">
                     <span class="status-icon material-symbols-outlined"
                           th:text="${order.paymentStatus == 'PAID' ? 'check_circle' :
-                                   (order.paymentStatus == 'PENDING' ? 'schedule' : 'cancel')}">
+                                   (order.paymentStatus == 'PENDING' or order.paymentStatus == 'UNPAID' ? 'schedule' : (order.paymentStatus == 'REFUNDED' ? 'undo' : 'cancel'))}">
                         schedule
                     </span>
                     <span class="status-text"
-                          th:text="${order.paymentStatus == 'PAID' ? 'Đã thanh toán' :
-                                   (order.paymentStatus == 'PENDING' ? 'Chờ thanh toán' : 'Đã hủy')}">
+                          th:text="${order.paymentStatusLabel}">
                         Trạng thái
                     </span>
                 </div>
@@ -53,7 +52,8 @@
             <!-- Shipping Status Progress Bar -->
             <div class="shipping-status-card">
                 <h2>Trạng thái vận chuyển</h2>
-                <div class="shipping-progress">
+                <p th:if="${order.shippingStatus == 'CANCELLED'}">Đã hủy vận chuyển</p>
+                <div class="shipping-progress" th:unless="${order.shippingStatus == 'CANCELLED'}">
                     <div th:with="
                         currentIndex=${
                             order.shippingStatus == 'PENDING' ? 0 :

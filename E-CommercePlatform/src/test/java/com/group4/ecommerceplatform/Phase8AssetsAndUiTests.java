@@ -137,7 +137,7 @@ class Phase8AssetsAndUiTests {
     void homepageRendersCustomBrandLogoHeroBannerAndMobileDrawer() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/images/brand/pcgear-logo.svg")))
+                .andExpect(content().string(containsString("/images/brand/pcgear-logo.png")))
                 .andExpect(content().string(containsString("/images/brand/hero-pcgear-rig.jpg")))
                 .andExpect(content().string(containsString("id=\"mobileMenuToggle\"")))
                 .andExpect(content().string(containsString("id=\"mobileNavDrawer\"")))

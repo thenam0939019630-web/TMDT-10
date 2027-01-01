@@ -62,7 +62,7 @@
                     </p>
 
                     <div class="d-flex flex-wrap gap-2">
-                        <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED'}"
+                        <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED' && (order.paymentMethod != 'MOMO' || order.paymentStatus == 'PAID')}"
                               th:action="@{/admin/orders/to-next-handle-status/{id}(id=${order.id})}" method="post">
                             <input type="hidden" name="fromDetail" value="true">
                             <button type="submit" class="btn btn-primary btn-sm">

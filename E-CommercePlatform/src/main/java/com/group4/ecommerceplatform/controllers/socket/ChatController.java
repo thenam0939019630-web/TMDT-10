@@ -72,7 +72,12 @@ public class ChatController {
             return;
         }
 
-        User receiver = userRepository.findById(chatMessage.getReceiverId().intValue())
+        Long receiverId = chatMessage.getReceiverId();
+        if (receiverId <= 0 || receiverId > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Không tìm thấy khách hàng nhận tin nhắn");
+        }
+
+        User receiver = userRepository.findById(receiverId.intValue())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy khách hàng nhận tin nhắn"));
 
         ChatMessageDto sanitized = ChatMessageDto.builder()

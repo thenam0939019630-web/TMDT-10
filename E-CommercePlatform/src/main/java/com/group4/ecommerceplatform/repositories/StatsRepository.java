@@ -1,6 +1,8 @@
 package com.group4.ecommerceplatform.repositories;
 
 import com.group4.ecommerceplatform.entities.Order;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,38 +13,46 @@ import java.util.List;
 @Repository
 public interface StatsRepository extends JpaRepository<Order, Integer> {
 
-    /**
-     * Dùng CONVERT(VARCHAR(5), created_at, 105) thay cho FORMAT(created_at, 'dd-MM')
-     * để tránh lỗi .NET CLR bị tắt trên SQL Server Linux / Azure SQL Edge.
-     */
-    @Query(value = "SELECT CONVERT(VARCHAR(5), created_at, 105) AS label, SUM(final_price) AS value " +
-            "FROM orders " +
-            "WHERE MONTH(created_at) = :month AND YEAR(created_at) = :year AND payment_status = 'PAID' " +
-            "GROUP BY CONVERT(VARCHAR(5), created_at, 105) " +
-            "ORDER BY MIN(created_at)", nativeQuery = true)
+    @Query("SELECT EXTRACT(DAY FROM o.createdAt), EXTRACT(MONTH FROM o.createdAt), SUM(o.finalPrice) " +
+            "FROM Order o " +
+            "WHERE EXTRACT(MONTH FROM o.createdAt) = :month AND EXTRACT(YEAR FROM o.createdAt) = :year " +
+            "AND o.paymentStatus = 'PAID' AND o.shippingStatus <> 'CANCELLED' " +
+            "GROUP BY EXTRACT(DAY FROM o.createdAt), EXTRACT(MONTH FROM o.createdAt) " +
+            "ORDER BY EXTRACT(DAY FROM o.createdAt) ASC")
     List<Object[]> getMonthlyRevenueRaw(@Param("month") int month, @Param("year") int year);
 
-    @Query(value = "SELECT TOP 5 p.name AS label, SUM(od.quantity) AS value " +
-            "FROM order_details od " +
-            "JOIN products p ON od.product_id = p.id " +
-            "JOIN orders o ON od.order_id = o.id " +
-            "WHERE MONTH(o.created_at) = :month AND YEAR(o.created_at) = :year " +
+    @Query("SELECT p.name, SUM(od.quantity) " +
+            "FROM OrderDetail od " +
+            "JOIN od.product p " +
+            "JOIN od.order o " +
+            "WHERE EXTRACT(MONTH FROM o.createdAt) = :month AND EXTRACT(YEAR FROM o.createdAt) = :year " +
+            "AND o.paymentStatus = 'PAID' AND o.shippingStatus <> 'CANCELLED' " +
             "GROUP BY p.name " +
-            "ORDER BY value DESC", nativeQuery = true)
-    List<Object[]> getTopSellingRaw(@Param("month") int month, @Param("year") int year);
+            "ORDER BY SUM(od.quantity) DESC")
+    List<Object[]> getTopSellingRawPage(@Param("month") int month, @Param("year") int year, Pageable pageable);
 
-    @Query(value = "SELECT COUNT(*) FROM orders " +
-            "WHERE MONTH(created_at) = :month " +
-            "AND YEAR(created_at) = :year", nativeQuery = true)
-    Integer countOrdersInMonth(@Param("month") int month, @Param("year") int year);
+    default List<Object[]> getTopSellingRaw(int month, int year) {
+        return getTopSellingRawPage(month, year, PageRequest.of(0, 5));
+    }
 
-    @Query(value = "SELECT c.name AS label, SUM(od.quantity) AS value " +
-            "FROM order_details od " +
-            "JOIN products p ON od.product_id = p.id " +
-            "JOIN categories c ON p.category_id = c.id " +
-            "JOIN orders o ON od.order_id = o.id " +
-            "WHERE MONTH(o.created_at) = :month AND YEAR(o.created_at) = :year " +
+    @Query("SELECT COUNT(o) FROM Order o " +
+            "WHERE EXTRACT(MONTH FROM o.createdAt) = :month " +
+            "AND EXTRACT(YEAR FROM o.createdAt) = :year")
+    Long countOrdersInMonthLong(@Param("month") int month, @Param("year") int year);
+
+    default Integer countOrdersInMonth(int month, int year) {
+        Long count = countOrdersInMonthLong(month, year);
+        return count != null ? Math.toIntExact(count) : 0;
+    }
+
+    @Query("SELECT c.name, SUM(od.quantity) " +
+            "FROM OrderDetail od " +
+            "JOIN od.product p " +
+            "JOIN p.category c " +
+            "JOIN od.order o " +
+            "WHERE EXTRACT(MONTH FROM o.createdAt) = :month AND EXTRACT(YEAR FROM o.createdAt) = :year " +
+            "AND o.paymentStatus = 'PAID' AND o.shippingStatus <> 'CANCELLED' " +
             "GROUP BY c.name " +
-            "ORDER BY value DESC", nativeQuery = true)
+            "ORDER BY SUM(od.quantity) DESC")
     List<Object[]> getCategorySalesRaw(@Param("month") int month, @Param("year") int year);
 }

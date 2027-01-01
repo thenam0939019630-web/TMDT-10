@@ -126,6 +126,20 @@ Truy cập website tại: `http://localhost:8080`
 
 ## Chạy kiểm thử tự động
 
+### Chạy nhanh với H2
+
+Từ thư mục gốc, dùng Java 21 và Maven Wrapper trong PowerShell.
+
+```powershell
+cd E-CommercePlatform
+.\mvnw.cmd -Ph2 test
+node src/test/js/phase6-ui.test.cjs
+```
+
+Trên macOS hoặc Linux, dùng `./mvnw -Ph2 test`. Profile này tạo cơ sở dữ liệu trong bộ nhớ từ `src/test/resources/h2/`. Khi thay đổi schema hoặc dữ liệu mẫu trong `database/pcgear_db.sql`, hãy cập nhật cả hai file SQL của H2. Ba bài gắn thẻ `sqlserver` kiểm tra trực tiếp catalog, schema và cú pháp SQL Server chỉ chạy trong bộ đầy đủ.
+
+### Chạy đầy đủ với SQL Server
+
 Chạy toàn bộ bộ kiểm thử từ thư mục gốc (không cần `GEMINI_API_KEY` hay khóa `MOMO_*`, không ghi dữ liệu nghiệp vụ vào `PCGearDB`). Các integration test cần SQL Server local đang chạy, `PCGearDB` đã được seed và `DB_*` hợp lệ; `-o` chỉ tắt tải dependency Maven, không tắt kết nối database:
 
 ```bash

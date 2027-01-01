@@ -68,6 +68,26 @@ class Phase2RegressionTests {
     }
 
     @Test
+    void addingToExistingCartCannotWrapQuantityBelowZero() {
+        CartServiceImpl service = new CartServiceImpl();
+        CartRepository carts = mock(CartRepository.class);
+        CartProductRepository items = mock(CartProductRepository.class);
+        ReflectionTestUtils.setField(service, "cartRepository", carts);
+        ReflectionTestUtils.setField(service, "cartProductRepository", items);
+        ReflectionTestUtils.setField(service, "productRepository", products);
+        Cart c = new Cart();
+        c.setId(3);
+        Product p = product();
+        p.setIsActive(true);
+        CartProduct existing = item(p, 1);
+        when(products.findById(2)).thenReturn(Optional.of(p));
+        when(carts.findByUserId(1)).thenReturn(Optional.of(c));
+        when(items.findByCartIdAndProductId(3, 2)).thenReturn(Optional.of(existing));
+        assertThrows(IllegalArgumentException.class, () -> service.addProductToCart(1, 2, Integer.MAX_VALUE));
+        assertEquals(1, existing.getQuantity());
+    }
+
+    @Test
     void cartKeepsDecimalCents() {
         CartServiceImpl service = new CartServiceImpl();
         CartRepository carts = mock(CartRepository.class);

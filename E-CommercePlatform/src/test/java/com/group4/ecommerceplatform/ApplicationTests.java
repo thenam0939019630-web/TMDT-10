@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.EntityManagerFactory;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -70,6 +71,7 @@ class ApplicationTests {
     }
 
     @Test
+    @Tag("sqlserver")
     void entityColumnsMatchSqlServerSchema() throws Exception {
         assertEquals(16, entityManagerFactory.getMetamodel().getEntities().size());
         try (var connection = dataSource.getConnection()) {
@@ -106,6 +108,7 @@ class ApplicationTests {
     }
 
     @Test
+    @Tag("sqlserver")
     void seededSchemaAndDashboardQueriesAreReadable() throws Exception {
         try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
             connection.setReadOnly(true);

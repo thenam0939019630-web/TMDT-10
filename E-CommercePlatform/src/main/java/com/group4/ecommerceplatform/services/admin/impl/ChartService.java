@@ -36,7 +36,23 @@ public class ChartService {
     }
 
     public List<ChartDataDto> getRevenueChartData(int month, int year) {
-        return mapToDTO(statsRepo.getMonthlyRevenueRaw(month, year));
+        List<Object[]> rawData = statsRepo.getMonthlyRevenueRaw(month, year);
+        List<ChartDataDto> list = new ArrayList<>();
+        if (rawData == null || rawData.isEmpty()) {
+            return list;
+        }
+        for (Object[] row : rawData) {
+            if (row.length >= 3 && row[0] instanceof Number day && row[1] instanceof Number monthNum) {
+                String label = String.format("%02d-%02d", day.intValue(), monthNum.intValue());
+                double value = row[2] != null ? ((Number) row[2]).doubleValue() : 0.0;
+                list.add(new ChartDataDto(label, value));
+            } else if (row.length >= 2) {
+                String label = (row[0] != null) ? row[0].toString() : "Unknown";
+                double value = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
+                list.add(new ChartDataDto(label, value));
+            }
+        }
+        return list;
     }
 
     public List<ChartDataDto> getTopProductChartData(int month, int year) {
