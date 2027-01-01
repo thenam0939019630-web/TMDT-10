@@ -106,7 +106,6 @@ public class CartServiceImpl implements CartService {
                 .findByCartIdAndProductId(cart.getId(), productId)
                 .orElseThrow(() -> new NotFoundException("Sản phẩm không có trong giỏ hàng"));
 
-        // Validate active status & stock
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm"));
         if (!Boolean.TRUE.equals(product.getIsActive())) {

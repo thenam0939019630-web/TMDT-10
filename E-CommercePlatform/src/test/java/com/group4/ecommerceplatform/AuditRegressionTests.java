@@ -55,10 +55,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Portable H2/SQL Server schema, dashboard, order-lifecycle, cart, review, and chat regression tests.
- * Never mutates PCGearDB or Assignment_1.
- */
 @SpringBootTest
 class AuditRegressionTests {
 
@@ -185,7 +181,6 @@ class AuditRegressionTests {
         assertEquals((int) expectedOrderCount, chartService.getTotalOrdersInMonth(month, year));
         assertTrue(chartService.exportDashboardToExcel(month, year).readAllBytes().length > 0);
 
-        // Year dropdown must include years beyond 2026 and invalid export parameters must return 400
         mvc.perform(get("/admin/dashboard").param("month", "1").param("year", "2027").with(user(adminDetails)))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("selectedYear", 2027))
@@ -322,7 +317,6 @@ class AuditRegressionTests {
                         .content("{\"orderId\":999,\"productId\":1,\"rating\":5,\"comment\":\"Valid review comment text\"}"))
                 .andExpect(status().isNotFound());
 
-        // Verify ReviewServiceImpl throws NotFoundException for missing order
         ReviewServiceImpl realService = new ReviewServiceImpl();
         UserRepository users = mock(UserRepository.class);
         OrderRepository orders = mock(OrderRepository.class);
@@ -384,7 +378,6 @@ class AuditRegressionTests {
         resolver.setTemplateEngine(webContext.getBean(SpringTemplateEngine.class));
         resolver.setCharacterEncoding("UTF-8");
 
-        // 1. Admin order list: unpaid MoMo hides advance form but renders read-only status badge; COD UNPAID shows label
         OrderController adminController = new OrderController();
         var adminOrderService = mock(com.group4.ecommerceplatform.services.admin.OrderService.class);
         ReflectionTestUtils.setField(adminController, "orderService", adminOrderService);
@@ -420,7 +413,6 @@ class AuditRegressionTests {
                 .andExpect(content().string(containsString("/admin/orders/to-next-handle-status/102")))
                 .andExpect(content().string(containsString("Chưa thanh toán")));
 
-        // 2. Client order list & detail: COD UNPAID shows label + cancel button; CANCELLED detail shows cancelled message
         ClientOrderController clientController = new ClientOrderController();
         var clientOrderService = mock(com.group4.ecommerceplatform.services.client.OrderService.class);
         CurrentUserHelper helper = mock(CurrentUserHelper.class);

@@ -13,10 +13,6 @@ import java.util.List;
 @Repository
 public interface StatsRepository extends JpaRepository<Order, Integer> {
 
-    /**
-     * Dùng JPQL EXTRACT(DAY/MONTH/YEAR) để chạy độc lập dialect trên cả SQL Server
-     * (không phụ thuộc .NET CLR FORMAT trên SQL Server Linux / Azure SQL Edge) và H2 in-memory.
-     */
     @Query("SELECT EXTRACT(DAY FROM o.createdAt), EXTRACT(MONTH FROM o.createdAt), SUM(o.finalPrice) " +
             "FROM Order o " +
             "WHERE EXTRACT(MONTH FROM o.createdAt) = :month AND EXTRACT(YEAR FROM o.createdAt) = :year " +

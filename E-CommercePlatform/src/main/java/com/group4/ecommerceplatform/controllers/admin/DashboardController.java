@@ -29,7 +29,6 @@ public class DashboardController {
             Model model) {
 
         LocalDate now = LocalDate.now();
-        // Nếu không có tham số hoặc giá trị ngoài phạm vi hợp lệ, dùng tháng/năm hiện tại
         int targetMonth = (month != null && month >= 1 && month <= 12) ? month : now.getMonthValue();
         int targetYear = (year != null && year >= 2000 && year <= 2100) ? year : now.getYear();
 
