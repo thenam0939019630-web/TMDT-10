@@ -1,0 +1,62 @@
+name: SQL Server integration
+on:
+  push:
+    branches: [fix/audit-stability]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlserver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: E-CommercePlatform/pom.xml
+      - name: Start SQL Server 2022 and seed PCGearDB
+        run: |
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 20)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          echo "DB_PASSWORD=$MSSQL_SA_PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name pcgear-sql -p 127.0.0.1:1433:1433 \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD \
+            mcr.microsoft.com/mssql/server:2022-latest
+          sql() {
+            docker exec -i pcgear-sql bash -c \
+              'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 3 "$@"' bash "$@"
+          }
+          for attempt in {1..60}; do
+            if sql -Q 'SELECT 1' </dev/null >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          sql -Q 'SELECT @@VERSION' </dev/null
+          sql < database/pcgear_db.sql
+      - name: Run SQL Server contracts
+        working-directory: E-CommercePlatform
+        env:
+          DB_USERNAME: sa
+          DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
+        run: |
+          bash mvnw -B -ntp -Dgroups=sqlserver -DfailIfNoTests=true test
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          expected = {"entityColumnsMatchSqlServerSchema", "seededSchemaAndDashboardQueriesAreReadable",
+                      "databaseStatusIsReadableWithoutBusinessWrites"}
+          cases = [c for p in Path("target/surefire-reports").glob("TEST-*.xml") for c in ET.parse(p).iter("testcase")]
+          names = [c.attrib["name"] for c in cases]
+          print("SQL Server tests:", names)
+          if len(names) != 3 or set(names) != expected or any(c.find("skipped") is not None for c in cases):
+              raise SystemExit("Expected all three SQL Server tests")
+          PY
+      - name: Remove temporary database
+        if: always()
+        run: docker rm -f pcgear-sql || true
