@@ -65,12 +65,29 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
+      - name: Snapshot stock and coupon usage
+        run: |
+          docker exec -i pcgear-sql bash -c 'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d PCGearDB' <<'SQL'
+          SELECT id,stock_quantity INTO e2e_stock FROM products;
+          SELECT id,used_count INTO e2e_usage FROM coupons;
+          SQL
       - name: Run browser journeys
         working-directory: e2e
         env:
           DB_USERNAME: sa
           DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
         run: npm test
+      - name: Verify cancellation restored stock and coupon usage
+        run: |
+          docker exec -i pcgear-sql bash -c 'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d PCGearDB' <<'SQL'
+          IF NOT EXISTS (SELECT 1 FROM orders WHERE payment_method='COD' AND payment_status='CANCELLED'
+              AND shipping_status='CANCELLED' AND coupon_id IS NOT NULL AND discount_amount > 0)
+            THROW 51000, 'Missing cancelled coupon order', 1;
+          IF EXISTS (SELECT id,stock_quantity FROM e2e_stock EXCEPT SELECT id,stock_quantity FROM products)
+            THROW 51001, 'Stock changed after cancellation', 1;
+          IF EXISTS (SELECT id,used_count FROM e2e_usage EXCEPT SELECT id,used_count FROM coupons)
+            THROW 51002, 'Coupon usage changed after cancellation', 1;
+          SQL
       - name: Remove temporary database
         if: always()
         run: docker rm -f pcgear-sql || true

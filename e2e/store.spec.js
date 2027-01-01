@@ -54,13 +54,14 @@ test('Two-way live chat without reloading', async ({ browser, page }) => {
     await buyer.click('.support-launcher')
     await buyer.click('.admin-theme-btn')
     await buyer.waitForFunction(() => typeof isChatConnected !== 'undefined' && isChatConnected)
-    const text = 'PCGear E2E question'
+    const text = 'PCGear E2E question ' + Date.now()
+    const reply = 'Reply to ' + text
     await buyer.fill('#adminInput', text)
     await buyer.press('#adminInput', 'Enter')
     await expect(page.locator('#chatContainer')).toContainText(text)
-    await page.fill('#messageInput', 'PCGear E2E answer')
+    await page.fill('#messageInput', reply)
     await page.click('#btnSendMessage')
-    await expect(buyer.locator('#adminChatBox')).toContainText('PCGear E2E answer')
+    await expect(buyer.locator('#adminChatBox')).toContainText(reply)
   } finally {
     await buyer.close()
   }
