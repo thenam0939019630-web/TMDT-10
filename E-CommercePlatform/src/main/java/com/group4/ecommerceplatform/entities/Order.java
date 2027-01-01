@@ -87,6 +87,26 @@ public class Order {
         this.shippingAddress = address;
     }
 
+    public boolean canCancelBeforeShipping() {
+        return ("PENDING".equals(paymentStatus) || ("COD".equals(paymentMethod) && "UNPAID".equals(paymentStatus)))
+                && ("PENDING".equals(shippingStatus) || "PROCESSING".equals(shippingStatus));
+    }
+
+    public String getPaymentStatusLabel() {
+        if (paymentStatus == null) {
+            return "Không xác định";
+        }
+        return switch (paymentStatus) {
+            case "PAID" -> "Đã thanh toán";
+            case "PENDING" -> "Chờ thanh toán";
+            case "UNPAID" -> "Chưa thanh toán";
+            case "FAILED" -> "Thanh toán thất bại";
+            case "REFUNDED" -> "Đã hoàn tiền";
+            case "CANCELLED" -> "Đã hủy";
+            default -> "Không xác định";
+        };
+    }
+
     @PrePersist
     protected void onCreate() {
         LocalDateTime now = LocalDateTime.now();

@@ -136,7 +136,7 @@ class Phase5AdminTests {
                 order.setShippingStatus(state.equals("SHIPPING_CANCELLED") ? "CANCELLED" : "PENDING");
                 String html = renderedMvc.perform(get("/admin/orders/detail/42")).andExpect(status().isOk())
                         .andReturn().getResponse().getContentAsString();
-                assertEquals(state.equals("ACTIVE"), html.contains("action=\"/admin/orders/to-next-handle-status/42\""));
+                assertEquals(state.equals("ACTIVE") && method.equals("COD"), html.contains("action=\"/admin/orders/to-next-handle-status/42\""));
                 assertEquals(state.equals("ACTIVE") && method.equals("COD"), html.contains("action=\"/admin/orders/change-status/42/PAID\""));
                 assertFalse(html.contains(order.getNote()));
                 assertTrue(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;"));
@@ -291,7 +291,7 @@ class Phase5AdminTests {
         cancelled.setPaymentStatus("CANCELLED");
         cancelled.setShippingStatus("CANCELLED");
 
-        when(repo.findById(10)).thenReturn(Optional.of(cancelled));
+        when(repo.findByIdForUpdate(10)).thenReturn(Optional.of(cancelled));
         when(repo.findByIdAndPaymentMethod(10, "COD")).thenReturn(Optional.of(cancelled));
 
         assertThrows(IllegalStateException.class, () -> service.changeToNextHandleStatus(10));

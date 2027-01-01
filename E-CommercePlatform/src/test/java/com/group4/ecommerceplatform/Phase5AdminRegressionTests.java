@@ -180,8 +180,11 @@ class Phase5AdminRegressionTests {
         OrderServiceImpl s = new OrderServiceImpl(); var repo = mock(OrderRepository.class);
         ReflectionTestUtils.setField(s, "orderRepository", repo);
         Order o = new Order(); o.setPaymentMethod("MOMO"); o.setShippingStatus("PENDING"); o.setPaymentStatus("PAID");
-        when(repo.findById(1)).thenReturn(Optional.of(o));
+        when(repo.findByIdForUpdate(1)).thenReturn(Optional.of(o));
         assertThrows(IllegalArgumentException.class, () -> s.changeCodePaymentStatus(1, "UNPAID"));
+        o.setPaymentStatus("PENDING");
+        assertThrows(IllegalStateException.class, () -> s.changeToNextHandleStatus(1));
+        assertEquals("PENDING", o.getShippingStatus());
         for (boolean paymentCancelled : List.of(true, false)) {
             o.setPaymentMethod("COD"); o.setPaymentStatus(paymentCancelled ? "CANCELLED" : "UNPAID");
             o.setShippingStatus(paymentCancelled ? "PENDING" : "CANCELLED");

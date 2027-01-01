@@ -67,7 +67,10 @@
                                           class="badge bg-danger-subtle text-danger">Đã hủy</span>
                                     <span th:if="${order.shippingStatus == 'DELIVERED'}"
                                           class="badge bg-success-subtle text-success">Đã giao hàng</span>
-                                    <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED'}"
+                                    <span th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && (order.paymentStatus == 'CANCELLED' || (order.paymentMethod == 'MOMO' && order.paymentStatus != 'PAID'))}"
+                                          class="badge bg-secondary-subtle text-secondary"
+                                          th:text="${order.paymentStatus == 'CANCELLED' ? 'Đã hủy' : 'Chờ thanh toán MoMo'}">Chờ thanh toán MoMo</span>
+                                    <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED' && (order.paymentMethod != 'MOMO' || order.paymentStatus == 'PAID')}"
                                           th:action="@{/admin/orders/to-next-handle-status/{id}(id=${order.id})}" method="post">
                                         <button type="submit" th:if="${order.shippingStatus == 'PENDING'}"
                                                 class="btn badge bg-secondary-subtle text-secondary border-secondary">
@@ -99,7 +102,8 @@
                                         <button type="submit" th:if="${order.paymentStatus == 'PAID'}" class="btn badge bg-success-subtle text-success">
                                             Đã thanh toán
                                         </button>
-                                        <button type="submit" th:unless="${order.paymentStatus == 'PAID'}" class="btn badge bg-warning-subtle text-warning">
+                                        <button type="submit" th:unless="${order.paymentStatus == 'PAID'}" class="btn badge bg-warning-subtle text-warning"
+                                                th:text="${order.paymentStatusLabel}">
                                             Chờ thanh toán
                                         </button>
                                     </form>

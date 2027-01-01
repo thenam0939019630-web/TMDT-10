@@ -15,6 +15,13 @@ import java.util.Set;
 
 @Service("adminOrderService")
 public class OrderServiceImpl implements OrderService {
+    private Order lockOrder(Integer orderId) {
+        if (orderId == null || orderId <= 0) {
+            throw new NotFoundException("Không tìm thấy đơn hàng");
+        }
+        return orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn hàng"));
+    }
 
     @Autowired
     private OrderRepository orderRepository;
@@ -25,7 +32,7 @@ public class OrderServiceImpl implements OrderService {
         if (status == null || !Set.of("PAID", "UNPAID", "PENDING").contains(status)) {
             throw new IllegalArgumentException("Trạng thái thanh toán COD không hợp lệ");
         }
-        Order order = getOrderById(orderId);
+        Order order = lockOrder(orderId);
         if (!"COD".equals(order.getPaymentMethod())) {
             throw new IllegalArgumentException("Chỉ có thể cập nhật trạng thái thanh toán cho đơn COD");
         }
@@ -61,9 +68,12 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public void changeToNextHandleStatus(Integer orderId) {
-        Order order = getOrderById(orderId);
+        Order order = lockOrder(orderId);
         if ("CANCELLED".equals(order.getShippingStatus()) || "CANCELLED".equals(order.getPaymentStatus())) {
             throw new IllegalStateException("Không thể chuyển trạng thái vận chuyển cho đơn hàng đã hủy");
+        }
+        if ("MOMO".equals(order.getPaymentMethod()) && !"PAID".equals(order.getPaymentStatus())) {
+            throw new IllegalStateException("Đơn MoMo phải được thanh toán trước khi xử lý giao hàng");
         }
         switch (order.getShippingStatus()) {
             case "PENDING" -> order.setShippingStatus("PROCESSING");

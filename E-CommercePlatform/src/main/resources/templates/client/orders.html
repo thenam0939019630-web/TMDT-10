@@ -70,12 +70,11 @@
                         <div class="order-status" th:classappend="${order.paymentStatus}">
                             <span class="status-icon material-symbols-outlined"
                                   th:text="${order.paymentStatus == 'PAID' ? 'check_circle' :
-                                           (order.paymentStatus == 'PENDING' ? 'schedule' : 'cancel')}">
+                                           (order.paymentStatus == 'PENDING' or order.paymentStatus == 'UNPAID' ? 'schedule' : (order.paymentStatus == 'REFUNDED' ? 'undo' : 'cancel'))}">
                                 schedule
                             </span>
                             <span class="status-text"
-                                  th:text="${order.paymentStatus == 'PAID' ? 'Đã thanh toán' :
-                                           (order.paymentStatus == 'PENDING' ? 'Chờ thanh toán' : 'Đã hủy')}">
+                                  th:text="${order.paymentStatusLabel}">
                                 Trạng thái
                             </span>
                         </div>
@@ -123,7 +122,7 @@
                                 <span class="material-symbols-outlined">visibility</span>
                                 Chi tiết
                             </a>
-                            <button th:if="${order.paymentStatus == 'PENDING' and order.paymentMethod == 'COD'}"
+                            <button th:if="${order.paymentMethod == 'COD' and order.canCancelBeforeShipping()}"
                                     type="button"
                                     class="btn btn-cancel"
                                     th:onclick="'if(confirm(\'Bạn có chắc muốn hủy đơn hàng này?\')) { document.getElementById(\'cancelForm' + ${order.id} + '\').submit(); }'">
@@ -137,7 +136,7 @@
                                 <span class="material-symbols-outlined">delete</span>
                                 Xóa đơn
                             </button>
-                            <form th:if="${order.paymentStatus == 'PENDING' and order.paymentMethod == 'COD'}"
+                            <form th:if="${order.paymentMethod == 'COD' and order.canCancelBeforeShipping()}"
                                   th:id="'cancelForm' + ${order.id}"
                                   th:action="@{/orders/{id}/cancel(id=${order.id})}"
                                   method="post"

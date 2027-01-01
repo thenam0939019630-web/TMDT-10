@@ -15,6 +15,7 @@ import com.group4.ecommerceplatform.security.CurrentUserHelper;
 import com.group4.ecommerceplatform.services.client.CartService;
 import com.group4.ecommerceplatform.services.client.CouponClientService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -273,6 +274,7 @@ class Phase7EndToEndSmokeTests {
     }
 
     @Test
+    @Tag("sqlserver")
     void databaseStatusIsReadableWithoutBusinessWrites() throws Exception {
         try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
             connection.setReadOnly(true);

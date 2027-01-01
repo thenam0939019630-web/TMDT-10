@@ -29,9 +29,9 @@ public class DashboardController {
             Model model) {
 
         LocalDate now = LocalDate.now();
-        // Nếu không có tham số (lần đầu vào trang), dùng tháng/năm hiện tại
-        int targetMonth = (month != null) ? month : now.getMonthValue();
-        int targetYear = (year != null) ? year : now.getYear();
+        // Nếu không có tham số hoặc giá trị ngoài phạm vi hợp lệ, dùng tháng/năm hiện tại
+        int targetMonth = (month != null && month >= 1 && month <= 12) ? month : now.getMonthValue();
+        int targetYear = (year != null && year >= 2000 && year <= 2100) ? year : now.getYear();
 
         // Lấy dữ liệu từ Service
         int totalOrders = chartService.getTotalOrdersInMonth(targetMonth, targetYear);
@@ -43,6 +43,7 @@ public class DashboardController {
         model.addAttribute("categorySales", categorySales);
         model.addAttribute("selectedMonth", targetMonth);
         model.addAttribute("selectedYear", targetYear);
+        model.addAttribute("lastYear", Math.max(now.getYear(), targetYear));
         model.addAttribute("totalOrders", totalOrders);
         model.addAttribute("revenueData", revenueData);
         model.addAttribute("topProducts", topProducts);
@@ -54,6 +55,10 @@ public class DashboardController {
     public ResponseEntity<InputStreamResource> exportExcel(
             @RequestParam int month,
             @RequestParam int year) throws IOException {
+
+        if (month < 1 || month > 12 || year < 2000 || year > 2100) {
+            throw new IllegalArgumentException("Tháng hoặc năm thống kê không hợp lệ");
+        }
 
         ByteArrayInputStream in = chartService.exportDashboardToExcel(month, year);
 

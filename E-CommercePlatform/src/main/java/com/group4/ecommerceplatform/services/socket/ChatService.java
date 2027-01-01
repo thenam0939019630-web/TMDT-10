@@ -26,11 +26,17 @@ public class ChatService {
 
     @Transactional
     public void saveMessage(ChatMessageDto dto) {
+        if (dto == null || dto.getSenderId() == null || dto.getSenderId() <= 0 || dto.getSenderId() > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("ID người gửi tin nhắn không hợp lệ!");
+        }
         User sender = userRepository.findById(dto.getSenderId().intValue())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy User gửi tin nhắn!"));
 
         User receiver = null;
         if (dto.getReceiverId() != null) {
+            if (dto.getReceiverId() <= 0 || dto.getReceiverId() > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("ID người nhận tin nhắn không hợp lệ!");
+            }
             receiver = userRepository.findById(dto.getReceiverId().intValue())
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy User nhận tin nhắn!"));
         }
@@ -57,7 +63,7 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public List<ChatMessageDto> getChatHistory(Long userId) {
-        if (userId == null) {
+        if (userId == null || userId <= 0 || userId > Integer.MAX_VALUE) {
             return List.of();
         }
         List<ChatMessage> messages = chatMessageRepository.findChatHistoryByUserId(userId.intValue());

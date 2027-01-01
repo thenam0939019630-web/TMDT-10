@@ -29,7 +29,7 @@
                 <div class="filter-group">
                     <label for="yearFilter">Năm:</label>
                     <select name="year" id="yearFilter">
-                        <option th:each="y : ${#numbers.sequence(2020, 2026)}"
+                        <option th:each="y : ${#numbers.sequence(selectedYear < 2020 ? selectedYear : 2020, lastYear)}"
                                 th:value="${y}"
                                 th:text="${y}"
                                 th:selected="${y == selectedYear}"></option>
