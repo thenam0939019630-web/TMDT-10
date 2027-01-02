@@ -17,4 +17,7 @@ public interface ProductRepositoryCustom {
             String sort,
             Pageable pageable
     );
+    Page<Product> filterActiveProducts(Integer categoryId,Integer brandId,BigDecimal minPrice,BigDecimal maxPrice,
+            String keyword,String sort,Pageable pageable,String specKey,String specValue);
+
 }

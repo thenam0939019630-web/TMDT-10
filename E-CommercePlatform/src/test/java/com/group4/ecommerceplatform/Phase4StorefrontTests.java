@@ -127,6 +127,23 @@ class Phase4StorefrontTests {
     }
 
     @Test
+    void relatedProductsArePublicInStockAndExcludeViewedSku() throws Exception {
+        Product cpu = productRepository.findBySku("CPU-AMD-7800X3D").orElseThrow();
+        var model = mvc.perform(get("/products/" + cpu.getId())).andExpect(status().isOk())
+                .andReturn().getModelAndView().getModel();
+        @SuppressWarnings("unchecked")
+        List<Product> related = (List<Product>) model.get("relatedProducts");
+        assertFalse(related.isEmpty());
+        assertTrue(related.size() <= 4);
+        for (Product p:related) {
+            assertNotEquals(cpu.getId(),p.getId());
+            assertEquals(cpu.getCategory().getId(),p.getCategory().getId());
+            assertTrue(p.getIsActive());
+            assertTrue(p.getStockQuantity()>0);
+        }
+    }
+
+    @Test
     void authPagesUsePcGearStoreBranding() throws Exception {
         mvc.perform(get("/auth/login"))
                 .andExpect(status().isOk())
@@ -177,14 +194,13 @@ class Phase4StorefrontTests {
     }
 
     @Test
-    void pricesAreNormalizedInUiAndZeroUpperBoundIsRespected() throws Exception {
+    void invalidPricesAreRejectedAndZeroUpperBoundIsRespected() throws Exception {
         mvc.perform(get("/products").param("minPrice", "15000000").param("maxPrice", "5000000"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("minPrice", new BigDecimal("5000000")))
-                .andExpect(model().attribute("maxPrice", new BigDecimal("15000000")));
+                .andExpect(model().attributeExists("filterError"))
+                .andExpect(model().attribute("totalItems",0L));
         mvc.perform(get("/products").param("minPrice", "-5").param("maxPrice", "-1"))
-                .andExpect(status().isOk()).andExpect(model().attribute("minPrice", BigDecimal.ZERO))
-                .andExpect(model().attribute("maxPrice", BigDecimal.ZERO))
+                .andExpect(status().isOk()).andExpect(model().attributeExists("filterError"))
                 .andExpect(model().attribute("totalItems", 0L));
         mvc.perform(get("/products").param("maxPrice", "0"))
                 .andExpect(status().isOk()).andExpect(model().attribute("totalItems", 0L));

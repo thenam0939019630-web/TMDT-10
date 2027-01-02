@@ -13,7 +13,7 @@
 | Hủy sau khi trả tiền | REFUND_PENDING | Hủy vận chuyển, trả tồn kho và lượt coupon, lập yêu cầu hoàn tiền |
 | Xác nhận tiền đã hoàn | REFUNDED | Ghi mã giao dịch hoàn và Admin thực hiện |
 
-COD giữ trạng thái PENDING ban đầu và quy trình thu tiền hiện hành. Trạng thái vận chuyển độc lập. Đơn được phép hủy trước khi đóng gói theo quy tắc hiện tại. Báo cáo doanh thu chỉ tính đơn PAID chưa hủy vận chuyển.
+COD giữ trạng thái UNPAID ban đầu và quy trình thu tiền hiện hành. Trạng thái vận chuyển độc lập. Đơn được phép hủy trước khi đóng gói theo quy tắc hiện tại. Báo cáo doanh thu chỉ tính đơn PAID chưa hủy vận chuyển.
 
 ## Thao tác Admin
 
@@ -26,4 +26,4 @@ COD giữ trạng thái PENDING ban đầu và quy trình thu tiền hiện hàn
 
 Khách chỉ truy cập QR của mình. STAFF không được vào trang thanh toán hay API Admin. Máy chủ khóa đơn trước khi xử lý, kiểm tra quyền và trạng thái, không nhận số tiền hoặc tài khoản từ trình duyệt. Không tự hết hạn, tự xác nhận hay tự hoàn tiền. Với chuyển khoản muộn sau khi hủy, Admin tra sao kê và xử lý thủ công ngoài luồng, không mở lại đơn đã hủy. Nếu cần xác nhận đơn mà khách chưa báo, yêu cầu khách báo từ trang đơn hàng.
 
-MoMo đã bị loại khỏi checkout. API tạo URL mới bị vô hiệu hóa. Giữ dữ liệu, giao diện lịch sử, return và IPN có xác minh chữ ký cho đơn MoMo cũ. Duy trì cấu hình MoMo trước đây nếu còn giao dịch đang chờ. Không cần MoMo cho VietQR.
+V1.6.1 đã ngừng cả ba phương thức cũ. Chỉ COD và VietQR được hỗ trợ cho đơn mới.

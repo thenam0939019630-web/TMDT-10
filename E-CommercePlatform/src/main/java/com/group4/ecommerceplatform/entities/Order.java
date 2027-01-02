@@ -60,6 +60,19 @@ public class Order {
     @Column(name = "shipping_status", length = 50, nullable = false)
     private String shippingStatus = "PENDING";
 
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
+    @Column(name = "hidden_by_customer", nullable = false)
+    private boolean hiddenByCustomer;
+
+    @Column(name = "checkout_fingerprint", length = 64)
+    private String checkoutFingerprint;
+
+    @Column(name = "shipping_fee", precision=18, scale=2, nullable=false)
+    private BigDecimal shippingFee=BigDecimal.ZERO;
+
+
     @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
@@ -99,20 +112,35 @@ public class Order {
                 && ("UNPAID".equals(paymentStatus) || "FAILED".equals(paymentStatus));
     }
 
+    public boolean isLegacyPayment() { return !java.util.Set.of("COD","BANK_TRANSFER").contains(paymentMethod == null ? "" : paymentMethod); }
+
     public boolean canCancelBeforeShipping() {
+        if (isLegacyPayment()) return false;
         if (isBankTransfer()) {
             return ("PENDING".equals(shippingStatus) || "PROCESSING".equals(shippingStatus))
                     && java.util.Set.of("UNPAID","PENDING_VERIFICATION","FAILED","PAID").contains(paymentStatus);
         }
         return ("PENDING".equals(paymentStatus) || ("COD".equals(paymentMethod) && "UNPAID".equals(paymentStatus)))
-                && ("PENDING".equals(shippingStatus) || "PROCESSING".equals(shippingStatus));
+                && ("PENDING".equals(shippingStatus) || "PROCESSING".equals(shippingStatus) || "PACKAGING".equals(shippingStatus));
+    }
+
+    public String getPaymentMethodLabel() {
+        if(paymentMethod==null) return "Không xác định";
+        return switch(paymentMethod) {
+            case "BANK_TRANSFER" -> "Chuyển khoản VietQR";
+            case "COD" -> "COD – khi nhận hàng";
+            case "MOMO" -> "MoMo Sandbox (lịch sử)";
+            case "MOMO_PERSONAL" -> "QR MoMo cá nhân (lịch sử)";
+            case "SIMULATED" -> "Mô phỏng (lịch sử)";
+            default -> paymentMethod;
+        };
     }
 
     public String getPaymentStatusLabel() {
         if (paymentStatus == null) {
             return "Không xác định";
         }
-        return switch (paymentStatus) {
+        return ("SIMULATED".equals(paymentMethod) ? "Mô phỏng: " : "MOMO".equals(paymentMethod) ? "Sandbox: " : "") + switch (paymentStatus) {
             case "PENDING_VERIFICATION" -> "Chờ xác nhận chuyển khoản";
             case "REFUND_PENDING" -> "Chờ hoàn tiền";
             case "PAID" -> "Đã thanh toán";

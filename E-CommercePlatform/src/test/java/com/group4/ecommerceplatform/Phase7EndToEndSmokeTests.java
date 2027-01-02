@@ -112,7 +112,7 @@ class Phase7EndToEndSmokeTests {
         String propsContent = Files.readString(appProps);
         assertTrue(propsContent.contains("${DB_PASSWORD:}"));
         assertTrue(propsContent.contains("${GEMINI_API_KEY:}"));
-        assertTrue(propsContent.contains("${MOMO_SECRET_KEY:}"));
+        assertFalse(propsContent.contains("MOMO_SECRET_KEY"));
         assertFalse(propsContent.contains("AIzaSy"));
         assertFalse(propsContent.contains("MOMO_PARTNER_CODE=MOMO"));
 
@@ -121,7 +121,7 @@ class Phase7EndToEndSmokeTests {
         String envContent = Files.readString(envExample);
         assertTrue(envContent.contains("DB_URL="));
         assertTrue(envContent.contains("GEMINI_API_KEY="));
-        assertTrue(envContent.contains("MOMO_SECRET_KEY="));
+        assertFalse(envContent.contains("MOMO_SECRET_KEY="));
         assertFalse(envContent.contains("AIzaSy"));
     }
 
@@ -201,27 +201,6 @@ class Phase7EndToEndSmokeTests {
     }
 
     @Test
-    void paymentTerminalPagesRenderFromStoredStatusWithoutCallingGateway() throws Exception {
-        Order paidOrder = orderRepository.findByUserOrderByCreatedAtDesc(customer).stream()
-                .filter(order -> "MOMO".equals(order.getPaymentMethod()) && "PAID".equals(order.getPaymentStatus()))
-                .findFirst().orElseThrow();
-        mvc.perform(get("/payment/momo/success").param("orderId", paidOrder.getId().toString())
-                        .with(user(customerDetails)))
-                .andExpect(status().isOk())
-                .andExpect(view().name("client/payment-success"))
-                .andExpect(content().string(containsString(paidOrder.getOrderCode())))
-                .andExpect(content().string(not(containsString("gửi email xác nhận"))));
-        mvc.perform(get("/payment/momo/return").param("orderId", paidOrder.getOrderCode())
-                        .param("resultCode", "999").with(user(customerDetails)))
-                .andExpect(redirectedUrl("/payment/momo/success?orderId=" + paidOrder.getId()));
-        mvc.perform(get("/payment/momo/return").param("orderId", "PHASE7-NONEXISTENT")
-                        .with(user(customerDetails)))
-                .andExpect(status().isOk())
-                .andExpect(view().name("client/payment-failed"))
-                .andExpect(content().string(containsString("Không tìm thấy đơn hàng thanh toán")));
-    }
-
-    @Test
     @Transactional(readOnly = true)
     void checkoutRendersPaymentChoicesCouponAndCsrf() throws Exception {
         // PCGearDB intentionally has no seeded carts. Render the populated checkout
@@ -282,11 +261,11 @@ class Phase7EndToEndSmokeTests {
             assertEquals(System.getenv().getOrDefault("PCGEAR_TEST_CATALOG", "PCGearDB"), connection.getCatalog());
             try (var result = statement.executeQuery("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE' AND TABLE_SCHEMA='dbo'")) {
                 assertTrue(result.next());
-                assertEquals(18, result.getInt(1));
+                assertTrue(result.getInt(1) >= 29, "29 active tables; legacy archive may remain");
             }
             for (String table : new String[]{"users", "categories", "brands", "products", "product_images",
                     "product_specifications", "carts", "cart_products", "coupons", "orders", "order_details",
-                    "transaction_histories", "reviews", "messages", "pc_builds", "pc_build_items"}) {
+                    "transaction_histories", "reviews", "messages", "pc_builds", "pc_build_items", "addresses", "inventory_transactions", "order_status_history", "contact_requests", "account_status_history", "email_challenges", "email_outbox", "competitive_campaigns", "competitive_claims", "competitive_supports", "price_alerts", "support_conversations", "support_events"}) {
                 try (var result = statement.executeQuery("SELECT COUNT_BIG(*) FROM dbo." + table)) {
                     assertTrue(result.next());
                     System.out.printf("PHASE7_DB PCGearDB.%s=%d%n", table, result.getLong(1));

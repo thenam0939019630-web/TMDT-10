@@ -25,7 +25,7 @@ class BankDisabledTests {
     @Test @Transactional
     void disabledBankKeepsCodAndCart(@Autowired WebApplicationContext context, @Autowired UserRepository users,
             @Autowired ProductRepository products, @Autowired OrderRepository orders,
-            @Autowired jakarta.persistence.EntityManager em) throws Exception {
+            @Autowired jakarta.persistence.EntityManager em, @Autowired com.group4.ecommerceplatform.services.client.CheckoutQuotes quotes, @Autowired @org.springframework.beans.factory.annotation.Qualifier("clientCartService") com.group4.ecommerceplatform.services.client.CartService cart) throws Exception {
         var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         var buyer=new CustomUserDetails(users.findByEmail("khach1@pcgear.vn").orElseThrow());
         var product=products.findBySku("CPU-AMD-7600").orElseThrow();
@@ -36,14 +36,17 @@ class BankDisabledTests {
         em.clear();
         mvc.perform(get("/cart/checkout").with(user(buyer))).andExpect(status().isOk())
                 .andExpect(model().attribute("bankAvailable",false));
-        for(String method : new String[]{"MOMO","BANK_TRANSFER"}) {
+        String nonce=java.util.UUID.randomUUID().toString();
+        var total=cart.calculateCartTotal(buyer.getId());
+        String quote=quotes.issue(buyer.getId(),nonce,cart.getCartItems(buyer.getId()),null,java.math.BigDecimal.ZERO);
+        for(String method : new String[]{"MOMO","MOMO_PERSONAL","SIMULATED","BANK_TRANSFER"}) {
             mvc.perform(post("/cart/checkout/proceed").with(user(buyer)).with(csrf())
-                    .param("paymentMethod",method).param("address","Test shipping address"))
+                    .param("paymentMethod",method).param("address","Test shipping address").param("phone","0900000000").param("checkoutToken",nonce).param("quoteToken",quote).param("expectedSubtotal",total.toPlainString()))
                     .andExpect(redirectedUrl("/cart/checkout"));
             assertEquals(count,orders.count());
         }
         mvc.perform(post("/cart/checkout/proceed").with(user(buyer)).with(csrf())
-                .param("paymentMethod","COD").param("address","Test shipping address"))
+                .param("paymentMethod","COD").param("address","Test shipping address").param("phone","0900000000").param("checkoutToken",nonce).param("quoteToken",quote).param("expectedSubtotal",total.toPlainString()))
                 .andExpect(redirectedUrlPattern("/orders?success=true&orderCode=*"));
         assertEquals(count+1,orders.count());
     }

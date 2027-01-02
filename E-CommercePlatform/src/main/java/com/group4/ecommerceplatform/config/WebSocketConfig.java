@@ -19,16 +19,25 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.group4.ecommerceplatform.repositories.UserRepository users;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.group4.ecommerceplatform.security.SocketRevocation socketRevocation;
+    @Override
+    public void configureWebSocketTransport(org.springframework.web.socket.config.annotation.WebSocketTransportRegistration registration){
+        registration.addDecoratorFactory(sessions::track);
+        registration.addDecoratorFactory(delegate->new org.springframework.web.socket.handler.WebSocketHandlerDecorator(delegate){
+            @Override public void afterConnectionEstablished(org.springframework.web.socket.WebSocketSession session)throws Exception {
+                if(socketRevocation.register(session))super.afterConnectionEstablished(session);
+            }
+            @Override public void afterConnectionClosed(org.springframework.web.socket.WebSocketSession session,org.springframework.web.socket.CloseStatus status)throws Exception {
+                socketRevocation.remove(session);super.afterConnectionClosed(session,status);
+            }
+        });
+    }
 
     @org.springframework.beans.factory.annotation.Autowired
     private com.group4.ecommerceplatform.support.StaffSessions sessions;
-    @org.springframework.beans.factory.annotation.Autowired
-    private com.group4.ecommerceplatform.repositories.UserRepository users;
-
-    @Override
-    public void configureWebSocketTransport(org.springframework.web.socket.config.annotation.WebSocketTransportRegistration registry) {
-        registry.addDecoratorFactory(sessions::track);
-    }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
@@ -61,10 +70,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         throw new AccessDeniedException("Yêu cầu đăng nhập để sử dụng chat realtime");
                     }
 
-                    boolean staff = auth.getAuthorities().stream().anyMatch(a -> "ROLE_STAFF".equals(a.getAuthority()));
-                    if (staff && (!(auth.getPrincipal() instanceof com.group4.ecommerceplatform.security.CustomUserDetails d)
-                            || !users.existsByIdAndRoleAndIsActiveTrueAndSessionVersion(d.getId(),"STAFF",d.getSessionVersion()))) {
-                        throw new AccessDeniedException("Phiên đã hết hạn");
+                    boolean staff = auth.getAuthorities().stream().anyMatch(x -> "ROLE_STAFF".equals(x.getAuthority()));
+                    if (users != null && auth.getPrincipal() instanceof com.group4.ecommerceplatform.security.CustomUserDetails d
+                            && users.findById(d.getId()).filter(u -> Boolean.TRUE.equals(u.getIsActive())
+                            && u.getSessionVersion() == d.getSessionVersion()
+                            && d.getRole().equalsIgnoreCase(u.getRole())).isEmpty()) {
+                        throw new AccessDeniedException("Phiên đăng nhập đã hết hiệu lực");
                     }
                     boolean isAdmin = auth.getAuthorities().stream()
                             .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));

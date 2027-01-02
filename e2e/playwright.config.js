@@ -18,6 +18,6 @@ module.exports = defineConfig({
     command: 'java -jar ../E-CommercePlatform/target/E-CommercePlatform-*.jar',
     url: baseURL + '/auth/login',
     timeout: 120000,
-    reuseExistingServer: false
+    reuseExistingServer: process.env.PCGEAR_REUSE_SERVER === "true"
   }
 })

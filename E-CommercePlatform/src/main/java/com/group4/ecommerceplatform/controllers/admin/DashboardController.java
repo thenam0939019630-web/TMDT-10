@@ -44,6 +44,8 @@ public class DashboardController {
         model.addAttribute("selectedYear", targetYear);
         model.addAttribute("lastYear", Math.max(now.getYear(), targetYear));
         model.addAttribute("totalOrders", totalOrders);
+        model.addAttribute("shippingStatusCounts",chartService.getShippingStatusData(targetMonth,targetYear));
+        model.addAttribute("paymentStatusCounts",chartService.getPaymentStatusData(targetMonth,targetYear));
         model.addAttribute("revenueData", revenueData);
         model.addAttribute("topProducts", topProducts);
 

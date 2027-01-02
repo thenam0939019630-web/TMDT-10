@@ -51,9 +51,11 @@
                             <span th:unless="${u.isActive}" class="badge bg-danger-subtle text-danger">Đã khóa</span>
                         </td>
                         <td class="text-end">
+                            <a th:href="@{/admin/users/{id}/history(id=${u.id})}">Lịch sử</a>
                             <span th:if="${currentAdminId != null && currentAdminId == u.id}" class="text-muted small">Tài khoản hiện tại</span>
                             <form th:if="${currentAdminId == null || currentAdminId != u.id}"
                                   th:action="@{/admin/users/toggle/{id}(id=${u.id})}" method="post" class="d-inline">
+                                <input name="reason" required maxlength="500" placeholder="Lý do" aria-label="Lý do khóa/mở">
                                 <button type="submit"
                                         th:class="${u.isActive} ? 'btn btn-outline-danger btn-sm' : 'btn btn-outline-success btn-sm'"
                                         th:text="${u.isActive ? 'Khóa tài khoản' : 'Mở khóa'}">

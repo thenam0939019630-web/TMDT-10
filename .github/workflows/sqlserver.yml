@@ -1,7 +1,9 @@
 name: SQL Server and browser tests
 on:
   push:
-    branches: [fix/audit-stability]
+    branches: [main, fix/audit-stability]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +23,9 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: E-CommercePlatform/pom.xml
+      - name: Run H2 and unit regression suite
+        working-directory: E-CommercePlatform
+        run: bash mvnw -B -ntp -Ph2 test
       - name: Start SQL Server 2022 and seed PCGearDB
         run: |
           export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 20)"
@@ -45,7 +50,7 @@ jobs:
           DB_USERNAME: sa
           DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
         run: |
-          bash mvnw -B -ntp -Dgroups=sqlserver -DfailIfNoTests=true package
+          bash mvnw -B -ntp clean -Dgroups=sqlserver -DfailIfNoTests=true package
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -71,11 +76,18 @@ jobs:
           SELECT id,stock_quantity INTO e2e_stock FROM products;
           SELECT id,used_count INTO e2e_usage FROM coupons;
           SQL
+      - name: Start isolated local SMTP catcher
+        run: docker compose -f compose.mailpit.yml up -d
       - name: Run browser journeys
         working-directory: e2e
         env:
           DB_USERNAME: sa
           DB_URL: jdbc:sqlserver://127.0.0.1:1433;databaseName=PCGearDB;encrypt=true;trustServerCertificate=true
+          MAIL_ENABLED: "true"
+          MAIL_HOST: 127.0.0.1
+          MAIL_PORT: 1025
+          MAIL_FROM: no-reply@pcgear.local
+          MAILPIT_API_URL: http://127.0.0.1:8025
         run: npm test
       - name: Verify cancellation restored stock and coupon usage
         run: |
@@ -90,4 +102,6 @@ jobs:
           SQL
       - name: Remove temporary database
         if: always()
-        run: docker rm -f pcgear-sql || true
+        run: |
+          docker compose -f compose.mailpit.yml down || true
+          docker rm -f pcgear-sql || true

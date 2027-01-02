@@ -17,6 +17,7 @@ public class BankPaymentService {
     private final OrderRepository orders;
     private final TransactionHistoryRepository history;
     private final BankLedger ledger;
+    private final com.group4.ecommerceplatform.services.BusinessAudit audit;
 
     private static AccessDeniedException denied() {
         return new AccessDeniedException("Không có quyền truy cập giao dịch");
@@ -45,6 +46,7 @@ public class BankPaymentService {
         order.setPaymentStatus("PENDING_VERIFICATION");
         order.setReportedAt(LocalDateTime.now());
         ledger.record(order,order.getUser(),"REPORT","PENDING",null,null);
+        audit.order(order,"BANK_REPORT",null);
     }
 
     @Transactional
@@ -66,6 +68,7 @@ public class BankPaymentService {
                 if (comment.isBlank()) throw new IllegalArgumentException("Cần ghi lý do đối soát");
                 order.setPaymentStatus("REJECT".equals(action) ? "FAILED" : "UNPAID");
                 ledger.record(order,admin,action,"FAILED",null,comment);
+                audit.order(order,"BANK_"+action,comment);
                 return;
             }
             if (!"CONFIRM".equals(action)) throw new IllegalArgumentException("Thao tác không hợp lệ");
@@ -78,5 +81,6 @@ public class BankPaymentService {
         order.setPaymentStatus(refund ? "REFUNDED" : "PAID");
         if (!refund) order.setPaidAt(LocalDateTime.now());
         ledger.record(order,admin,action,refund ? "REFUNDED" : "SUCCESS",reference,comment);
+        audit.order(order,"BANK_"+action,comment);
     }
 }

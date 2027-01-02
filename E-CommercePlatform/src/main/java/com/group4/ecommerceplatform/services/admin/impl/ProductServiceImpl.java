@@ -16,6 +16,9 @@ import java.util.*;
 
 @Service("adminProductService")
 public class ProductServiceImpl implements ProductService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.group4.ecommerceplatform.services.BusinessAudit businessAudit;
+
 
     @Autowired
     private CategoryRepository categoryRepository;
@@ -74,7 +77,7 @@ public class ProductServiceImpl implements ProductService {
         product.setBrand(brand);
 
         if (product.getId() != null) {
-            Product existing = productRepository.findById(product.getId())
+            Product existing = productRepository.findByIdForUpdate(product.getId())
                     .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm"));
 
             if (product.getSku() != null && !product.getSku().isBlank()) {
@@ -98,6 +101,11 @@ public class ProductServiceImpl implements ProductService {
             existing.setBrand(brand);
             existing.setPrice(product.getPrice());
             existing.setOriginalPrice(product.getOriginalPrice());
+            int stockBefore = existing.getStockQuantity();
+            if (product.getExpectedStockQuantity() != null && product.getExpectedStockQuantity() != stockBefore) throw new IllegalStateException("Tồn kho đã thay đổi, vui lòng tải lại trang");
+            if(stockBefore!=product.getStockQuantity() && product.getExpectedStockQuantity()!=null &&
+                (product.getStockReason()==null || product.getStockReason().isBlank() || product.getStockReason().length()>500))
+                throw new IllegalArgumentException("Vui lòng nhập lý do điều chỉnh tồn kho");
             existing.setStockQuantity(product.getStockQuantity());
             existing.setWarrantyMonths(product.getWarrantyMonths() != null ? product.getWarrantyMonths() : 12);
             existing.setThumbnailUrl(product.getThumbnailUrl() != null && !product.getThumbnailUrl().isBlank()
@@ -107,7 +115,9 @@ public class ProductServiceImpl implements ProductService {
             existing.setDescription(product.getDescription());
             existing.setIsActive(product.getIsActive() != null ? product.getIsActive() : true);
             existing.setIsFeatured(product.getIsFeatured() != null ? product.getIsFeatured() : existing.getIsFeatured());
-            return productRepository.save(existing);
+            Product saved = productRepository.save(existing);
+            if (businessAudit != null) businessAudit.stock(saved.getId(), null, stockBefore, saved.getStockQuantity(), "ADMIN_ADJUST", product.getStockReason());
+            return saved;
         }
 
         if (product.getSku() == null || product.getSku().isBlank()) {
@@ -149,7 +159,9 @@ public class ProductServiceImpl implements ProductService {
             product.setThumbnailUrl(product.getThumbnailUrl().isBlank() ? null : product.getThumbnailUrl().trim());
         }
 
-        return productRepository.save(product);
+        Product saved = productRepository.save(product);
+        if (businessAudit != null) businessAudit.stock(saved.getId(), null, 0, saved.getStockQuantity(), "INITIAL");
+        return saved;
     }
 
     private void syncSpecifications(
@@ -185,6 +197,7 @@ public class ProductServiceImpl implements ProductService {
                 continue;
             }
 
+            SpecificationRules.validate(product.getCategory().getCode(),normalizedKey,rawValue);
             ProductSpecification spec = new ProductSpecification();
             spec.setProduct(product);
             spec.setSpecKey(normalizedKey);
@@ -253,7 +266,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public void toggleProductStatus(Integer id) {
-        Product product = getProductById(id);
+        Product product = productRepository.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm"));
         product.setIsActive(!Boolean.TRUE.equals(product.getIsActive()));
         productRepository.save(product);
     }

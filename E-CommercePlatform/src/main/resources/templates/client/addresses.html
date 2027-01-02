@@ -1,0 +1,16 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" lang="vi" class="pc-light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ địa chỉ - PCGear Store</title><link rel="stylesheet" th:href="@{/client/global.css}"><link rel="stylesheet" th:href="@{/client/info-pages.css}"><link rel="stylesheet" th:href="@{/client/pcgear-light.css}"></head>
+<body><div th:replace="~{client/fragments/header :: header}"></div><main class="info-main"><div class="info-container"><h1>Sổ địa chỉ giao hàng</h1><a th:href="@{/account/profile}">Hồ sơ cá nhân</a> · <a th:href="@{/cart/checkout}">Thanh toán</a>
+<p th:if="${success}" th:text="${success}" role="status"></p><p th:if="${error}" th:text="${error}" class="info-alert error" role="alert"></p>
+<section class="info-card"><h2>Thêm địa chỉ</h2><form th:action="@{/account/addresses/save}" method="post">
+<label>Nhận diện địa chỉ<input class="info-input" name="label" maxlength="80" required placeholder="Nhà, công ty..."></label>
+<label>Số điện thoại<input class="info-input" name="phone" maxlength="20" required type="tel"></label>
+<label>Địa chỉ<textarea class="info-input" name="address" maxlength="500" minlength="10" required></textarea></label>
+<button class="info-btn" type="submit">Lưu địa chỉ</button></form></section>
+<section class="info-card" th:each="a : ${addresses}"><h2 th:text="${a.label()}"></h2><form th:action="@{/account/addresses/save}" method="post"><input type="hidden" name="id" th:value="${a.id()}">
+<label>Tên<input class="info-input" name="label" maxlength="80" required th:value="${a.label()}"></label>
+<label>Điện thoại<input class="info-input" name="phone" maxlength="20" required th:value="${a.phone()}"></label>
+<label>Địa chỉ<textarea class="info-input" name="address" maxlength="500" minlength="10" required th:text="${a.address()}"></textarea></label><button type="submit">Cập nhật</button></form>
+<span th:if="${a.isDefault()}">Mặc định</span><form th:unless="${a.isDefault()}" method="post" th:action="@{/account/addresses/{id}/default(id=${a.id()})}"><button>Đặt mặc định</button></form>
+<form method="post" th:action="@{/account/addresses/{id}/delete(id=${a.id()})}" onsubmit="return confirm('Xóa địa chỉ này?')"><button type="submit">Xóa</button></form></section></div></main><div th:replace="~{client/fragments/footer :: footer}"></div></body></html>

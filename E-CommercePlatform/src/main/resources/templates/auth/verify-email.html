@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Xác minh Email - PCGear Store</title>
+<link rel="stylesheet" th:href="@{/client/register.css}"><link rel="stylesheet" th:href="@{/client/pcgear-light.css}"></head>
+<body><div class="register-wrapper"><a href="/" class="brand"><img class="brand-logo-img" src="/images/brand/pcgear-logo.png" alt="" width="48" height="48"><span class="brand-name">PCGear Store</span></a>
+<div class="register-container"><div class="register-header"><h1>Xác minh Email</h1><p>Nhập mã nhận được qua Email trong 5 phút. Mã có tối đa 5 lần thử.</p></div>
+<div th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></div>
+<div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
+<form method="post" th:action="@{/auth/verify-email}" class="register-form"><div class="form-group"><label for="code">Mã OTP (6 chữ số)</label><input id="code" name="code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div><button class="btn-primary">Xác minh tài khoản</button></form><form method="post" th:action="@{/auth/verify-email/resend}" class="register-form"><button class="btn-primary">Gửi lại mã (sau 60 giây)</button></form><p><a th:href="@{/auth/register}">Đăng ký lại</a></p>
+<div class="login-link"><p><a th:href="@{/auth/login}">Quay lại đăng nhập</a></p></div></div></div></body></html>

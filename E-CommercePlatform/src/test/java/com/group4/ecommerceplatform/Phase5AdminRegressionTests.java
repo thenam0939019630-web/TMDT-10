@@ -48,7 +48,7 @@ class Phase5AdminRegressionTests {
         existing = product();
         when(categories.findById(1)).thenReturn(Optional.of(existing.getCategory()));
         when(brands.findById(1)).thenReturn(Optional.of(existing.getBrand()));
-        when(products.findById(1)).thenReturn(Optional.of(existing));
+        when(products.findByIdForUpdate(1)).thenReturn(Optional.of(existing));
         when(products.save(any())).thenAnswer(inv -> inv.getArgument(0));
     }
 
@@ -228,18 +228,18 @@ class Phase5AdminRegressionTests {
         ProductController controller = new ProductController(); ProductService ps = mock(ProductService.class);
         ReflectionTestUtils.setField(controller, "productService", ps);
         var mvc = MockMvcBuilders.standaloneSetup(controller).build();
-        mvc.perform(post("/admin/products/update/1").param("specKeys", "socket", "")
+        mvc.perform(post("/admin/products/update/1").param("expectedStockQuantity", "0").param("specKeys", "socket", "")
                         .param("specNames", "Socket, CPU").param("specValues", "AM4, AM5")
                         .param("galleryUrls", "https://example.invalid/img?w=100,200", ""))
                 .andExpect(status().is3xxRedirection());
         verify(ps).saveProductWithDetails(any(), eq(List.of("socket", "")), eq(List.of("Socket, CPU")),
                 eq(List.of("AM4, AM5")), isNull(), isNull(), eq(List.of("https://example.invalid/img?w=100,200", "")));
         reset(ps);
-        mvc.perform(post("/admin/products/update/1").param("specKeys", "").param("galleryUrls", ""))
+        mvc.perform(post("/admin/products/update/1").param("expectedStockQuantity", "0").param("specKeys", "").param("galleryUrls", ""))
                 .andExpect(status().is3xxRedirection());
         verify(ps).saveProductWithDetails(any(), eq(List.of("")), isNull(), isNull(), isNull(), isNull(), eq(List.of("")));
         reset(ps);
-        mvc.perform(post("/admin/products/update/1")).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/admin/products/update/1").param("expectedStockQuantity", "0")).andExpect(status().is3xxRedirection());
         verify(ps).saveProductWithDetails(any(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull());
     }
 
@@ -250,10 +250,10 @@ class Phase5AdminRegressionTests {
         ReflectionTestUtils.setField(controller, "userService", s);
         ReflectionTestUtils.setField(controller, "currentUserHelper", helper);
         when(helper.getCurrentUserId()).thenReturn(1);
-        MockMvcBuilders.standaloneSetup(controller).build().perform(post("/admin/users/toggle/2")
+        MockMvcBuilders.standaloneSetup(controller).build().perform(post("/admin/users/toggle/2").param("reason","Test lock")
                         .param("role", "ADMIN").param("password", "Injected").param("currentAdminId", "2").param("id", "1"))
                 .andExpect(status().is3xxRedirection());
-        verify(s).toggleUserActive(2, 1); verifyNoMoreInteractions(s);
+        verify(s).toggleWithReason(2,1,"Test lock"); verifyNoMoreInteractions(s);
         UserServiceImpl real = new UserServiceImpl();
         assertThrows(SecurityException.class, () -> real.toggleUserActive(2, null));
     }

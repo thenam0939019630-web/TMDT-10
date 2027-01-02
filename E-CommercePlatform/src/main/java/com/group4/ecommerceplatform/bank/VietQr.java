@@ -12,32 +12,11 @@ import javax.imageio.ImageIO;
 public final class VietQr {
     private VietQr() {}
 
-    // NAPAS QRIBFTTA uses ASCII fields, with two decimal digits for their lengths.
-    private static String field(String tag, String value) {
-        if (value.length()>99) throw new IllegalArgumentException();
-        return tag + (value.length()<10 ? "0" : "") + value.length() + value;
-    }
-
     public static String payload(BankConfig bank, BigDecimal amount, String memo) {
-        String vnd=amount.toBigIntegerExact().toString();
-        if (!bank.available() || !vnd.matches("[1-9][0-9]{0,12}") || !memo.matches("PCGEAR[1-9][0-9]{0,9}"))
-            throw new IllegalArgumentException("Thông tin chuyển khoản không hợp lệ");
-        String beneficiary=field("00",bank.code())+field("01",bank.account());
-        String merchant=field("00","A000000727")+field("01",beneficiary)+field("02","QRIBFTTA");
-        String body="000201010212"+field("38",merchant)+"5303704"+field("54",vnd)
-                +"5802VN"+field("62",field("08",memo))+"6304";
-        return body + "%04X".formatted(crc(body));
+        if (!bank.available()) throw new IllegalArgumentException("Thông tin chuyển khoản không hợp lệ");
+        return VietQrPayload.payload(bank.code(),bank.account(),amount,memo);
     }
-
-    static int crc(String ascii) {
-        int value=0xffff;
-        for (int i=0;i<ascii.length();i++) {
-            value ^= ascii.charAt(i)<<8;
-            for (int bit=0;bit<8;bit++)
-                value=((value<<1)^((value&0x8000)==0?0:0x1021))&0xffff;
-        }
-        return value;
-    }
+    static int crc(String ascii) { return VietQrPayload.crc(ascii); }
 
     public static byte[] png(String payload) throws WriterException, IOException {
         var matrix=new QRCodeWriter().encode(payload,BarcodeFormat.QR_CODE,512,512,

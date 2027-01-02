@@ -23,7 +23,11 @@ import java.util.List;
 @Controller
 @RequestMapping("/cart")
 public class ClientCartController {
-    private final java.util.Set<Integer> activeCheckouts = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    @Autowired
+    private com.group4.ecommerceplatform.services.client.CheckoutCoordinator checkoutCoordinator;
+    @Autowired
+    private com.group4.ecommerceplatform.services.client.AddressBook addressBook;
+    @Autowired private com.group4.ecommerceplatform.services.client.CheckoutQuotes quotes;
 
     @Autowired
     @Qualifier("clientCartService")
@@ -55,6 +59,7 @@ public class ClientCartController {
 
         model.addAttribute("cartItems", cartItems);
         model.addAttribute("cartTotal", cartTotal);
+        model.addAttribute("shippingFee", quotes==null?BigDecimal.ZERO:quotes.fee());
         model.addAttribute("itemCount", itemCount);
 
         // Cập nhật số lượng giỏ hàng trong session
@@ -207,11 +212,20 @@ public class ClientCartController {
 
         model.addAttribute("cartItems", cartItems);
         model.addAttribute("cartTotal", cartTotal);
+        model.addAttribute("shippingFee", quotes==null?BigDecimal.ZERO:quotes.fee());
         model.addAttribute("itemCount", itemCount);
         model.addAttribute("availableCoupons", couponClientService.getAvailableCoupons());
         model.addAttribute("savedAddress", currentUser != null ? currentUser.getAddress() : null);
         model.addAttribute("savedPhone", currentUser != null ? currentUser.getPhone() : null);
 
+        var addresses=addressBook==null?java.util.List.<com.group4.ecommerceplatform.services.client.AddressBook.Entry>of():addressBook.list(userId);
+        model.addAttribute("addresses",addresses);
+        addresses.stream().filter(com.group4.ecommerceplatform.services.client.AddressBook.Entry::isDefault).findFirst().ifPresent(a->{
+            model.addAttribute("savedAddress",a.address());model.addAttribute("savedPhone",a.phone());
+        });
+        String nonce=java.util.UUID.randomUUID().toString();
+        model.addAttribute("checkoutToken", nonce);
+        model.addAttribute("quoteToken", quotes==null?"":quotes.issue(userId,nonce,cartItems,null,BigDecimal.ZERO));
         model.addAttribute("bankAvailable", bank != null && bank.available());
         return "client/checkout";
     }
@@ -222,6 +236,8 @@ public class ClientCartController {
     @PostMapping("/checkout/apply-coupon")
     @ResponseBody
     public CouponApplyResultDto applyCoupon(@RequestParam(value = "couponCode", required = false) String couponCode,
+                                            @RequestParam(value="checkoutToken",required=false) String nonce,
+                                            @RequestParam(value="baseQuote",required=false) String baseQuote,
                                             HttpSession session) {
         Integer userId = getCurrentUserId(session);
         if (userId == null) {
@@ -231,7 +247,17 @@ public class ClientCartController {
         if (cartTotal == null || cartTotal.signum() <= 0) {
             return CouponApplyResultDto.invalid(couponCode, BigDecimal.ZERO, "Giỏ hàng trống");
         }
-        return couponClientService.previewCoupon(couponCode, cartTotal);
+        var result=com.group4.ecommerceplatform.services.competitive.CompetitiveRules.special(couponCode)
+                ?couponClientService.previewCouponForCart(couponCode,cartTotal,userId,cartService.getCartItems(userId).stream().map(i->new com.group4.ecommerceplatform.services.client.QuoteCodec.Line(i.getProductId(),i.getQuantity(),i.getProduct().getPrice())).toList())
+                :couponClientService.previewCoupon(couponCode, cartTotal);
+        if (result.isValid() && quotes!=null && nonce!=null) {
+            try {
+                var items=cartService.getCartItems(userId);
+                quotes.verifyCart(baseQuote,userId,nonce,items,null,BigDecimal.ZERO);
+                result.setQuoteToken(quotes.issue(userId,nonce,items,result.getCode(),result.getDiscountAmount()));
+            }catch(RuntimeException ex){return CouponApplyResultDto.invalid(couponCode,cartTotal,ex.getMessage());}
+        }
+        return result;
     }
 
     /**
@@ -264,117 +290,41 @@ public class ClientCartController {
             @RequestParam(value = "note", required = false) String note,
             @RequestParam(value = "paymentMethod", defaultValue = "COD") String paymentMethod,
             @RequestParam(value = "couponCode", required = false) String couponCode,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-
-
+            @RequestParam("checkoutToken") String checkoutToken,
+            @RequestParam("expectedSubtotal") BigDecimal expectedSubtotal,
+            @RequestParam("quoteToken") String quoteToken,
+            HttpSession session, RedirectAttributes redirectAttributes) {
         Integer userId = getCurrentUserId(session);
-
-        if (userId == null) {
-            return "redirect:/auth/login";
-        }
-
-
-        // Validate address
+        if (userId == null) return "redirect:/auth/login";
         if (address == null || address.trim().length() < 10) {
             redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng nhập địa chỉ giao hàng đầy đủ");
             return "redirect:/cart/checkout";
         }
-
-        if (!activeCheckouts.add(userId)) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Đơn hàng đang được xử lý. Vui lòng chờ.");
-            return "redirect:/orders";
+        if (phone == null || !phone.matches("[+0-9() .-]{8,20}") || phone.chars().filter(Character::isDigit).count() < 8) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Số điện thoại không hợp lệ");
+            return "redirect:/cart/checkout";
         }
         try {
-            // Lấy thông tin giỏ hàng
-            List<CartProduct> cartItems = cartService.getCartItems(userId);
-
-            if (cartItems == null || cartItems.isEmpty()) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Giỏ hàng trống");
-                return "redirect:/cart";
-            }
-
-            // Tính tổng tiền
-            BigDecimal cartTotal = cartService.calculateCartTotal(userId);
-
-            // Lưu thông tin vào session
-            session.setAttribute("pendingCartItems", cartItems);
-            session.setAttribute("pendingCartTotal", cartTotal);
-            session.setAttribute("pendingAddress", address.trim());
-            session.setAttribute("pendingPhone", phone);
-            session.setAttribute("pendingNote", note);
-            session.setAttribute("pendingPaymentMethod", paymentMethod);
-
-            // Tạo mã đơn hàng tạm thời
-            String tempOrderCode = "PCG-" + java.util.UUID.randomUUID();
-
-            // Lưu orderCode vào session
-            session.setAttribute("pendingOrderCode", tempOrderCode);
-
-            // Xử lý theo phương thức thanh toán
-            if ("CASH".equalsIgnoreCase(paymentMethod) || "COD".equalsIgnoreCase(paymentMethod)) {
-                // Thanh toán khi nhận hàng (COD) - tạo đơn hàng ngay
-                return processCODOrder(session, redirectAttributes, userId, cartItems, cartTotal,
-                                      address.trim(), phone, note, couponCode, tempOrderCode);
-            } else {
-                if (!"BANK_TRANSFER".equals(paymentMethod) || bank == null || !bank.available()) {
-                    throw new IllegalArgumentException("Phương thức thanh toán không khả dụng");
-                }
-                User user = orderService.findUserById(userId);
-                Order order = orderService.checkoutTransfer(user, tempOrderCode, cartItems, cartTotal,
-                        address.trim(), phone, note, couponCode);
-                session.setAttribute("cartItemCount", 0);
-                for (String key : List.of("pendingCartItems","pendingCartTotal","pendingAddress","pendingPhone",
-                        "pendingNote","pendingOrderCode","pendingPaymentMethod")) session.removeAttribute(key);
-                return "redirect:/payment/bank-transfer/" + order.getId();
-            }
-
+            paymentMethod = com.group4.ecommerceplatform.services.payment.PaymentMethods.normalize(paymentMethod);
+            if ("BANK_TRANSFER".equals(paymentMethod) && (bank == null || !bank.available())) throw new IllegalStateException("VietQR chưa được cấu hình");
+            var result = checkoutCoordinator.placeQuoted(userId, checkoutToken, paymentMethod, address.trim(), phone, note, couponCode, expectedSubtotal, quoteToken);
+            Order order = result.order();
+            updateCartCountInSession(session, userId);
+            if (result.replay()) return "redirect:/orders/" + order.getId();
+            if (order.isBankTransfer()) return "redirect:/payment/bank-transfer/" + order.getId();
+            redirectAttributes.addFlashAttribute("successMessage", "Đặt hàng thành công! Mã đơn hàng: " + order.getOrderCode());
+            return "redirect:/orders?success=true&orderCode=" + order.getOrderCode();
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e instanceof IllegalArgumentException
-                    ? e.getMessage() : "Không thể đặt hàng. Vui lòng kiểm tra lại giỏ hàng.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể đặt hàng: " + e.getMessage());
             return "redirect:/cart/checkout";
-        } finally {
-            activeCheckouts.remove(userId);
         }
     }
 
-    /**
-     * Xử lý đơn hàng thanh toán tiền mặt (COD)
-     */
-    private String processCODOrder(HttpSession session, RedirectAttributes redirectAttributes,
-                                   Integer userId, List<CartProduct> cartItems, BigDecimal cartTotal,
-                                   String address, String phone, String note, String couponCode, String orderCode) {
-        try {
-            User user = orderService.findUserById(userId);
-
-            orderService.createOrderFromCart(user, orderCode, cartItems, cartTotal, "COD",
-                    address, phone, note, couponCode);
-
-            // Xóa giỏ hàng
-            cartService.clearCart(userId);
-
-            // Cập nhật số lượng giỏ hàng trong session
-            updateCartCountInSession(session, userId);
-
-            // Xóa session pending
-            session.removeAttribute("pendingCartItems");
-            session.removeAttribute("pendingCartTotal");
-            session.removeAttribute("pendingAddress");
-            session.removeAttribute("pendingPhone");
-            session.removeAttribute("pendingNote");
-            session.removeAttribute("pendingOrderCode");
-            session.removeAttribute("pendingPaymentMethod");
-
-            // Redirect đến trang thành công
-            redirectAttributes.addFlashAttribute("successMessage", "Đặt hàng thành công! Mã đơn hàng: " + orderCode);
-            redirectAttributes.addFlashAttribute("orderCode", orderCode);
-            redirectAttributes.addFlashAttribute("paymentMethod", "COD");
-            return "redirect:/orders?success=true&orderCode=" + orderCode;
-
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi xảy ra khi tạo đơn hàng: " + e.getMessage());
-            return "redirect:/cart/checkout";
-        }
+    // Compatibility for legacy unit callers; HTTP requests must supply the form token.
+    public String proceedCheckout(String address, String phone, String note, String paymentMethod,
+            String couponCode, HttpSession session, RedirectAttributes redirectAttributes) {
+        return proceedCheckout(address, phone, note, paymentMethod, couponCode,
+                java.util.UUID.randomUUID().toString(), BigDecimal.ZERO, "", session, redirectAttributes);
     }
 
     @PostMapping("/checkout")
@@ -383,6 +333,8 @@ public class ClientCartController {
     }
 
     // ==================== Private Helper Methods ====================
+
+    private boolean blank(String value) { return value == null || value.isBlank(); }
 
     private Integer getCurrentUserId(HttpSession session) {
         return currentUserHelper.getCurrentUserId();

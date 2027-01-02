@@ -30,6 +30,8 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
      */
     List<Order> findByUserOrderByCreatedAtDesc(User user);
 
+    Page<Order> findByUserIdAndHiddenByCustomerFalseOrderByCreatedAtDescIdDesc(Integer userId,Pageable pageable);
+
     Optional<Order> findByIdAndPaymentMethod(Integer id, String paymentMethod);
 
     @org.springframework.data.jpa.repository.Query("""

@@ -36,6 +36,7 @@ public class CartServiceImpl implements CartService {
     @Override
     public Cart getOrCreateCartByUserId(Integer userId) {
         validateUserId(userId);
+        userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
 
         return cartRepository.findByUserId(userId)
                 .orElseGet(() -> createNewCartForUser(userId));
@@ -57,6 +58,7 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartProduct addProductToCart(Integer userId, Integer productId, Integer quantity) {
         validateUserId(userId);
+        userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
         validateProductId(productId);
         validateQuantity(quantity);
 
@@ -64,7 +66,7 @@ public class CartServiceImpl implements CartService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm với ID: " + productId));
 
-        if (!Boolean.TRUE.equals(product.getIsActive())) {
+        if (!Boolean.TRUE.equals(product.getIsActive()) || (product.getCategory() != null && !Boolean.TRUE.equals(product.getCategory().getIsActive())) || (product.getBrand() != null && !Boolean.TRUE.equals(product.getBrand().getIsActive()))) {
             throw new IllegalArgumentException("Sản phẩm này hiện không còn bán");
         }
 
@@ -96,6 +98,7 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartProduct updateProductQuantity(Integer userId, Integer productId, Integer quantity) {
         validateUserId(userId);
+        userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
         validateProductId(productId);
         validateQuantity(quantity);
 
@@ -108,7 +111,7 @@ public class CartServiceImpl implements CartService {
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm"));
-        if (!Boolean.TRUE.equals(product.getIsActive())) {
+        if (!Boolean.TRUE.equals(product.getIsActive()) || (product.getCategory() != null && !Boolean.TRUE.equals(product.getCategory().getIsActive())) || (product.getBrand() != null && !Boolean.TRUE.equals(product.getBrand().getIsActive()))) {
             throw new IllegalArgumentException("Sản phẩm này hiện không còn bán");
         }
         validateStockQuantity(product, quantity);
@@ -120,6 +123,7 @@ public class CartServiceImpl implements CartService {
     @Override
     public void removeProductFromCart(Integer userId, Integer productId) {
         validateUserId(userId);
+        userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
         validateProductId(productId);
 
         Cart cart = cartRepository.findByUserId(userId)
@@ -131,6 +135,7 @@ public class CartServiceImpl implements CartService {
     @Override
     public void clearCart(Integer userId) {
         validateUserId(userId);
+        userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
 
         Cart cart = cartRepository.findByUserId(userId).orElse(null);
         if (cart != null) {

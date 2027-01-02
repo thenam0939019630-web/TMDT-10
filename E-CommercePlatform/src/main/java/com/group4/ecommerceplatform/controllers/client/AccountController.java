@@ -149,6 +149,7 @@ public class AccountController {
         snapshot.setAddress(user.getAddress());
         snapshot.setRole(user.getRole());
         snapshot.setIsActive(user.getIsActive());
+        snapshot.setSessionVersion(user.getSessionVersion());
         return snapshot;
     }
 }

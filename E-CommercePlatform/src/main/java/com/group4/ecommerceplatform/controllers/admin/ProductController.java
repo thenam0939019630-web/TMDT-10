@@ -41,7 +41,7 @@ public class ProductController {
         binder.setAllowedFields(
                 "name", "sku", "slug", "url", "thumbnailUrl",
                 "category", "brand", "originalPrice", "price",
-                "stockQuantity", "warrantyMonths", "shortSpecs",
+                "stockQuantity", "expectedStockQuantity", "stockReason", "warrantyMonths", "shortSpecs",
                 "description", "isActive", "isFeatured"
         );
     }
@@ -123,6 +123,7 @@ public class ProductController {
             RedirectAttributes redirectAttributes) {
         try {
             product.setId(id);
+            if (product.getExpectedStockQuantity() == null) throw new IllegalArgumentException("Vui lòng tải lại trang cập nhật tồn kho");
             productService.saveProductWithDetails(product, details.get("specKeys"), details.get("specNames"),
                     details.get("specValues"), details.get("specUnits"), details.get("specGroups"), details.get("galleryUrls"));
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật linh kiện thành công");

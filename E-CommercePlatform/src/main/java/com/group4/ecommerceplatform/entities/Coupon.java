@@ -59,6 +59,9 @@ public class Coupon {
     @Column(name = "end_date", nullable = false)
     private LocalDateTime endDate;
 
+    @Column(name="restricted_user_id") private Integer restrictedUserId;
+    @Column(name="restricted_product_id") private Integer restrictedProductId;
+    @Column(name="price_floor",precision=18,scale=2) private BigDecimal priceFloor;
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 }

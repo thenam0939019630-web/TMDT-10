@@ -32,6 +32,9 @@ public class OrderDetail {
     @Column(name = "product_name_snapshot", columnDefinition = "NVARCHAR(255)", nullable = false)
     private String productNameSnapshot;
 
+    @Column(name = "product_sku_snapshot", length=100)
+    private String productSkuSnapshot;
+
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 

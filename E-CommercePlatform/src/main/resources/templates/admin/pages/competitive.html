@@ -1,0 +1,17 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{admin/layouts/default}"><head><title>Chiến dịch cạnh tranh</title></head><body><div layout:fragment="main">
+<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+<div class="card p-3 mb-3"><h4>Tạo chiến dịch Price Battle / Flash Sale</h4><p>Thời gian theo đồng hồ máy chủ. Suất đăng ký không giữ tồn kho; mã chỉ dùng cho một linh kiện mục tiêu, một lần. Đóng chiến dịch dừng cấp mã mới, mã đã cấp vẫn có hiệu lực đến hạn.</p>
+<form class="row g-3" method="post" th:action="@{/admin/competitive}">
+<div class="col-md-4"><label class="form-label">Loại</label><select name="kind" class="form-select"><option value="BATTLE">Price Battle</option><option value="FLASH">Flash Sale</option></select></div>
+<div class="col-md-8"><label class="form-label">Tên chiến dịch</label><input name="title" required maxlength="120" class="form-control"></div>
+<div class="col-md-12"><label class="form-label">Sản phẩm</label><select name="productId" class="form-select" required><option value="">Chọn linh kiện</option><option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}+' · '+${p.price}+' VND · Tồn: '+${p.stock}"></option></select></div>
+<div class="col-md-3"><label class="form-label">Mức giảm/lượt (VND)</label><input name="step" type="number" min="1" step="1" required class="form-control"></div>
+<div class="col-md-3"><label class="form-label">Bạn bè cần hỗ trợ (Flash = 1)</label><input name="target" type="number" value="3" min="1" max="30" required class="form-control"></div>
+<div class="col-md-3"><label class="form-label">Giá sàn (VND)</label><input name="floor" type="number" min="1" step="1" required class="form-control"></div>
+<div class="col-md-3"><label class="form-label">Số suất tối đa</label><input name="quota" type="number" min="1" max="10000" value="10" required class="form-control"></div>
+<div class="col-md-6"><label class="form-label">Bắt đầu</label><input type="datetime-local" name="start" required class="form-control"></div>
+<div class="col-md-6"><label class="form-label">Kết thúc (tối đa 30 ngày)</label><input type="datetime-local" name="end" required class="form-control"></div>
+<div class="col-12"><button class="btn btn-primary">Tạo chiến dịch</button></div></form></div>
+<div class="card p-3"><h4>Danh sách chiến dịch</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Chiến dịch</th><th>Loại</th><th>Sản phẩm</th><th>Mức giảm tối đa</th><th>Giá sàn</th><th>Suất</th><th>Đã cấp / đã dùng</th><th>Thời hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+<tr th:each="c : ${campaigns}"><td th:text="${c.title}"></td><td th:text="${c.kind}"></td><td th:text="${c.product}"></td><td th:text="${c.maxDiscount()}"></td><td th:text="${c.floor}"></td><td th:text="${c.claimed}+'/'+${c.quota}"></td><td th:text="${c.issued}+'/'+${c.redeemed}"></td><td><span th:text="${c.starts}"></span><br><span th:text="${c.ends}"></span></td><td th:text="${c.enabled ? 'Bật' : 'Tắt'}"></td><td><form method="post" th:action="@{/admin/competitive/{id}/toggle(id=${c.id})}"><button class="btn btn-sm btn-outline-primary" th:text="${c.enabled?'Tắt':'Bật'}"></button></form></td></tr></tbody></table></div><p th:if="${campaigns.isEmpty()}">Chưa có chiến dịch. Tạo chiến dịch ở biểu mẫu trên.</p></div>
+</div></body></html>

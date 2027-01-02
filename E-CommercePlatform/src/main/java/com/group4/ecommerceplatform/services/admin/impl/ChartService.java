@@ -68,6 +68,14 @@ public class ChartService {
         return mapToDTO(statsRepo.getCategorySalesRaw(month, year));
     }
 
+    public List<ChartDataDto> getShippingStatusData(int month,int year){
+        var start=java.time.YearMonth.of(year,month).atDay(1).atStartOfDay();
+        return mapToDTO(statsRepo.countByShippingStatus(start,start.plusMonths(1)));
+    }
+    public List<ChartDataDto> getPaymentStatusData(int month,int year){
+        var start=java.time.YearMonth.of(year,month).atDay(1).atStartOfDay();
+        return mapToDTO(statsRepo.countByPaymentStatus(start,start.plusMonths(1)));
+    }
     public ByteArrayInputStream exportDashboardToExcel(int month, int year) throws IOException {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
@@ -80,6 +88,8 @@ public class ChartService {
             Sheet sheet3 = workbook.createSheet("Tỉ trọng loại hàng");
             createSheetData(sheet3, "Loại sản phẩm", "Số lượng bán", getCategorySalesData(month, year));
 
+            createSheetData(workbook.createSheet("Trạng thái giao hàng"),"Trạng thái","Số đơn",getShippingStatusData(month,year));
+            createSheetData(workbook.createSheet("Trạng thái thanh toán"),"Trạng thái","Số đơn",getPaymentStatusData(month,year));
             workbook.write(out);
             return new ByteArrayInputStream(out.toByteArray());
         }

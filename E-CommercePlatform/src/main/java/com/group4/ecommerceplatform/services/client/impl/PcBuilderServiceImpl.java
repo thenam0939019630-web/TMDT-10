@@ -259,7 +259,7 @@ public class PcBuilderServiceImpl implements PcBuilderService {
 
             Product product = productRepository.findById(item.getProductId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy linh kiện với ID: " + item.getProductId()));
-            if (!Boolean.TRUE.equals(product.getIsActive())) {
+            if (!Boolean.TRUE.equals(product.getIsActive()) || (product.getCategory() != null && !Boolean.TRUE.equals(product.getCategory().getIsActive())) || (product.getBrand() != null && !Boolean.TRUE.equals(product.getBrand().getIsActive()))) {
                 throw new IllegalArgumentException("Linh kiện '" + product.getName() + "' hiện không còn bán");
             }
             String actualCatCode = product.getCategory() != null && product.getCategory().getCode() != null

@@ -121,14 +121,15 @@ class Phase3RegressionTests {
     @Test
     void registrationIgnoresEntityIdentityRolesAndNestedRelations() throws Exception {
         var controller = new AuthController();
-        var service = mock(AuthService.class);
-        ReflectionTestUtils.setField(controller, "authService", service);
+        var service = mock(com.group4.ecommerceplatform.services.mail.EmailWorkflow.class);
+        when(service.register(any(User.class))).thenReturn("test-challenge");
+        ReflectionTestUtils.setField(controller, "emailWorkflow", service);
         var mvc = MockMvcBuilders.standaloneSetup(controller).build();
         mvc.perform(post("/auth/register").param("id", "1").param("role", "ADMIN")
                         .param("isActive", "false").param("cart.id", "99")
                         .param("fullName", "New User").param("email", "new@example.invalid")
                         .param("password", "Password123").param("confirmPassword", "Password123"))
-                .andExpect(redirectedUrl("/auth/login"));
+                .andExpect(redirectedUrl("/auth/verify-email"));
         var captured = ArgumentCaptor.forClass(User.class);
         verify(service).register(captured.capture());
         assertNull(captured.getValue().getId());
@@ -169,7 +170,9 @@ class Phase3RegressionTests {
         var orders = mock(OrderRepository.class);
         var reviews = mock(ReviewRepository.class);
         when(users.findById(1)).thenReturn(Optional.of(user));
+        when(users.findByIdForUpdate(1)).thenReturn(Optional.of(user));
         when(orders.findById(4)).thenReturn(Optional.of(order));
+        when(orders.findByIdForUpdate(4)).thenReturn(Optional.of(order));
         var reviewService = new ReviewServiceImpl();
         ReflectionTestUtils.setField(reviewService, "userRepository", users);
         ReflectionTestUtils.setField(reviewService, "orderRepository", orders);
@@ -241,7 +244,7 @@ class Phase3RegressionTests {
     }
 
     @Test
-    void foreignOrderCannotBeCancelledDeletedOrDisplayedThroughMomoReturn() {
+    void foreignOrderCannotBeCancelledDeletedOrDisplayed() {
         var helper = mock(CurrentUserHelper.class);
         when(helper.getCurrentUserId()).thenReturn(1);
         var service = mock(com.group4.ecommerceplatform.services.client.OrderService.class);
@@ -249,8 +252,7 @@ class Phase3RegressionTests {
         when(service.findByOrderCode("OTHER")).thenReturn(order);
         when(service.getOrderDetail(4, 1)).thenThrow(new SecurityException("Other owner"));
         var orders = new com.group4.ecommerceplatform.controllers.client.ClientOrderController();
-        var momo = new com.group4.ecommerceplatform.controllers.client.MomoPaymentController();
-        for (Object controller : List.of(orders, momo)) {
+        for (Object controller : List.of(orders)) {
             ReflectionTestUtils.setField(controller, "orderService", service);
             ReflectionTestUtils.setField(controller, "currentUserHelper", helper);
         }
@@ -261,8 +263,6 @@ class Phase3RegressionTests {
         assertEquals("redirect:/orders", orders.cancelOrder(4, session, flash));
         assertEquals("redirect:/orders", orders.deleteOrder(4, session, flash));
         assertEquals("redirect:/orders", orders.viewOrderDetail(4, session, new org.springframework.ui.ExtendedModelMap()));
-        assertEquals("redirect:/orders", momo.handleReturnUrl("OTHER", 0, null, session, new org.springframework.ui.ExtendedModelMap()));
-        assertEquals("redirect:/orders", momo.showPaymentSuccess(4, session, new org.springframework.ui.ExtendedModelMap()));
         verify(service, never()).cancelOrder(any());
         verify(service, never()).deleteOrder(any());
     }

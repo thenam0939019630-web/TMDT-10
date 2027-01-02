@@ -27,7 +27,7 @@ public class TransactionHistory {
     private String transactionCode;
 
     @Column(name = "payment_gateway", length = 50, nullable = false)
-    private String paymentGateway = "MOMO";
+    private String paymentGateway = "COD";
 
     @Column(name = "amount", precision = 18, scale = 2, nullable = false)
     private BigDecimal amount;

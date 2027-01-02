@@ -125,25 +125,25 @@
                                 <span class="material-symbols-outlined">visibility</span>
                                 Chi tiết
                             </a>
-                            <button th:if="${(order.paymentMethod == 'COD' or order.bankTransfer) and order.canCancelBeforeShipping()}"
+                            <button th:if="${(order.bankTransfer or (order.paymentMethod == 'COD' and order.shippingStatus == 'PENDING')) and order.canCancelBeforeShipping()}"
                                     type="button"
                                     class="btn btn-cancel"
-                                    th:onclick="'if(confirm(\'Bạn có chắc muốn hủy đơn hàng này?\')) { document.getElementById(\'cancelForm' + ${order.id} + '\').submit(); }'">
+                                    th:onclick="'const reason=prompt(\'Lý do hủy đơn: \'); if(reason && reason.trim()){const f=document.getElementById(\'cancelForm' + ${order.id} + '\');f.elements.reason.value=reason;f.submit();}'">
                                 <span class="material-symbols-outlined">cancel</span>
                                 Hủy đơn
                             </button>
                             <button th:if="${order.paymentMethod == 'COD' and order.paymentStatus == 'CANCELLED'}"
                                     type="button"
                                     class="btn btn-delete"
-                                    th:onclick="'if(confirm(\'Bạn có chắc muốn xóa đơn hàng này?\')) { document.getElementById(\'deleteForm' + ${order.id} + '\').submit(); }'">
+                                    th:onclick="'if(confirm(\'Ẩn đơn khỏi danh sách? Lịch sử nghiệp vụ vẫn được giữ.\')) { document.getElementById(\'deleteForm' + ${order.id} + '\').submit(); }'">
                                 <span class="material-symbols-outlined">delete</span>
-                                Xóa đơn
+                                Ẩn đơn
                             </button>
-                            <form th:if="${(order.paymentMethod == 'COD' or order.bankTransfer) and order.canCancelBeforeShipping()}"
+                            <form th:if="${(order.bankTransfer or (order.paymentMethod == 'COD' and order.shippingStatus == 'PENDING')) and order.canCancelBeforeShipping()}"
                                   th:id="'cancelForm' + ${order.id}"
                                   th:action="@{/orders/{id}/cancel(id=${order.id})}"
                                   method="post"
-                                  style="display: none;">
+                                  style="display: none;"><input type="hidden" name="reason" value="Khách hàng yêu cầu hủy">
                             </form>
                             <form th:if="${order.paymentMethod == 'COD' and order.paymentStatus == 'CANCELLED'}"
                                   th:id="'deleteForm' + ${order.id}"
@@ -156,7 +156,11 @@
                 </div>
             </div>
         </div>
-    </main>
+    <nav aria-label="Trang đơn hàng" style="text-align:center;padding:16px">
+        <a th:if="${currentPage>1}" th:href="@{/orders(page=${currentPage-1})}">Trang trước</a>
+        <span th:if="${totalPages>0}" th:text="|${currentPage} / ${totalPages}|"></span>
+        <a th:if="${currentPage<totalPages}" th:href="@{/orders(page=${currentPage+1})}">Trang sau</a>
+    </nav></main>
 
     <!-- Footer -->
     <div th:replace="~{client/fragments/footer :: footer}"></div>

@@ -2,14 +2,11 @@ package com.group4.ecommerceplatform;
 
 import com.group4.ecommerceplatform.controllers.client.ChatAIController;
 import com.group4.ecommerceplatform.controllers.client.ClientCartController;
-import com.group4.ecommerceplatform.config.MomoConfig;
 import com.group4.ecommerceplatform.dto.*;
 import com.group4.ecommerceplatform.entities.*;
 import com.group4.ecommerceplatform.repositories.*;
 import com.group4.ecommerceplatform.services.client.*;
 import com.group4.ecommerceplatform.services.client.impl.*;
-import com.group4.ecommerceplatform.services.payment.MomoPaymentService;
-import com.group4.ecommerceplatform.services.payment.impl.MomoPaymentServiceImpl;
 import com.group4.ecommerceplatform.security.CurrentUserHelper;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
@@ -265,97 +262,21 @@ class Phase6RegressionTests {
     }
 
     @Test
-    void failedMomoIpnReleasesCouponAndStockOnlyOnce() {
-        MomoConfig config = new MomoConfig();
-        config.setPartnerCode("TEST");
-        config.setAccessKey("test-access");
-        config.setSecretKey("test-secret");
-        config.setEndpoint("https://example.invalid");
-        MomoPaymentServiceImpl service = spy(new MomoPaymentServiceImpl());
-        ReflectionTestUtils.setField(service, "momoConfig", config);
-        // Signature verification has dedicated Phase2 tests; exercise compensation here.
-        doReturn(true).when(service).verifySignature(anyString(), any());
-        OrderRepository orders = mock(OrderRepository.class);
-        TransactionHistoryRepository histories = mock(TransactionHistoryRepository.class);
-        ProductRepository products = mock(ProductRepository.class);
-        CouponClientService coupons = mock(CouponClientService.class);
-        ReflectionTestUtils.setField(service, "orderRepository", orders);
-        ReflectionTestUtils.setField(service, "transactionHistoryRepository", histories);
-        ReflectionTestUtils.setField(service, "productRepository", products);
-        ReflectionTestUtils.setField(service, "couponClientService", coupons);
-        Order order = new Order();
-        order.setId(7);
-        order.setPaymentMethod("MOMO");
-        order.setFinalPrice(new BigDecimal("100"));
-        Coupon coupon = coupon();
-        coupon.setId(3);
-        order.setCoupon(coupon);
-        OrderDetail detail = new OrderDetail();
-        detail.setProductId(1);
-        detail.setQuantity(2);
-        order.setOrderDetails(List.of(detail));
-        Product product = product(1, "CPU");
-        when(products.findByIdForUpdate(1)).thenReturn(Optional.of(product));
-        when(orders.findByOrderCodeForUpdate("TEST")).thenReturn(Optional.of(order));
-        MomoIPNRequest ipn = new MomoIPNRequest("TEST", "TEST", "request", 100L,
-                "Test", "wallet", 123L, 1006, "Failed", "qr", 1000L, "", "test");
-        assertTrue(service.handleIPNCallback(ipn));
-        assertFalse(service.handleIPNCallback(ipn));
-        assertEquals(12, product.getStockQuantity());
-        assertEquals("FAILED", order.getPaymentStatus());
-        verify(coupons, times(1)).releaseCouponUsage(3);
-        verify(histories, times(1)).save(any());
-    }
-
-    @Test
-    void checkoutRejectsOverlappingRequestsButAllowsRetryAfterFailure() throws Exception {
+    void checkoutReplayRedirectsToExistingOrder() throws Exception {
         var controller = new ClientCartController();
         var current = mock(CurrentUserHelper.class);
         var carts = mock(CartService.class);
-        ReflectionTestUtils.setField(controller, "cartService", carts);
-        ReflectionTestUtils.setField(controller, "currentUserHelper", current);
+        var checkout = mock(CheckoutCoordinator.class);
+        ReflectionTestUtils.setField(controller,"cartService",carts);
+        ReflectionTestUtils.setField(controller,"currentUserHelper",current);
+        ReflectionTestUtils.setField(controller,"checkoutCoordinator",checkout);
         when(current.getCurrentUserId()).thenReturn(1);
-        var entered = new java.util.concurrent.CountDownLatch(1);
-        var release = new java.util.concurrent.CountDownLatch(1);
-        when(carts.getCartItems(1)).thenAnswer(call -> {
-            entered.countDown();
-            release.await();
-            throw new IllegalStateException("Cart read failed");
-        }).thenReturn(List.of());
-        java.util.concurrent.Callable<String> checkout = () -> controller.proceedCheckout(
-                "Test delivery address", null, null, "COD", null, new MockHttpSession(),
-                new RedirectAttributesModelMap());
-        try (var executor = java.util.concurrent.Executors.newSingleThreadExecutor()) {
-            var first = executor.submit(checkout);
-            try {
-                assertTrue(entered.await(10, java.util.concurrent.TimeUnit.SECONDS));
-                assertEquals("redirect:/orders", checkout.call());
-            } finally {
-                release.countDown();
-            }
-            assertEquals("redirect:/cart/checkout", first.get());
-            assertEquals("redirect:/cart", checkout.call());
-        }
+        var order = new Order(); order.setId(7); order.setPaymentMethod("COD");
+        String token=UUID.randomUUID().toString();
+        when(checkout.placeQuoted(1,token,"COD","Test delivery address","0901234567",null,null,BigDecimal.TEN,"signed-quote"))
+                .thenReturn(new CheckoutCoordinator.Result(order,true));
+        assertEquals("redirect:/orders/7", controller.proceedCheckout("Test delivery address","0901234567",null,
+                "COD",null,token,BigDecimal.TEN,"signed-quote",new MockHttpSession(),new RedirectAttributesModelMap()));
     }
 
-    @Test
-    void legacyMomoRequestCannotCreateNewOrderOrClearCart() throws Exception {
-        ClientCartController controller = new ClientCartController();
-        CartService carts = mock(CartService.class);
-        OrderService orders = mock(OrderService.class);
-        CurrentUserHelper current = mock(CurrentUserHelper.class);
-        ReflectionTestUtils.setField(controller, "cartService", carts);
-        ReflectionTestUtils.setField(controller, "orderService", orders);
-        ReflectionTestUtils.setField(controller, "currentUserHelper", current);
-        when(current.getCurrentUserId()).thenReturn(1);
-        CartProduct item = new CartProduct();
-        item.setProductId(1);
-        item.setQuantity(1);
-        when(carts.getCartItems(1)).thenReturn(List.of(item));
-        when(carts.calculateCartTotal(1)).thenReturn(new BigDecimal("100"));
-        assertEquals("redirect:/cart/checkout", controller.proceedCheckout("Test delivery address", null, null,
-                "MOMO", "TEST", new MockHttpSession(), new RedirectAttributesModelMap()));
-        verifyNoInteractions(orders);
-        verify(carts, never()).clearCart(anyInt());
-    }
 }

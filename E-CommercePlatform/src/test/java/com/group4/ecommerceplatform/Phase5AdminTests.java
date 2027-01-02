@@ -249,7 +249,7 @@ class Phase5AdminTests {
         User target = new User();
         target.setId(2);
         target.setIsActive(true);
-        when(repo.findById(2)).thenReturn(Optional.of(target));
+        when(repo.findByIdForUpdate(2)).thenReturn(Optional.of(target));
         service.toggleUserActive(2, 1);
         assertFalse(target.getIsActive());
         verify(repo).save(target);

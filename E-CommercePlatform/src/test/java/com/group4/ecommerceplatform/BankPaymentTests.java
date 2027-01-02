@@ -42,6 +42,9 @@ class BankPaymentTests {
     @Autowired CouponRepository coupons;
     @Autowired TransactionHistoryRepository ledger;
     @Autowired com.group4.ecommerceplatform.services.client.OrderService service;
+    @Autowired com.group4.ecommerceplatform.services.client.CheckoutQuotes quotes;
+    @Autowired @org.springframework.beans.factory.annotation.Qualifier("clientCartService") com.group4.ecommerceplatform.services.client.CartService cart;
+    @Autowired com.group4.ecommerceplatform.services.client.CouponClientService couponService;
     MockMvc mvc;
     CustomUserDetails buyer, other, admin;
     Product gpu;
@@ -93,16 +96,21 @@ class BankPaymentTests {
         // Mimic separate HTTP requests despite the shared rollback transaction.
         em.flush();
         em.clear();
+        String nonce=UUID.randomUUID().toString();
+        var total=cart.calculateCartTotal(buyer.getId());
+        var discount=couponService.previewCoupon("PCGEAR10",total).getDiscountAmount();
+        String quote=quotes.issue(buyer.getId(),nonce,cart.getCartItems(buyer.getId()),"PCGEAR10",discount);
         var result=mvc.perform(post("/cart/checkout/proceed").with(user(buyer)).with(csrf())
                 .param("address","Test shipping address").param("phone","0900000000")
                 .param("paymentMethod","BANK_TRANSFER").param("couponCode","PCGEAR10")
+                .param("checkoutToken",nonce).param("quoteToken",quote).param("expectedSubtotal",total.toPlainString())
                 .param("finalPrice","1").param("paymentStatus","PAID").param("bankAccount","111"))
                 .andExpect(flash().attributeCount(0))
                 .andExpect(redirectedUrlPattern("/payment/bank-transfer/*")).andReturn();
         String path=result.getResponse().getRedirectedUrl();
         Order order=orders.findById(Integer.parseInt(path.substring(path.lastIndexOf('/')+1))).orElseThrow();
         assertEquals("UNPAID",order.getPaymentStatus());
-        assertEquals(16390000L,order.getFinalPrice().longValueExact());
+        assertEquals(total.subtract(discount).add(quotes.fee()).setScale(0,java.math.RoundingMode.HALF_UP),order.getFinalPrice().setScale(0));
         mvc.perform(get(path).with(user(buyer))).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("QA TEST ONLY")));
         var bytes=mvc.perform(get(path+"/qr").with(user(buyer))).andExpect(status().isOk())
@@ -111,7 +119,8 @@ class BankPaymentTests {
         var source=new RGBLuminanceSource(512,512,png.getRGB(0,0,512,512,null,0,512));
         String decoded=new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(source))).getText();
         String memo="PCGEAR"+order.getId();
-        String expected="00020101021238540010A00000072701240006999999011000000000000208QRIBFTTA53037045408163900005802VN62"
+        String amount=order.getFinalPrice().toBigIntegerExact().toString();
+        String expected="00020101021238540010A00000072701240006999999011000000000000208QRIBFTTA530370454"+String.format("%02d",amount.length())+amount+"5802VN62"
                 +"%02d08%02d".formatted(memo.length()+4,memo.length())+memo+"6304";
         assertEquals(expected,decoded.substring(0,decoded.length()-4));
         int crc=65535;

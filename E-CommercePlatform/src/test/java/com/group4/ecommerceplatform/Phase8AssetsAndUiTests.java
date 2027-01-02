@@ -72,7 +72,7 @@ class Phase8AssetsAndUiTests {
         }
         assertNotNull(ImageIO.read(Path.of("src/main/resources/static/images/brand/hero-pcgear-rig.jpg").toFile()));
         var pattern = java.util.regex.Pattern.compile("/images/products/([a-z0-9-]+\\.jpg)");
-        for (String script : List.of("pcgear_db.sql", "phase8_update_product_images.sql")) {
+        for (String script : List.of("pcgear_db.sql", "upgrade_pcgear_db.sql")) {
             var matcher = pattern.matcher(Files.readString(Path.of("../database", script)));
             Set<String> references = new java.util.HashSet<>();
             while (matcher.find()) references.add(matcher.group(1));

@@ -5,7 +5,7 @@
 Dùng Java 21, Maven 3.9+ và SQL Server. Nếu chạy bằng Docker, bật container SQL trước. Kiểm tra `java -version`, `mvn -version` và cổng SQL 1433. Ứng dụng không tự cập nhật schema.
 
 - Cài mới trên catalog trống bằng [pcgear_db.sql](../database/pcgear_db.sql). Script tạo PCGearDB, các bảng hỗ trợ, cấu trúc VietQR và dữ liệu mẫu.
-- Khi nâng cấp, dừng tiến trình cũ, sao lưu và kiểm tra khả năng khôi phục. Chỉ triển khai thật khi chủ cửa hàng xác nhận. Trong DBeaver hoặc sqlcmd chọn đúng database và chạy ở chế độ hiểu dấu GO. Nếu thiếu bảng support_conversations hoặc cột users.session_version, áp dụng [staff_support.sql](../database/staff_support.sql) trước. Chạy [bank_transfer.sql](../database/bank_transfer.sql) riêng. Không chạy lại seed trên database kinh doanh.
+- Khi nâng cấp, dừng tiến trình cũ, sao lưu và kiểm tra khả năng khôi phục. Chỉ triển khai thật khi chủ cửa hàng xác nhận. Trong DBeaver hoặc sqlcmd chọn đúng database và chạy ở chế độ hiểu dấu GO. Chạy duy nhất [upgrade_pcgear_db.sql](../database/upgrade_pcgear_db.sql) để nâng cấp cả hai module. Không chạy lại seed trên database kinh doanh.
 - So sánh số đơn, số giao dịch và tổng giá trị theo trạng thái trước và sau. Kiểm tra trước khi cho phép ghi mới. Nếu sai, ngừng triển khai và khôi phục theo bản sao lưu. Không gỡ các cột sau khi đã nhận đơn mới.
 
 ```sql

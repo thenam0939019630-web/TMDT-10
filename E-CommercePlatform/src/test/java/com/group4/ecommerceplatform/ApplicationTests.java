@@ -1,6 +1,5 @@
 package com.group4.ecommerceplatform;
 
-import com.group4.ecommerceplatform.config.MomoConfig;
 import com.group4.ecommerceplatform.services.client.ChatAIService;
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
@@ -25,7 +24,6 @@ class ApplicationTests {
     @Autowired private EntityManagerFactory entityManagerFactory;
     @Autowired private DataSource dataSource;
     @Autowired private ChatAIService chatAIService;
-    @Autowired private MomoConfig momoConfig;
 
     @Autowired private org.springframework.web.context.WebApplicationContext webContext;
     @Autowired private com.group4.ecommerceplatform.repositories.UserRepository users;

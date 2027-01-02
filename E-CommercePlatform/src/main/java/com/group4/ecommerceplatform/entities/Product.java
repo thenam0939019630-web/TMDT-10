@@ -60,6 +60,10 @@ public class Product {
     @Column(name = "stock_quantity", nullable = false)
     private Integer stockQuantity = 0;
 
+    @Transient
+    private Integer expectedStockQuantity;
+    @Transient private String stockReason;
+
     @Min(value = 0, message = "Thời gian bảo hành phải lớn hơn hoặc bằng 0")
     @Column(name = "warranty_months", nullable = false)
     private Integer warrantyMonths = 12;

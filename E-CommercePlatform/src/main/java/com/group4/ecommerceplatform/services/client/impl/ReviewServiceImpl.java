@@ -150,8 +150,8 @@ public class ReviewServiceImpl implements ReviewService {
                 boolean hasProduct = order.getOrderDetails().stream()
                         .anyMatch(detail -> detail.getProductId().equals(productId));
                 if (hasProduct) {
-                    // Allow review if this specific (user, product, order) hasn't been reviewed yet
-                    if (!reviewRepository.existsByUserAndProductAndOrder(user, product, order)) {
+                    // One review per user and SKU, including hidden reviews
+                    if (!reviewRepository.existsByUserAndProduct(user, product)) {
                         return true;
                     }
                 }
@@ -164,11 +164,11 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public Review submitReview(Integer userId, Integer orderId, Integer productId, Integer rating, String comment) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
 
         // 1. Load order and verify ownership
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn hàng"));
 
         if (!order.getUser().getId().equals(userId)) {
@@ -189,18 +189,18 @@ public class ReviewServiceImpl implements ReviewService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm"));
 
-        // 4. Prevent duplicate review for this specific (user, order, product)
-        if (reviewRepository.existsByUserAndProductAndOrder(user, product, order)) {
-            throw new IllegalStateException("Bạn đã đánh giá sản phẩm này trong đơn hàng này rồi");
+        // 4. Prevent duplicate review per user and SKU
+        if (reviewRepository.existsByUserAndProduct(user, product)) {
+            throw new IllegalStateException("Bạn đã đánh giá sản phẩm này rồi");
         }
 
         // 5. Validate rating
-        if (rating < 1 || rating > 5) {
+        if (rating == null || rating < 1 || rating > 5) {
             throw new IllegalArgumentException("Rating phải từ 1 đến 5");
         }
 
         // 6. Validate comment
-        if (comment == null || comment.trim().length() < 10) {
+        if (comment == null || comment.trim().length() < 10 || comment.length() > 2000) {
             throw new IllegalArgumentException("Nhận xét phải có ít nhất 10 ký tự");
         }
 
@@ -244,7 +244,7 @@ public class ReviewServiceImpl implements ReviewService {
             return false;
         }
 
-        return reviewRepository.existsByUserAndProductAndOrder(user, product, order);
+        return reviewRepository.existsByUserAndProduct(user, product);
     }
 
     @Override
@@ -275,6 +275,6 @@ public class ReviewServiceImpl implements ReviewService {
             return false;
         }
 
-        return !reviewRepository.existsByUserAndProductAndOrder(user, product, order);
+        return !reviewRepository.existsByUserAndProduct(user, product);
     }
 }

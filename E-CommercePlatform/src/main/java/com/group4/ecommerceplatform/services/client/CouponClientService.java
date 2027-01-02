@@ -12,6 +12,9 @@ public interface CouponClientService {
 
     ConsumedCoupon consumeCouponForOrder(String couponCode, BigDecimal subtotal);
 
+    CouponApplyResultDto previewCouponForCart(String couponCode, BigDecimal subtotal, Integer userId, List<QuoteCodec.Line> lines);
+    ConsumedCoupon consumeCouponForCart(String couponCode, BigDecimal subtotal, Integer userId, List<QuoteCodec.Line> lines);
+
     void releaseCouponUsage(Integer couponId);
 
     List<Coupon> getAvailableCoupons();

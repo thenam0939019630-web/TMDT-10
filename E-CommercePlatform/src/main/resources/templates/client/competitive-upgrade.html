@@ -1,0 +1,20 @@
+<!DOCTYPE html><html class="pc-light" xmlns:th="http://www.thymeleaf.org" lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Upgrade - PCGear Store</title><link rel="stylesheet" th:href="@{/client/global.css}"><link rel="stylesheet" th:href="@{/client/pcgear-light.css}"><link rel="stylesheet" th:href="@{/client/competitive.css}"></head><body>
+<div th:replace="~{client/fragments/header :: header}"></div><main class="competitive"><a th:href="@{/competitive}">← Deals & Smart PC</a>
+<section class="comp-hero"><div><h1>Smart Upgrade</h1><p>Đề xuất thay một linh kiện theo cấu hình đang dùng, nhu cầu và ngân sách.</p></div></section>
+<div th:if="${errorMessage}" class="comp-error" role="alert" th:text="${errorMessage}"></div>
+<section class="comp-panel" style="margin:20px 0"><form class="comp-form" th:action="@{/competitive/upgrade}" method="get">
+<label th:each="field : ${upgradeFields}">
+    <span th:text="${field.slot() + (field.required() ? ' *' : ' (tùy chọn)')}"></span>
+    <select th:name="${field.param()}" th:required="${field.required()}">
+        <option value="">Chọn linh kiện</option>
+        <option th:if="${field.parts().isEmpty()}" value="" disabled>Không có linh kiện đang kinh doanh</option>
+        <option th:each="p : ${field.parts()}" th:value="${p.id()}" th:selected="${field.selected() != null and field.selected() == p.id()}" th:text="${p.name()}"></option>
+    </select>
+</label>
+<label>Ngân sách nâng cấp (VND)<input type="number" name="budget" min="1" max="1000000000" step="1" th:value="${budget}" placeholder="6000000" required></label>
+<label>Nhu cầu<select name="goal"><option value="GAMING" th:selected="${goal=='GAMING'}">Gaming</option><option value="WORK" th:selected="${goal=='WORK'}">Làm việc / đồ họa</option><option value="STUDY" th:selected="${goal=='STUDY'}">Học tập / đa nhiệm</option></select></label><button class="comp-btn">Phân tích cấu hình</button>
+</form></section>
+<p class="comp-callout">Hiện hỗ trợ các mẫu có trong danh mục cửa hàng. Thuật toán lọc tương thích, nguồn và kích thước, rồi xếp hạng theo số nhân CPU / dung lượng RAM / VRAM và nhu cầu. Đây là chỉ báo thông số, không phải điểm benchmark hay dự đoán FPS.</p>
+<section th:if="${results!=null}"><h2>Linh kiện nâng cấp đề xuất</h2><p class="comp-empty" th:if="${results.isEmpty()}">Không tìm được nâng cấp có đủ thông số, tương thích và trong ngân sách. Hãy xem lại cấu hình hoặc ngân sách.</p>
+<div class="comp-grid"><article class="comp-card" th:each="u : ${results}"><span class="comp-chip" th:text="${u.part.slot}"></span><img th:if="${u.part.thumbnail!=null}" th:src="${u.part.thumbnail}" alt="" loading="lazy"><h3 th:text="${u.part.name}"></h3>
+<p th:text="${u.before}+' → '+${u.after}+' '+${u.unit}"></p><div class="comp-price" th:text="${#numbers.formatDecimal(u.part.price,1,'POINT',0,'COMMA')}+' đ'"></div><p class="comp-muted" th:each="c : ${u.cautions}" th:text="${c}"></p><form th:if="${authenticated}" method="post" th:action="@{/cart/add}"><input type="hidden" name="productId" th:value="${u.part.id}"><input type="hidden" name="quantity" value="1"><button class="comp-btn">Thêm linh kiện vào giỏ</button></form><a th:unless="${authenticated}" class="comp-btn" th:href="@{/auth/login}">Đăng nhập để mua</a></article></div></section></main><div th:replace="~{client/fragments/footer :: footer}"></div></body></html>

@@ -24,6 +24,11 @@ public class CouponClientServiceImpl implements CouponClientService {
     @Override
     @Transactional(readOnly = true)
     public CouponApplyResultDto previewCoupon(String couponCode, BigDecimal subtotal) {
+        return previewCouponForCart(couponCode,subtotal,null,java.util.List.of());
+    }
+
+    @Override @Transactional(readOnly=true)
+    public CouponApplyResultDto previewCouponForCart(String couponCode, BigDecimal subtotal,Integer userId,java.util.List<com.group4.ecommerceplatform.services.client.QuoteCodec.Line> lines) {
         BigDecimal safeSubtotal = subtotal != null && subtotal.signum() > 0 ? subtotal : BigDecimal.ZERO;
         String normalized = normalizeCode(couponCode);
         if (normalized.isEmpty()) {
@@ -43,6 +48,8 @@ public class CouponClientServiceImpl implements CouponClientService {
             return CouponApplyResultDto.invalid(coupon.getCode(), safeSubtotal, error);
         }
 
+        try { validateScope(coupon,userId,lines); }
+        catch(IllegalArgumentException ex){return CouponApplyResultDto.invalid(coupon.getCode(),safeSubtotal,ex.getMessage());}
         BigDecimal discount = computeDiscount(coupon, safeSubtotal);
         BigDecimal finalPrice = safeSubtotal.subtract(discount).max(BigDecimal.ZERO);
 
@@ -62,6 +69,11 @@ public class CouponClientServiceImpl implements CouponClientService {
     @Override
     @Transactional
     public ConsumedCoupon consumeCouponForOrder(String couponCode, BigDecimal subtotal) {
+        return consumeCouponForCart(couponCode,subtotal,null,java.util.List.of());
+    }
+
+    @Override @Transactional
+    public ConsumedCoupon consumeCouponForCart(String couponCode, BigDecimal subtotal,Integer userId,java.util.List<com.group4.ecommerceplatform.services.client.QuoteCodec.Line> lines) {
         BigDecimal safeSubtotal = subtotal != null && subtotal.signum() > 0 ? subtotal : BigDecimal.ZERO;
         String normalized = normalizeCode(couponCode);
         if (normalized.isEmpty() || normalized.length() > 50) {
@@ -76,6 +88,7 @@ public class CouponClientServiceImpl implements CouponClientService {
             throw new IllegalArgumentException(error);
         }
 
+        validateScope(coupon,userId,lines);
         BigDecimal discount = computeDiscount(coupon, safeSubtotal);
         BigDecimal finalPrice = safeSubtotal.subtract(discount).max(BigDecimal.ZERO);
 
@@ -106,11 +119,21 @@ public class CouponClientServiceImpl implements CouponClientService {
     public List<Coupon> getAvailableCoupons() {
         LocalDateTime now = LocalDateTime.now();
         return couponRepository.findByIsActiveTrueOrderByEndDateAsc().stream()
+                .filter(c -> c.getRestrictedUserId()==null && c.getRestrictedProductId()==null && c.getPriceFloor()==null)
                 .filter(c -> c.getStartDate() != null && c.getEndDate() != null)
                 .filter(c -> !now.isBefore(c.getStartDate()) && !now.isAfter(c.getEndDate()))
                 .filter(c -> c.getUsageLimit() == null
                         || (c.getUsedCount() != null ? c.getUsedCount() : 0) < c.getUsageLimit())
                 .toList();
+    }
+
+    private void validateScope(Coupon coupon,Integer userId,java.util.List<com.group4.ecommerceplatform.services.client.QuoteCodec.Line> lines){
+        if(coupon.getRestrictedUserId()==null&&coupon.getRestrictedProductId()==null&&coupon.getPriceFloor()==null)return;
+        if(coupon.getEndDate()==null||!LocalDateTime.now().isBefore(coupon.getEndDate()))throw new IllegalArgumentException("Mã ưu đãi đã hết hạn.");
+        var prices=new java.util.HashMap<Integer,BigDecimal>();
+        if(lines!=null)for(var line:lines)if(line.quantity()>0)prices.put(line.productId(),line.unitPrice());
+        com.group4.ecommerceplatform.services.competitive.CompetitiveRules.scoped(coupon.getRestrictedUserId(),coupon.getRestrictedProductId(),coupon.getPriceFloor(),coupon.getDiscountValue(),userId,prices);
+        if(!"FIXED".equals(coupon.getDiscountType())||coupon.getUsageLimit()==null||coupon.getUsageLimit()!=1)throw new IllegalArgumentException("Mã ưu đãi không hợp lệ.");
     }
 
     private String validateEligibility(Coupon coupon, BigDecimal subtotal, LocalDateTime now) {

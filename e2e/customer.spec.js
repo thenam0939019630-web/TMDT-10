@@ -28,7 +28,7 @@ test('Filter, sort and inspect GPU as guest', async ({ page }) => {
 
 test('Change cart, redeem coupon, order COD and cancel', async ({ page }) => {
   await login(page)
-  page.on('dialog', dialog => dialog.accept())
+  page.on('dialog', dialog => dialog.type() === 'prompt' ? dialog.accept('E2E cancellation') : dialog.accept())
   await page.goto('/cart')
   if (await page.locator('.btn-clear').count()) await page.click('.btn-clear')
   for (let round = 0; round < 2; round++) {
@@ -52,12 +52,12 @@ test('Change cart, redeem coupon, order COD and cancel', async ({ page }) => {
   await page.fill('#couponInput', 'PCGEAR10')
   await page.click('#btnApplyCoupon')
   await expect(page.locator('#appliedCouponCode')).toHaveValue('PCGEAR10')
-  await expect(page.locator('#summaryFinalTotal')).toContainText(/16[.,]390[.,]000/)
+  await expect(page.locator('#summaryFinalTotal')).toContainText(/16[.,]420[.,]000/)
   await page.click('#checkoutForm button[type=submit]')
   await expect(page).toHaveURL(/orders\?.*orderCode=/)
   const code = new URL(page.url()).searchParams.get('orderCode')
   const order = page.locator('.order-card').filter({ hasText: code })
-  await expect(order.locator('.total-price')).toContainText('16,390,000')
+  await expect(order.locator('.total-price')).toContainText('16,420,000')
   await order.locator('.btn-cancel').click()
   await expect(order.locator('.status-text')).toHaveText('Đã hủy')
   await page.goto('/cart')

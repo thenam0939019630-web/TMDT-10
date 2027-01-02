@@ -20,6 +20,9 @@ public interface ProductService {
             String sort,
             Pageable pageable
     );
+    Page<Product> filterProducts(Integer categoryId,Integer brandId,BigDecimal minPrice,BigDecimal maxPrice,
+            String keyword,String sort,Pageable pageable,String specKey,String specValue);
+
     List<Product> getFeaturedProducts(int limit);
     Product getProductById(Integer id);
 }

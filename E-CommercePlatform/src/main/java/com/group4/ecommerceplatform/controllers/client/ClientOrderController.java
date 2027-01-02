@@ -25,6 +25,8 @@ public class ClientOrderController {
 
     @Autowired
     private CurrentUserHelper currentUserHelper;
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     /**
      * Hiển thị danh sách đơn hàng của user
@@ -33,6 +35,7 @@ public class ClientOrderController {
     public String viewOrders(
             @RequestParam(required = false) String success,
             @RequestParam(required = false) String orderCode,
+            @RequestParam(defaultValue="1") int page,
             HttpSession session,
             Model model) {
         Integer userId = getCurrentUserId(session);
@@ -41,9 +44,12 @@ public class ClientOrderController {
             return "redirect:/auth/login";
         }
 
-        List<Order> orders = orderService.getOrdersByUserId(userId);
-
-        model.addAttribute("orders", orders);
+        int requested=Math.max(1,page);
+        var orders=orderService.pageOrders(userId,org.springframework.data.domain.PageRequest.of(0,10));
+        int safe=Math.min(requested,Math.max(1,orders.getTotalPages()));
+        if(safe>1)orders=orderService.pageOrders(userId,org.springframework.data.domain.PageRequest.of(safe-1,10));
+        model.addAttribute("orders",orders.getContent());
+        model.addAttribute("currentPage",safe); model.addAttribute("totalPages",orders.getTotalPages());
 
         // Handle success message from CASH order (URL parameters)
         if ("true".equals(success) && orderCode != null && !model.containsAttribute("successMessage")) {
@@ -70,6 +76,7 @@ public class ClientOrderController {
         try {
             Order order = orderService.getOrderDetail(id, userId);
             model.addAttribute("order", order);
+            model.addAttribute("history", jdbc == null ? java.util.List.of() : jdbc.queryForList("select * from order_status_history where order_id=? order by id desc",id));
 
             // Kiểm tra xem có message từ payment success không
             String paymentSuccessMessage = (String) session.getAttribute("paymentSuccessMessage");
@@ -90,6 +97,7 @@ public class ClientOrderController {
     @PostMapping("/{id}/cancel")
     public String cancelOrder(
             @PathVariable Integer id,
+            @RequestParam(defaultValue="Khách hàng yêu cầu hủy") String reason,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
         Integer userId = getCurrentUserId(session);
@@ -99,15 +107,26 @@ public class ClientOrderController {
         }
 
         try {
-            boolean refund = orderService.cancelOwnOrder(id, userId);
-            redirectAttributes.addFlashAttribute("successMessage", refund
-                    ? "Đã hủy đơn và ghi nhận yêu cầu hoàn tiền."
-                    : "Đã hủy đơn hàng thành công");
+            // Kiểm tra đơn hàng có thuộc về user này không
+            Order order = orderService.getOrderDetail(id, userId);
+
+            // Chỉ cho phép hủy đơn hàng đang chờ thanh toán
+            if ((order.isBankTransfer() || ("COD".equals(order.getPaymentMethod()) && "PENDING".equals(order.getShippingStatus()))) && order.canCancelBeforeShipping()) {
+                boolean refund=order.isBankTransfer() && "PAID".equals(order.getPaymentStatus());
+                orderService.customerCancel(id,userId,reason);
+                redirectAttributes.addFlashAttribute("successMessage", refund ? "Đã hủy đơn và ghi nhận yêu cầu hoàn tiền." : "Đã hủy đơn hàng thành công");
+            } else {
+                redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy đơn hàng này");
+            }
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy đơn hàng này.");
         }
 
         return "redirect:/orders";
+    }
+
+    public String cancelOrder(Integer id, HttpSession session, RedirectAttributes redirectAttributes) {
+        return cancelOrder(id, "Khách hàng yêu cầu hủy", session, redirectAttributes);
     }
 
     /**
@@ -155,7 +174,7 @@ public class ClientOrderController {
             // Chỉ cho phép xóa đơn hàng đã bị hủy
             if ("CANCELLED".equals(order.getPaymentStatus())) {
                 orderService.deleteOrder(id);
-                redirectAttributes.addFlashAttribute("successMessage", "Đã xóa đơn hàng thành công");
+                redirectAttributes.addFlashAttribute("successMessage", "Đã ẩn đơn hàng khỏi danh sách");
             } else {
                 redirectAttributes.addFlashAttribute("errorMessage", "Chỉ có thể xóa đơn hàng đã bị hủy");
             }

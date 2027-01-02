@@ -14,20 +14,20 @@ import java.util.Locale;
 public class CustomUserDetails implements UserDetails {
 
     private final Integer id;
-    private final int sessionVersion;
     private final String email;
     private final String password;
     private final String fullName;
     private final String role;
     private final boolean active;
+    private final long sessionVersion;
 
     public CustomUserDetails(User user) {
         this.id = user.getId();
-        this.sessionVersion = user.getSessionVersion();
         this.email = user.getEmail();
         this.password = user.getPassword();
         this.fullName = user.getFullName();
         this.role = user.getRole() != null ? user.getRole().trim().toUpperCase(Locale.ROOT) : "USER";
+        this.sessionVersion = user.getSessionVersion();
         this.active = Boolean.TRUE.equals(user.getIsActive());
     }
 

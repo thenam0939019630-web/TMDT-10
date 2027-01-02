@@ -7,4 +7,5 @@ import org.springframework.data.domain.Pageable;
 public interface UserService {
     Page<User> getUserList(String keyword, Pageable pageable);
     void toggleUserActive(Integer targetUserId, Integer currentAdminId);
+    void toggleWithReason(Integer targetUserId,Integer adminId,String reason);
 }

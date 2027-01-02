@@ -24,6 +24,7 @@ public class UserController {
 
     @Autowired
     private CurrentUserHelper currentUserHelper;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @GetMapping
     public String getUserList(
@@ -54,10 +55,17 @@ public class UserController {
         return "admin/pages/user-list";
     }
 
+    @GetMapping("/{id}/history")
+    public String history(@PathVariable Integer id,Model model){
+        model.addAttribute("title","Lịch sử khách hàng");
+        model.addAttribute("purchases",jdbc.queryForList("select id,order_code,final_price,payment_status,shipping_status,created_at from orders where user_id=? order by id desc offset 0 rows fetch next 100 rows only",id));
+        model.addAttribute("accountEvents",jdbc.queryForList("select * from account_status_history where user_id=? order by id desc offset 0 rows fetch next 100 rows only",id));
+        return "admin/pages/user-history";
+    }
     @PostMapping("/toggle/{id}")
-    public String toggleUserStatus(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
+    public String toggleUserStatus(@PathVariable("id") Integer id,@RequestParam String reason, RedirectAttributes redirectAttributes) {
         try {
-            userService.toggleUserActive(id, currentUserHelper.getCurrentUserId());
+            userService.toggleWithReason(id, currentUserHelper.getCurrentUserId(),reason);
             redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật trạng thái tài khoản người dùng");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());

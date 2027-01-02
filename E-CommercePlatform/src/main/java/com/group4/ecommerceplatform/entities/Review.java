@@ -36,6 +36,9 @@ public class Review {
     @Column(name = "comment", columnDefinition = "NVARCHAR(MAX)", nullable = false)
     private String comment;
 
+    @Column(name = "is_visible", nullable = false)
+    private boolean visible = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -27,7 +27,10 @@
                 <span class="current" aria-current="page" th:text="${order.orderCode}">Order Code</span>
             </nav>
 
+            <div th:if="${successMessage}" role="status" style="padding:12px;background:#dcfce7;color:#14532d" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" role="alert" style="padding:12px;background:#fee2e2;color:#991b1b" th:text="${errorMessage}"></div>
             <a th:if="${order.bankTransfer}" class="btn btn-detail" th:href="@{/payment/bank-transfer/{id}(id=${order.id})}">Xem thanh toán VietQR →</a>
+            <div th:if="${order.legacyPayment}" role="status">Phương thức này đã ngừng hỗ trợ; đơn chỉ còn lịch sử.</div>
             <!-- Order Detail Header -->
             <div class="order-detail-header">
                 <div class="header-left">
@@ -128,7 +131,7 @@
             </div>
 
             <!-- Confirm Received Banner (only when DELIVERING) -->
-            <div class="confirm-received-banner" th:if="${order.shippingStatus == 'DELIVERING'}">
+            <div class="confirm-received-banner" th:if="${!order.legacyPayment and order.shippingStatus == 'DELIVERING'}">
                 <div class="confirm-received-content">
                     <span class="material-symbols-outlined confirm-icon">local_shipping</span>
                     <div class="confirm-received-text">
@@ -183,7 +186,7 @@
                                 <span class="material-symbols-outlined">payment</span>
                                 <div>
                                     <span class="info-label">Phương thức thanh toán</span>
-                                    <span class="info-value" th:text="${order.bankTransfer ? 'Chuyển khoản VietQR' : (order.paymentMethod == 'MOMO' ? 'Thanh toán MoMo' : 'Thanh toán bằng tiền mặt')}">Payment Method</span>
+                                    <span class="info-value" th:text="${order.paymentMethodLabel}">Payment Method</span>
                                 </div>
                             </div>
                             <div class="info-item" th:if="${order.address != null}">
@@ -210,7 +213,7 @@
                                     </div>
                                 </div>
                                 <div class="item-details">
-                                    <h3 th:text="${detail.productNameSnapshot}">Product Name</h3>
+                                    <h3 th:text="${detail.productNameSnapshot}">Product Name</h3><small th:if="${detail.productSkuSnapshot}" th:text="|SKU: ${detail.productSkuSnapshot}|"></small>
                                     <div class="item-specs">
                                         <span class="spec-badge" th:if="${detail.product.brand != null}">
                                             <span class="material-symbols-outlined">verified</span>
@@ -263,7 +266,7 @@
                         </div>
                         <div class="summary-row">
                             <span>Phí vận chuyển</span>
-                            <span>Miễn phí</span>
+                            <span th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
                         </div>
                         <div class="summary-divider"></div>
                         <div class="summary-total">
@@ -285,7 +288,8 @@
                 </div>
             </div>
         </div>
-    </main>
+    <section class="info-card" style="max-width:1100px;margin:20px auto;padding:20px"><h2>Lịch sử xử lý đơn hàng</h2><p th:if="${#lists.isEmpty(history)}">Chưa có nhật ký từ phiên bản nâng cấp.</p>
+<ul><li th:each="h : ${history}"><span th:text="${h.created_at}"></span> — <span th:text="${h.payment_status}"></span> / <span th:text="${h.shipping_status}"></span> <span th:if="${h.reason != null}" th:text="${h.reason}"></span></li></ul></section></main>
 
     <!-- Footer -->
     <div th:replace="~{client/fragments/footer :: footer}"></div>

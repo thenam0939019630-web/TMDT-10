@@ -29,6 +29,11 @@ import java.util.List;
 @Service
 @Slf4j
 public class OrderServiceImpl implements OrderService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.group4.ecommerceplatform.services.BusinessAudit businessAudit;
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
 
     @Autowired
     private OrderRepository orderRepository;
@@ -43,6 +48,8 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private BankLedger ledger;
 
+    @Autowired(required=false) private com.group4.ecommerceplatform.security.CurrentUserHelper current;
+
     @Autowired
     private OrderDetailRepository orderDetailRepository;
 
@@ -54,6 +61,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired(required = false)
     private CouponClientService couponClientService;
+    @org.springframework.beans.factory.annotation.Value("${checkout.shipping-fee:30000}") private BigDecimal shippingFee=BigDecimal.ZERO;
+
 
     @Override
     @Transactional
@@ -68,15 +77,9 @@ public class OrderServiceImpl implements OrderService {
         log.info("Creating order for user: {}, orderCode: {}", user.getId(), orderCode);
 
         // Chuẩn hóa paymentMethod (CASH -> COD cho PCGearDB)
-        String normalizedMethod = ("CASH".equalsIgnoreCase(paymentMethod) || "COD".equalsIgnoreCase(paymentMethod))
-                ? "COD"
-                : paymentMethod == null ? "" : paymentMethod.toUpperCase(java.util.Locale.ROOT);
-        if (!java.util.Set.of("COD", "BANK_TRANSFER").contains(normalizedMethod)) {
-            throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ");
-        }
-
+        String normalizedMethod = com.group4.ecommerceplatform.services.payment.PaymentMethods.normalize(paymentMethod);
         boolean transfer = "BANK_TRANSFER".equals(normalizedMethod);
-        if (transfer && !bank.available()) {
+        if (transfer && (bank==null || !bank.available())) {
             throw new IllegalArgumentException("Chuyển khoản tạm ngưng. Vui lòng chọn COD.");
         }
 
@@ -94,7 +97,8 @@ public class OrderServiceImpl implements OrderService {
         order.setFinalPrice(total);
         order.setPaymentMethod(normalizedMethod);
 
-        order.setPaymentStatus(transfer ? "UNPAID" : "PENDING");
+        // COD and bank transfers remain unpaid until verified.
+        order.setPaymentStatus(("COD".equals(normalizedMethod)||transfer)?"UNPAID":"PENDING");
         order.setPaidAt(null);
 
         order.setCreatedAt(LocalDateTime.now());
@@ -120,7 +124,8 @@ public class OrderServiceImpl implements OrderService {
             }
             Product product = productRepository.findByIdForUpdate(cartItem.getProductId())
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm"));
-            if (!Boolean.TRUE.equals(product.getIsActive())) {
+            if (entityManager != null) entityManager.refresh(product, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            if (!Boolean.TRUE.equals(product.getIsActive()) || (product.getCategory() != null && !Boolean.TRUE.equals(product.getCategory().getIsActive())) || (product.getBrand() != null && !Boolean.TRUE.equals(product.getBrand().getIsActive()))) {
                 throw new IllegalArgumentException("Sản phẩm hiện không còn bán");
             }
             actualTotal = actualTotal.add(product.getPrice().multiply(BigDecimal.valueOf(cartItem.getQuantity())));
@@ -133,6 +138,7 @@ public class OrderServiceImpl implements OrderService {
             // Giảm số lượng tồn kho
             product.setStockQuantity(product.getStockQuantity() - cartItem.getQuantity());
             productRepository.save(product);
+            if (businessAudit != null) businessAudit.stock(product.getId(), order.getId(), product.getStockQuantity()+cartItem.getQuantity(), product.getStockQuantity(), "SALE");
 
             log.info("Updated stock for product {}: {} -> {}",
                     product.getId(),
@@ -144,6 +150,7 @@ public class OrderServiceImpl implements OrderService {
             orderDetail.setOrderId(order.getId());
             orderDetail.setProductId(product.getId());
             orderDetail.setProductNameSnapshot(product.getName());
+            orderDetail.setProductSkuSnapshot(product.getSku());
             orderDetail.setQuantity(cartItem.getQuantity());
             orderDetail.setPrice(product.getPrice());
             orderDetail.setOrder(order);
@@ -161,17 +168,21 @@ public class OrderServiceImpl implements OrderService {
                 throw new IllegalStateException("Dịch vụ mã giảm giá chưa khả dụng");
             }
             CouponClientService.ConsumedCoupon consumed =
-                    couponClientService.consumeCouponForOrder(couponCode, actualTotal);
+                    com.group4.ecommerceplatform.services.competitive.CompetitiveRules.special(couponCode)
+                    ? couponClientService.consumeCouponForCart(couponCode,actualTotal,user.getId(),orderDetails.stream().map(i->new com.group4.ecommerceplatform.services.client.QuoteCodec.Line(i.getProductId(),i.getQuantity(),i.getPrice())).toList())
+                    : couponClientService.consumeCouponForOrder(couponCode, actualTotal);
             order.setCoupon(consumed.coupon());
             discountAmount = consumed.discountAmount();
             finalPrice = consumed.finalPrice();
         }
 
-        if (transfer) {
+        order.setShippingFee(shippingFee);
+        finalPrice=finalPrice.add(shippingFee);
+        if (!"COD".equals(normalizedMethod)) {
             finalPrice = finalPrice.setScale(0, java.math.RoundingMode.HALF_UP);
         }
-        if (transfer && (finalPrice.signum() <= 0 || finalPrice.precision() > 13)) {
-            throw new IllegalArgumentException("Số tiền không phù hợp với VietQR. Vui lòng chọn thanh toán COD.");
+        if (!"COD".equals(normalizedMethod) && (finalPrice.signum() <= 0 || (transfer && finalPrice.precision() > 13))) {
+            throw new IllegalArgumentException("Số tiền thanh toán không hợp lệ. Vui lòng chọn thanh toán COD.");
         }
 
         order.setSubtotalPrice(actualTotal);
@@ -192,6 +203,7 @@ public class OrderServiceImpl implements OrderService {
         // OrderDetail với cùng khóa ghép trong persistence context.
         order.getOrderDetails().addAll(savedOrderDetails);
 
+        if (businessAudit != null) businessAudit.order(order, "CREATED", null);
         log.info("Order created successfully with ID: {}", order.getId());
         return order;
     }
@@ -212,9 +224,12 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public org.springframework.data.domain.Page<Order> pageOrders(Integer userId,org.springframework.data.domain.Pageable pageable){return orderRepository.findByUserIdAndHiddenByCustomerFalseOrderByCreatedAtDescIdDesc(userId,pageable);}
+
+    @Override
     public List<Order> getOrdersByUserId(Integer userId) {
         User user = findUserById(userId);
-        return orderRepository.findByUserOrderByCreatedAtDesc(user);
+        return orderRepository.findByUserOrderByCreatedAtDesc(user).stream().filter(o -> !o.isHiddenByCustomer()).toList();
     }
 
     @Override
@@ -238,37 +253,37 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public void cancelOrder(Integer orderId) {
+        cancelOrderWithReason(orderId, "Hủy đơn hàng");
+    }
+
+    @Transactional
+    public void cancelOrderWithReason(Integer orderId, String reason) {
+        cancelInternal(orderId,null,reason);
+    }
+    @Override @Transactional
+    public void customerCancel(Integer orderId,Integer userId,String reason){
+        if(userId==null)throw new SecurityException("Không xác định tài khoản");
+        cancelInternal(orderId,userId,reason);
+    }
+    @Override @Transactional
+    public boolean cancelOwnOrder(Integer orderId,Integer customerId){
+        if(customerId==null) throw new SecurityException("Không xác định tài khoản");
+        return cancelInternal(orderId,customerId,"Khách hủy đơn");
+    }
+    private boolean cancelInternal(Integer orderId,Integer userId,String reason){
+        if (reason == null || reason.isBlank() || reason.length() > 500) throw new IllegalArgumentException("Lý do hủy không hợp lệ");
         Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
-        cancelLocked(order);
-    }
-
-    @Override
-    @Transactional
-    public boolean cancelOwnOrder(Integer orderId, Integer customerId) {
-        Order order = orderRepository.findByIdForUpdate(orderId).orElseThrow();
-        if (!order.getUser().getId().equals(customerId)
-                || (!order.isBankTransfer() && !"COD".equals(order.getPaymentMethod()))) {
-            throw new SecurityException("Không thể hủy đơn này");
-        }
-        cancelLocked(order);
-        return "REFUND_PENDING".equals(order.getPaymentStatus());
-    }
-
-    private void cancelLocked(Order order) {
-        Integer orderId = order.getId();
+        if(userId!=null && (!userId.equals(order.getUser().getId()) || !(order.isBankTransfer() || ("COD".equals(order.getPaymentMethod()) && "PENDING".equals(order.getShippingStatus())))))
+            throw new IllegalArgumentException("Không thể hủy đơn này");
         if (!order.canCancelBeforeShipping()) {
             throw new RuntimeException("Không thể hủy đơn ở trạng thái hiện tại");
         }
 
-        // Cập nhật trạng thái thành CANCELLED
-        boolean refund = order.isBankTransfer() && "PAID".equals(order.getPaymentStatus());
-        order.setPaymentStatus(refund ? "REFUND_PENDING" : "CANCELLED");
-        if (order.isBankTransfer()) {
-            ledger.record(order, order.getUser(), refund ? "REFUND_REQUEST" : "CANCEL",
-                    refund ? "PENDING" : "FAILED", null, null);
-        }
+        boolean refund=order.isBankTransfer() && "PAID".equals(order.getPaymentStatus());
+        order.setPaymentStatus(refund?"REFUND_PENDING":"CANCELLED");
+        if(order.isBankTransfer()) ledger.record(order,current==null?order.getUser():current.getCurrentUser().orElse(order.getUser()),refund?"REFUND_REQUEST":"CANCEL",refund?"PENDING":"FAILED",null,null);
         order.setShippingStatus("CANCELLED");
         for (OrderDetail detail : order.getOrderDetails().stream()
                 .sorted(java.util.Comparator.comparing(OrderDetail::getProductId)).toList()) {
@@ -276,6 +291,7 @@ public class OrderServiceImpl implements OrderService {
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm"));
             product.setStockQuantity(Math.addExact(product.getStockQuantity(), detail.getQuantity()));
             productRepository.save(product);
+            if (businessAudit != null) businessAudit.stock(product.getId(), order.getId(), product.getStockQuantity()-detail.getQuantity(), product.getStockQuantity(), "CANCEL_RESTORE");
         }
         if (order.getCoupon() != null && couponClientService != null) {
             couponClientService.releaseCouponUsage(order.getCoupon().getId());
@@ -283,7 +299,9 @@ public class OrderServiceImpl implements OrderService {
         order.setUpdatedAt(java.time.LocalDateTime.now());
         orderRepository.save(order);
 
+        if (businessAudit != null) businessAudit.order(order, "CANCELLED", reason);
         log.info("Order {} has been cancelled", orderId);
+        return refund;
     }
 
     @Override
@@ -298,29 +316,38 @@ public class OrderServiceImpl implements OrderService {
         }
 
         // Xóa đơn hàng
-        orderRepository.delete(order);
+        order.setHiddenByCustomer(true);
+        orderRepository.save(order);
 
-        log.info("Order {} has been deleted", orderId);
+        log.info("Order {} hidden by customer", orderId);
     }
 
     @Override
     @Transactional
     public void confirmReceived(Integer orderId, Integer userId) {
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
         if (!order.getUser().getId().equals(userId)) {
             throw new RuntimeException("Bạn không có quyền thực hiện hành động này");
         }
 
+        if (order.isLegacyPayment()) throw new IllegalStateException("Đơn phương thức cũ chỉ lưu lịch sử");
         if (!"DELIVERING".equals(order.getShippingStatus())) {
             throw new RuntimeException("Chỉ có thể xác nhận nhận hàng khi đơn hàng đang giao");
         }
 
+        if ("COD".equals(order.getPaymentMethod()) && java.util.Set.of("PENDING","UNPAID").contains(order.getPaymentStatus())) {
+            order.setPaymentStatus("PAID");
+            order.setPaidAt(LocalDateTime.now());
+        }
+        if (!"PAID".equals(order.getPaymentStatus())) throw new IllegalStateException("Đơn hàng chưa thanh toán");
         order.setShippingStatus("DELIVERED");
+        order.setCompletedAt(LocalDateTime.now());
         order.setUpdatedAt(java.time.LocalDateTime.now());
         orderRepository.save(order);
 
+        if (businessAudit != null) businessAudit.order(order, "RECEIVED", null);
         log.info("Order {} confirmed as received by user {}", orderId, userId);
     }
 }

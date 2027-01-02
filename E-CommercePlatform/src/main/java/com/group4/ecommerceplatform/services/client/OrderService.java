@@ -25,9 +25,13 @@ public interface OrderService {
 
     User findUserById(Integer userId);
     List<Order> getOrdersByUserId(Integer userId);
+    org.springframework.data.domain.Page<Order> pageOrders(Integer userId,org.springframework.data.domain.Pageable pageable);
     Order getOrderDetail(Integer orderId, Integer userId);
     Order findByOrderCode(String orderCode);
     void cancelOrder(Integer orderId);
+    void cancelOrderWithReason(Integer orderId, String reason);
+    void customerCancel(Integer orderId,Integer userId,String reason);
+
     boolean cancelOwnOrder(Integer orderId, Integer customerId);
     void deleteOrder(Integer orderId);
     void confirmReceived(Integer orderId, Integer userId);

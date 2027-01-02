@@ -48,15 +48,15 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, com.group4.ecommerceplatform.repositories.UserRepository users) throws Exception {
         http
+                .addFilterAfter(new com.group4.ecommerceplatform.security.SessionVersionFilter(users), org.springframework.security.web.context.SecurityContextHolderFilter.class)
                 .addFilterBefore(new com.group4.ecommerceplatform.security.StaffGuard(users),
                         org.springframework.security.web.access.intercept.AuthorizationFilter.class)
                 .securityContext(context -> context.securityContextRepository(securityContextRepository()))
                 .csrf(csrf -> csrf
-                        // MoMo IPN callback là webhook server-to-server, đã xác thực bằng chữ ký HMAC-SHA256
                         // SockJS POST transports use WebSocketConfig's strict same-origin checks.
-                        .ignoringRequestMatchers("/payment/momo/notify", "/ws-chat/**")
+                        .ignoringRequestMatchers("/ws-chat/**")
                 )
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
@@ -86,16 +86,16 @@ public class SecurityConfig {
                                 "/reviews/product/**",
                                 "/auth/login",
                                 "/auth/register",
+                                "/auth/verify-email", "/auth/verify-email/resend",
+                                "/auth/forgot-password", "/auth/reset-password", "/auth/reset-password/resend",
                                 "/api/user/current",
                                 "/error",
                                 "/error/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/pc-builder").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/pc-builder", "/competitive", "/competitive/combo", "/competitive/upgrade", "/competitive/battle/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/pc-builder/check-compatibility").permitAll()
                         // AI Chatbot công khai cho khách hỏi tư vấn sản phẩm (có CSRF)
                         .requestMatchers(HttpMethod.POST, "/chat").permitAll()
-                        // Webhook IPN MoMo (đã xác thực chữ ký HMAC-SHA256)
-                        .requestMatchers(HttpMethod.POST, "/payment/momo/notify").permitAll()
                         // Khu vực quản trị: chỉ ADMIN
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         // Khu vực khách hàng / người dùng đã đăng nhập
@@ -108,8 +108,6 @@ public class SecurityConfig {
                                 "/pc-builder/my-builds/**",
                                 "/pc-builder/delete/**",
                                 "/pc-builder/add-to-cart",
-                                "/payment/momo/return",
-                                "/payment/momo/success",
                                 "/reviews/can-review/**",
                                 "/reviews/status/**",
                                 "/reviews/submit",

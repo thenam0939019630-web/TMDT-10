@@ -141,7 +141,7 @@ class Phase3SecurityTests {
     }
 
     @Test
-    void csrfProtectsStateChangingRoutesWhileAllowingMomoWebhook() throws Exception {
+    void csrfProtectsStateChangingRoutesAndRetiredWebhook() throws Exception {
         CustomUserDetails user1 = new CustomUserDetails(customer1);
 
         // Thiếu CSRF bị chặn 403
@@ -163,11 +163,11 @@ class Phase3SecurityTests {
                         .content("{\"message\":\"Tư vấn CPU\"}"))
                 .andExpect(status().isOk());
 
-        // Webhook MoMo bỏ qua CSRF và vào controller (JSON rỗng -> 400 Bad Request, không phải 403)
+        // Retired webhook has no CSRF exemption
         mvc.perform(post("/payment/momo/notify")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -1,0 +1,62 @@
+﻿ID,Nguồn / nhóm,FR hoặc actor,Kịch bản và bước thử,Kết quả mong đợi,Trạng thái V1.6.1
+V13-A01,OTP / Email,FR01,"Đăng ký Email mới — Nhập thông tin hợp lệ, chưa điền OTP",Không có user row/không đăng nhập được; nhận mã Email,NOT RUN
+V13-A02,OTP / Email,FR01,Xác minh OTP — Nhập đúng OTP trong 5 phút,Tạo đúng 1 USER; email_verified_at có giá trị; BCrypt,NOT RUN
+V13-A03,OTP / Email,"FR01,FR06","OTP sai / lặp / khác phiên — Nhập sai 5 lần, replay sau verify, mở trình duyệt khác",Từ chối; không tạo thêm tài khoản,NOT RUN
+V13-A04,OTP / Email,FR01,"OTP hết hạn và gửi lại — Đợi 5 phút, resend sau 60s; vượt 5 lượt/giờ",Mã cũ hết hiệu lực; giới hạn gửi,NOT RUN
+V13-A05,OTP / Email,FR01,"SMTP không khả dụng — Tắt Mailpit, đăng ký Email mới","Thông báo lỗi, không tạo tài khoản; không in OTP ra log",NOT RUN
+V13-A06,OTP / Email,"FR02,FR06,FR27","Quên mật khẩu — Nhập Email USER, mã OTP, mật khẩu mới; thử lại mật khẩu cũ","Mật khẩu mới đăng nhập, cũ bị từ chối; phiên/socket cũ mất quyền",NOT RUN
+V13-A07,OTP / Email,FR02,Email không tồn tại/ADMIN/locked — Yêu cầu reset cho từng loại,"Thông báo chung, không gửi OTP reset",NOT RUN
+V13-A08,OTP / Email,"FR17,FR20",Email tạo đơn COD — USER đã verify đặt đơn,"Đơn thành công, outbox PENDING -> SENT, nhận thư",NOT RUN
+V13-A09,OTP / Email,"FR20,FR26",Email trạng thái đơn — Admin đổi trạng thái / hủy / thu COD,"Outbox ghi theo sự kiện, dữ liệu và email khớp",NOT RUN
+V13-A10,OTP / Email,FR17,Outbox rollback / SMTP lỗi — Đặt hàng lỗi hoặc tắt SMTP sau xác minh,Không tạo mail khi rollback; đơn thành công không phụ thuộc SMTP; retry tối đa 5,NOT RUN
+V13-B01,OTP / Email,FR24,Validate thông số — CPU socket AM5; CPU psu_wattage; RAM capacity âm,AM5 lưu; sai danh mục/số bị từ chối; DB cũ không đổi,NOT RUN
+V13-B02,OTP / Email,FR29,Đếm đơn theo tháng — So sánh dashboard/Excel với SQL,"Số đơn từng trạng thái khớp tổng, revenue chỉ DELIVERED và PAID",NOT RUN
+V15-01,Cạnh tranh,Admin,Tạo chiến dịch BATTLE đúng rule,Hiển thị hub khi active,NOT RUN
+V15-02,Cạnh tranh,Admin,Tạo mức giảm dưới floor,Từ chối,NOT RUN
+V15-03,Cạnh tranh,Admin,USER truy cập admin,403,NOT RUN
+V15-04,Cạnh tranh,Battle,User chưa verified tham gia,Từ chối,NOT RUN
+V15-05,Cạnh tranh,Battle,Join 2 lần,Cùng token không tăng quota,NOT RUN
+V15-06,Cạnh tranh,Battle,Self help,Từ chối,NOT RUN
+V15-07,Cạnh tranh,Battle,Helper hỗ trợ 2 lần,Từ chối lần 2,NOT RUN
+V15-08,Cạnh tranh,Battle,Helper chưa verified,Từ chối,NOT RUN
+V15-09,Cạnh tranh,Battle,Đủ target,Cấp mã riêng đúng số tiền,NOT RUN
+V15-10,Cạnh tranh,Battle,Guest hoặc người khác xem token,Không thấy mã,NOT RUN
+V15-11,Cạnh tranh,Battle,Hết hạn trước đủ lượt,Không cấp mã,NOT RUN
+V15-12,Cạnh tranh,Battle,Checkout đúng người và SKU,Giảm tiền và tiêu hao 1 lượt,NOT RUN
+V15-13,Cạnh tranh,Battle,Checkout sai SKU hoặc owner,Từ chối,NOT RUN
+V15-14,Cạnh tranh,Battle,Giá giảm dưới floor,Từ chối,NOT RUN
+V15-15,Cạnh tranh,Battle,Hủy đơn hợp lệ,Hoàn tồn/coupon theo V1.4,NOT RUN
+V15-16,Cạnh tranh,Flash,Tạo campaign start/end và quota,Hiển thị countdown và suất,NOT RUN
+V15-17,Cạnh tranh,Flash,Nhận mã trong hạn,Cấp mã ngay,NOT RUN
+V15-18,Cạnh tranh,Flash,Hai user tranh suất cuối,Chỉ một thành công,NOT RUN
+V15-19,Cạnh tranh,Flash,Đã hết hạn hoặc admin tắt,Không cấp mới,NOT RUN
+V15-20,Cạnh tranh,Flash,Checkout sau hết hạn,Từ chối voucher,NOT RUN
+V15-21,Cạnh tranh,Upgrade,Nhập cấu hình tương thích có RAM/CPU/GPU,Đề xuất hợp lệ trong ngân sách,NOT RUN
+V15-22,Cạnh tranh,Upgrade,Sai socket hiện tại,Từ chối cấu hình,NOT RUN
+V15-23,Cạnh tranh,Upgrade,PSU/case không đủ,Loại GPU không phù hợp,NOT RUN
+V15-24,Cạnh tranh,Upgrade,Ngân sách quá thấp,Không có kết quả,NOT RUN
+V15-25,Cạnh tranh,Combo,Ngân sách đủ và catalog đầy đủ,Đề xuất 3 linh kiện tương thích,NOT RUN
+V15-26,Cạnh tranh,Combo,Ngân sách quá thấp,Không có kết quả,NOT RUN
+V15-27,Cạnh tranh,Combo,POST sửa SKU sang sai socket/DDR,Từ chối và không thêm giỏ,NOT RUN
+V15-28,Cạnh tranh,Combo,Thêm cả combo vào giỏ,3 linh kiện theo transaction,NOT RUN
+V15-29,Cạnh tranh,Alert,Target lớn hơn giá hiện tại,Từ chối,NOT RUN
+V15-30,Cạnh tranh,Alert,User verified theo dõi,Lưu WATCHING,NOT RUN
+V15-31,Cạnh tranh,Alert,Hạ giá tới target và còn hàng,Email SENT một lần,NOT RUN
+V15-32,Cạnh tranh,Alert,SMTP lỗi,Retry và FAILED tối đa 5 lần,NOT RUN
+V15-33,Cạnh tranh,Alert,User khác hủy,Không thay đổi dữ liệu,NOT RUN
+V15-34,Cạnh tranh,Alert,Hủy theo dõi,Không gửi khi giá giảm,NOT RUN
+V15-35,Cạnh tranh,Bảo mật,POST không CSRF,Từ chối,NOT RUN
+V15-36,Cạnh tranh,Hồi quy,OTP + Mail xác nhận và 4 thanh toán V1.4,Giữ nguyên nghiệp vụ,NOT RUN
+V15-37,Cạnh tranh,Migration,Nâng DB từ V1.4 bằng upgrade_pcgear_db.sql,29 bảng hoạt động (30 nếu còn bảng lịch sử) giữ dữ liệu,NOT RUN
+V15-38,Cạnh tranh,Admin,Kiểm tra số suất/issued/redeemed,Số liệu đúng theo claim/coupon,NOT RUN
+HF-01,Smart Upgrade hotfix,FR36,"Mở /competitive/upgrade, mở đủ 7 dropdown",Danh sách SKU đúng nhóm; nếu không có SKU báo rõ,NOT RUN
+HF-02,Smart Upgrade hotfix,FR36,Chọn đủ cấu hình rồi phân tích,Giữ nguyên lựa chọn; lọc ngân sách/tương thích,NOT RUN
+SQL-01,Database,Admin,Cài mới bằng pcgear_db.sql trên instance test,29 bảng hoạt động (30 nếu còn bảng lịch sử) và seed mẫu,NOT RUN
+SQL-02,Database,Admin,"Backup, chạy upgrade_pcgear_db.sql với DB từ bản gốc/V1.1; chạy lại lần hai","29 bảng hoạt động (30 nếu còn bảng lịch sử), dữ liệu cũ giữ nguyên, không tạo voucher hoặc user mới",NOT RUN
+V16-01,VietQR,USER,Đặt đơn có coupon và phí giao hàng; QR đúng số tiền và memo,"QR đúng, chưa PAID",NOT RUN
+V16-02,VietQR,ADMIN,Khách báo đã chuyển; admin đối chiếu và xác nhận; phát lại mã giao dịch,PAID một lần; từ chối reuse,NOT RUN
+V16-03,VietQR,USER/ADMIN,"Hủy trước đóng gói, hoàn tiền đơn đã PAID",REFUND_PENDING rồi REFUNDED; tồn/coupon trả đúng một lần,NOT RUN
+V16-04,STAFF,ADMIN,"Tạo và khóa nhân viên, thử phiên cũ",STAFF không truy cập admin/client; phiên cũ bị từ chối,NOT RUN
+V16-05,STAFF,USER/STAFF/ADMIN,"Chat, nhận, chuyển, đóng hội thoại","Đúng quyền, lưu event và KPI",NOT RUN
+V16-06,Thanh toán,USER,"Kiểm tra 2 phương thức, tắt/bật cấu hình riêng",Các phương thức độc lập; không dùng tiền thật khi demo,NOT RUN
+V161-01,Thanh toán,USER,"Thử submit MOMO, MOMO_PERSONAL, SIMULATED dù có token hợp lệ","Từ chối; không tạo đơn, không mất giỏ",NOT RUN

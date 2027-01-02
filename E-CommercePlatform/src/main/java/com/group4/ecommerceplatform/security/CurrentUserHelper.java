@@ -31,7 +31,7 @@ public class CurrentUserHelper {
             return resolveUser(auth);
         }
         if (principal != null && principal.getName() != null && !principal.getName().isBlank()) {
-            return userRepository.findByEmail(principal.getName().trim().toLowerCase(Locale.ROOT));
+            return userRepository.findByEmail(principal.getName().trim().toLowerCase(Locale.ROOT)).filter(u -> Boolean.TRUE.equals(u.getIsActive()));
         }
         return Optional.empty();
     }
@@ -40,9 +40,6 @@ public class CurrentUserHelper {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (!isAuthenticated(auth)) {
             return null;
-        }
-        if (auth.getPrincipal() instanceof CustomUserDetails details) {
-            return details.getId();
         }
         return resolveUser(auth).map(User::getId).orElse(null);
     }
@@ -65,8 +62,7 @@ public class CurrentUserHelper {
         if (!isAuthenticated(auth)) {
             return false;
         }
-        return auth.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        return resolveUser(auth).map(u -> "ADMIN".equalsIgnoreCase(u.getRole())).orElse(false);
     }
 
     private Optional<User> resolveUser(Authentication auth) {
@@ -75,13 +71,13 @@ public class CurrentUserHelper {
         }
         Object principal = auth.getPrincipal();
         if (principal instanceof CustomUserDetails details) {
-            return userRepository.findById(details.getId());
+            return userRepository.findById(details.getId()).filter(u -> Boolean.TRUE.equals(u.getIsActive()) && u.getSessionVersion() == details.getSessionVersion() && details.getRole().equalsIgnoreCase(u.getRole()));
         }
         String name = auth.getName();
         if (name == null || name.isBlank()) {
             return Optional.empty();
         }
-        return userRepository.findByEmail(name.trim().toLowerCase(Locale.ROOT));
+        return userRepository.findByEmail(name.trim().toLowerCase(Locale.ROOT)).filter(u -> Boolean.TRUE.equals(u.getIsActive()));
     }
 
     private boolean isAuthenticated(Authentication auth) {

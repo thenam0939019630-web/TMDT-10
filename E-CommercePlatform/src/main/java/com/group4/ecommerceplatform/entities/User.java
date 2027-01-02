@@ -13,6 +13,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "users")
 public class User {
     @Id
@@ -48,6 +49,13 @@ public class User {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
+    @Column(name = "email_verified_at")
+    private LocalDateTime emailVerifiedAt;
+
+    @JsonIgnore
+    @Column(name = "session_version", nullable = false)
+    private long sessionVersion = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -70,9 +78,6 @@ public class User {
     @JsonIgnore
     private List<PcBuild> pcBuilds = new ArrayList<>();
 
-    @Column(name = "session_version")
-    @JsonIgnore
-    private int sessionVersion;
 
     @PrePersist
     protected void onCreate() {

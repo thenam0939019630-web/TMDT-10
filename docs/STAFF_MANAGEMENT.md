@@ -5,7 +5,7 @@
 Dùng Java 21, Maven 3.9+, SQL Server cổng 1433. Chạy `java -version` và `mvn -version` để kiểm tra. Bật Docker nếu SQL Server chạy trong container.
 
 - Cài mới bằng [pcgear_db.sql](../database/pcgear_db.sql). File này tạo PCGearDB và dữ liệu mẫu. Không dùng làm bản nâng cấp cho database đang có dữ liệu.
-- Nâng cấp bằng [staff_support.sql](../database/staff_support.sql) sau khi dừng phiên bản cũ, sao lưu đầy đủ và kiểm tra khả năng phục hồi. Trong công cụ SQL chọn đúng database PCGearDB, chạy toàn bộ script ở chế độ hỗ trợ GO. Script dùng transaction, giữ người dùng và mật khẩu, thêm session_version, support_conversations, support_events và messages.conversation_id. Tên ràng buộc vai trò của schema gốc là ck_users_role.
+- Nâng cấp bằng [upgrade_pcgear_db.sql](../database/upgrade_pcgear_db.sql) sau khi dừng phiên bản cũ, sao lưu đầy đủ và kiểm tra khả năng phục hồi. Trong công cụ SQL chọn đúng database PCGearDB, chạy toàn bộ script ở chế độ hỗ trợ GO. Script dùng transaction, giữ người dùng và mật khẩu, thêm session_version, support_conversations, support_events và messages.conversation_id. Tên ràng buộc vai trò của schema gốc là ck_users_role.
 - Trước và sau nâng cấp, so sánh tổng số tài khoản, tin nhắn và kiểm tra tin chưa ghép. Tin không xác định được khách USER vẫn tồn tại, cần kiểm tra riêng, không tự gán cho người khác.
 
 ```sql

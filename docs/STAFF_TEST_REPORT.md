@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử từ nhánh GitHub trước merge. Không phải kết quả V1.6. Xem TEST_REPORT.md.**
+
 # Kiểm thử PCGear Support
 
 Ngày 02/01/2027 trên macOS, Java 21, Maven 3.9, Chrome qua Playwright, H2 và SQL Server trong Docker. Nhánh cơ sở fix/audit-stability tại 9b36794.

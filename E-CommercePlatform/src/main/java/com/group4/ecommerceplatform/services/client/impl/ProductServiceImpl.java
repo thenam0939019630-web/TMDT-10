@@ -51,19 +51,20 @@ public class ProductServiceImpl implements ProductService {
             String sort,
             Pageable pageable) {
 
-        BigDecimal effectiveMin = minPrice == null ? null : minPrice.max(BigDecimal.ZERO);
-        BigDecimal effectiveMax = maxPrice == null ? null : maxPrice.max(BigDecimal.ZERO);
+        return filterProducts(categoryId,brandId,minPrice,maxPrice,keyword,sort,pageable,null,null);
+    }
 
-        // Nếu người dùng nhập minPrice > maxPrice thì tự động hoán đổi để tránh lỗi bất ngờ
-        if (effectiveMin != null && effectiveMax != null && effectiveMin.compareTo(effectiveMax) > 0) {
-            BigDecimal temp = effectiveMin;
-            effectiveMin = effectiveMax;
-            effectiveMax = temp;
-        }
-
-        return productRepository.filterActiveProducts(
-                categoryId, brandId, effectiveMin, effectiveMax, keyword, sort, pageable
-        );
+    @Override
+    public Page<Product> filterProducts(Integer categoryId,Integer brandId,BigDecimal minPrice,BigDecimal maxPrice,
+            String keyword,String sort,Pageable pageable,String specKey,String specValue){
+        if((minPrice!=null&&minPrice.signum()<0)||(maxPrice!=null&&maxPrice.signum()<0)
+                ||(minPrice!=null&&maxPrice!=null&&minPrice.compareTo(maxPrice)>0))
+            throw new IllegalArgumentException("Khoảng giá không hợp lệ");
+        boolean key=specKey!=null&&!specKey.isBlank(), value=specValue!=null&&!specValue.isBlank();
+        if(key!=value || (key&&(specKey.length()>100||specValue.length()>255||categoryId==null)))
+            throw new IllegalArgumentException("Chọn danh mục, tên và giá trị thông số");
+        if(!key)return productRepository.filterActiveProducts(categoryId,brandId,minPrice,maxPrice,keyword,sort,pageable);
+        return productRepository.filterActiveProducts(categoryId,brandId,minPrice,maxPrice,keyword,sort,pageable,specKey,specValue);
     }
 
     @Override
@@ -83,7 +84,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm với ID: " + id));
 
-        if (!Boolean.TRUE.equals(product.getIsActive())) {
+        if (!Boolean.TRUE.equals(product.getIsActive()) || (product.getCategory() != null && !Boolean.TRUE.equals(product.getCategory().getIsActive())) || (product.getBrand() != null && !Boolean.TRUE.equals(product.getBrand().getIsActive()))) {
             throw new NotFoundException("Sản phẩm này hiện không còn bán");
         }
 

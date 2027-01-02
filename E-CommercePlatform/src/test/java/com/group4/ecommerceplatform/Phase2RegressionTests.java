@@ -1,14 +1,10 @@
 package com.group4.ecommerceplatform;
 
-import com.group4.ecommerceplatform.config.MomoConfig;
-import com.group4.ecommerceplatform.controllers.client.MomoPaymentController;
-import com.group4.ecommerceplatform.dto.MomoIPNRequest;
 import com.group4.ecommerceplatform.entities.*;
 import com.group4.ecommerceplatform.repositories.*;
 import com.group4.ecommerceplatform.services.auth.impl.AuthServiceImpl;
 import com.group4.ecommerceplatform.services.client.impl.CartServiceImpl;
 import com.group4.ecommerceplatform.services.client.impl.OrderServiceImpl;
-import com.group4.ecommerceplatform.services.payment.impl.MomoPaymentServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -70,6 +66,8 @@ class Phase2RegressionTests {
     @Test
     void addingToExistingCartCannotWrapQuantityBelowZero() {
         CartServiceImpl service = new CartServiceImpl();
+        ReflectionTestUtils.setField(service, "userRepository", users);
+        when(users.findByIdForUpdate(1)).thenReturn(Optional.of(new User()));
         CartRepository carts = mock(CartRepository.class);
         CartProductRepository items = mock(CartProductRepository.class);
         ReflectionTestUtils.setField(service, "cartRepository", carts);
@@ -90,6 +88,8 @@ class Phase2RegressionTests {
     @Test
     void cartKeepsDecimalCents() {
         CartServiceImpl service = new CartServiceImpl();
+        ReflectionTestUtils.setField(service, "userRepository", users);
+        when(users.findByIdForUpdate(1)).thenReturn(Optional.of(new User()));
         CartRepository carts = mock(CartRepository.class);
         CartProductRepository items = mock(CartProductRepository.class);
         ReflectionTestUtils.setField(service, "cartRepository", carts);
@@ -191,117 +191,6 @@ class Phase2RegressionTests {
         assertThrows(IllegalArgumentException.class, () -> service.register(u));
     }
 
-    private MomoConfig config() {
-        MomoConfig c = new MomoConfig();
-        c.setPartnerCode("TEST_PARTNER");
-        c.setAccessKey("test-access-value");
-        c.setSecretKey("test-secret-value");
-        c.setEndpoint("https://example.invalid");
-        return c;
-    }
-
-    private MomoPaymentServiceImpl paymentService(MomoConfig c, TransactionHistoryRepository histories) {
-        MomoPaymentServiceImpl service = new MomoPaymentServiceImpl();
-        ReflectionTestUtils.setField(service, "momoConfig", c);
-        ReflectionTestUtils.setField(service, "orderRepository", orders);
-        ReflectionTestUtils.setField(service, "transactionHistoryRepository", histories);
-        ReflectionTestUtils.setField(service, "productRepository", products);
-        return service;
-    }
-
-    private MomoIPNRequest callback(MomoConfig c) throws Exception {
-        return callback(c, 0);
-    }
-
-    private MomoIPNRequest callback(MomoConfig c, int resultCode) throws Exception {
-        MomoIPNRequest dto = new MomoIPNRequest(c.getPartnerCode(), "TEST", "REQUEST", 200L,
-                "Test order", "momo_wallet", 123L, resultCode, "Successful", "qr", 1000L, "", null);
-        String raw = "accessKey=" + c.getAccessKey()
-                + "&amount=200&extraData=&message=Successful&orderId=TEST&orderInfo=Test order"
-                + "&orderType=momo_wallet&partnerCode=" + c.getPartnerCode()
-                 + "&payType=qr&requestId=REQUEST&responseTime=1000&resultCode=" + resultCode + "&transId=123";
-        Mac mac = Mac.getInstance("HmacSHA256");
-        mac.init(new SecretKeySpec(c.getSecretKey().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-        dto.setSignature(HexFormat.of().formatHex(mac.doFinal(raw.getBytes(StandardCharsets.UTF_8))));
-        return dto;
-    }
-
-    @Test
-    void missingOptionalMomoConfigurationDoesNotNeedRepositoryAccess() {
-        MomoPaymentServiceImpl service = paymentService(new MomoConfig(), mock(TransactionHistoryRepository.class));
-        assertThrows(IllegalStateException.class, () -> service.createPaymentUrl(new Order()));
-        assertFalse(service.handleIPNCallback(new MomoIPNRequest()));
-        verifyNoInteractions(orders);
-    }
-
-    @Test
-    void verifiedMomoCallbackPaysAndRecordsHistoryOnlyOnce() throws Exception {
-        MomoConfig c = config();
-        TransactionHistoryRepository histories = mock(TransactionHistoryRepository.class);
-        MomoPaymentServiceImpl service = paymentService(c, histories);
-        Order o = new Order();
-        o.setId(4);
-        o.setPaymentMethod("MOMO");
-        o.setFinalPrice(new BigDecimal("200.00"));
-        when(orders.findByOrderCodeForUpdate("TEST")).thenReturn(Optional.of(o));
-        when(histories.findByOrderIdAndTransactionCode(4, "123")).thenReturn(Optional.empty());
-        MomoIPNRequest dto = callback(c);
-        assertTrue(service.handleIPNCallback(dto));
-        assertEquals("PAID", o.getPaymentStatus());
-        assertNotNull(o.getPaidAt());
-        var capture = org.mockito.ArgumentCaptor.forClass(TransactionHistory.class);
-        verify(histories).save(capture.capture());
-        assertEquals("SUCCESS", capture.getValue().getStatus());
-        when(histories.findByOrderIdAndTransactionCode(4, "123")).thenReturn(Optional.of(capture.getValue()));
-        assertTrue(service.handleIPNCallback(dto));
-        verify(orders, times(1)).save(o);
-        dto.setSignature("invalid-signature");
-        assertFalse(service.handleIPNCallback(dto));
-    }
-
-    @Test
-    void rejectsCallbackWithValidSignatureButWrongAmountOrPartner() throws Exception {
-        MomoConfig c = config();
-        TransactionHistoryRepository histories = mock(TransactionHistoryRepository.class);
-        MomoPaymentServiceImpl service = paymentService(c, histories);
-        Order o = new Order();
-        o.setPaymentMethod("MOMO");
-        o.setFinalPrice(new BigDecimal("300"));
-        when(orders.findByOrderCodeForUpdate("TEST")).thenReturn(Optional.of(o));
-        MomoIPNRequest dto = callback(c);
-        assertFalse(service.handleIPNCallback(dto));
-        dto.setPartnerCode("OTHER");
-        assertFalse(service.handleIPNCallback(dto));
-        verify(orders, never()).save(any());
-        verifyNoInteractions(histories);
-    }
-
-    @Test
-    void failedGatewayCallbackReleasesReservedStockOnce() throws Exception {
-        MomoConfig c = config();
-        TransactionHistoryRepository histories = mock(TransactionHistoryRepository.class);
-        MomoPaymentServiceImpl service = paymentService(c, histories);
-        Order o = new Order();
-        o.setId(4);
-        o.setPaymentMethod("MOMO");
-        o.setFinalPrice(new BigDecimal("200.00"));
-        OrderDetail d = new OrderDetail();
-        d.setProductId(2);
-        d.setQuantity(2);
-        o.setOrderDetails(List.of(d));
-        Product p = product();
-        when(products.findByIdForUpdate(2)).thenReturn(Optional.of(p));
-        when(orders.findByOrderCodeForUpdate("TEST")).thenReturn(Optional.of(o));
-        when(histories.findByOrderIdAndTransactionCode(4, "123")).thenReturn(Optional.empty());
-        assertTrue(service.handleIPNCallback(callback(c, 1006)));
-        assertEquals("FAILED", o.getPaymentStatus());
-        assertEquals("CANCELLED", o.getShippingStatus());
-        assertEquals(12, p.getStockQuantity());
-        assertNull(o.getPaidAt());
-        assertFalse(service.handleIPNCallback(callback(c, 1006)));
-        assertEquals(12, p.getStockQuantity());
-    }
-
     @Test
     void adminCannotSilentlyAssignAnArbitraryBrand() {
         var service = new com.group4.ecommerceplatform.services.admin.impl.ProductServiceImpl();
@@ -312,27 +201,4 @@ class Phase2RegressionTests {
         assertThrows(IllegalArgumentException.class, () -> service.saveProduct(p));
     }
 
-    @Test
-    void browserReturnCannotCreateOrPayAnOrder() {
-        MomoPaymentController controller = new MomoPaymentController();
-        com.group4.ecommerceplatform.services.client.OrderService service =
-                mock(com.group4.ecommerceplatform.services.client.OrderService.class);
-        ReflectionTestUtils.setField(controller, "orderService", service);
-        var helper = mock(com.group4.ecommerceplatform.security.CurrentUserHelper.class);
-        when(helper.getCurrentUserId()).thenReturn(1);
-        ReflectionTestUtils.setField(controller, "currentUserHelper", helper);
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("userId", 1);
-        Order o = new Order();
-        o.setId(4);
-        o.setPaymentMethod("MOMO");
-        when(service.findByOrderCode("TEST")).thenReturn(o);
-        when(service.getOrderDetail(4, 1)).thenReturn(o);
-        assertEquals("redirect:/orders/4",
-                controller.handleReturnUrl("TEST", 0, null, session, new ExtendedModelMap()));
-        assertEquals("PENDING", o.getPaymentStatus());
-        assertEquals("redirect:/orders/4",
-                controller.showPaymentSuccess(4, session, new ExtendedModelMap()));
-        verify(service, never()).createOrderFromCart(any(), any(), any(), any(), any(), any());
-    }
 }

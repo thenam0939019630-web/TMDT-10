@@ -22,7 +22,7 @@ public class CouponServiceImpl implements CouponService {
     @Override
     @Transactional(readOnly = true)
     public List<Coupon> getAllCoupons() {
-        return couponRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        return couponRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().filter(c->c.getRestrictedUserId()==null && c.getRestrictedProductId()==null && c.getPriceFloor()==null).toList();
     }
 
     @Override
@@ -32,6 +32,7 @@ public class CouponServiceImpl implements CouponService {
             throw new NotFoundException("Không tìm thấy mã giảm giá");
         }
         return couponRepository.findById(id)
+                .filter(c->c.getRestrictedUserId()==null && c.getRestrictedProductId()==null && c.getPriceFloor()==null)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy mã giảm giá"));
     }
 
@@ -39,6 +40,8 @@ public class CouponServiceImpl implements CouponService {
     @Transactional
     public Coupon saveCoupon(Coupon coupon) {
         validateCoupon(coupon);
+        if(com.group4.ecommerceplatform.services.competitive.CompetitiveRules.special(coupon.getCode()) || coupon.getRestrictedUserId()!=null || coupon.getRestrictedProductId()!=null || coupon.getPriceFloor()!=null)
+            throw new IllegalArgumentException("Mã PCG15 dành riêng cho chiến dịch cạnh tranh.");
         String normalizedCode = coupon.getCode().trim().toUpperCase(Locale.ROOT);
         String normalizedType = coupon.getDiscountType().trim().toUpperCase(Locale.ROOT);
 

@@ -26,6 +26,9 @@ public class ClientInfoController {
     private CategoryRepository categoryRepository;
 
     @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
     private BrandRepository brandRepository;
 
     @Autowired
@@ -79,10 +82,9 @@ public class ClientInfoController {
             return failContact(form, "Nội dung cần tư vấn phải từ 10 đến 1000 ký tự.", redirectAttributes);
         }
 
-        redirectAttributes.addFlashAttribute("contactSuccess",
-                "Thông tin của " + fullName + " về chủ đề \"" + subject
-                        + "\" đã hợp lệ. Đây là biểu mẫu minh họa: yêu cầu chưa được lưu hoặc gửi email. "
-                        + "Để trao đổi trực tiếp, hãy đăng nhập và sử dụng mục Tin nhắn hỗ trợ trên website.");
+        jdbc.update("insert into contact_requests(full_name,email,phone,subject,message,created_at,resolved) values(?,?,?,?,?,CURRENT_TIMESTAMP,?)",
+                fullName,email,phone,subject,message,false);
+        redirectAttributes.addFlashAttribute("contactSuccess", "Đã lưu yêu cầu liên hệ. Nhóm quản trị có thể xem trong hệ thống; chưa gửi email tự động.");
         return "redirect:/contact";
     }
 
@@ -100,6 +102,9 @@ public class ClientInfoController {
     public String shippingPolicy() {
         return "client/policy-shipping";
     }
+
+    @GetMapping("/policies/privacy")
+    public String privacyPolicy() { return "client/policy-privacy"; }
 
     private String failContact(ContactFormDto form, String error, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("contactError", error);

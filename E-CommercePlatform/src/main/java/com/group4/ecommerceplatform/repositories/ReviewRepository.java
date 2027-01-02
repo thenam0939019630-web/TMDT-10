@@ -18,26 +18,26 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
     /**
      * Đếm số lượng review của một sản phẩm
      */
-    @Query("SELECT COUNT(r) FROM Review r WHERE r.product.id = :productId")
+    @Query("SELECT COUNT(r) FROM Review r WHERE r.visible = true AND r.product.id = :productId")
     Long countByProductId(@Param("productId") Integer productId);
 
     /**
      * Tính rating trung bình của một sản phẩm
      */
-    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.product.id = :productId")
+    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.visible = true AND r.product.id = :productId")
     Double getAverageRatingByProductId(@Param("productId") Integer productId);
 
     /**
      * Lấy tất cả reviews của nhiều sản phẩm cùng lúc (để tính rating batch)
      * Tránh N+1 query problem
      */
-    @Query("SELECT r FROM Review r WHERE r.product.id IN :productIds")
+    @Query("SELECT r FROM Review r WHERE r.visible = true AND r.product.id IN :productIds")
     List<Review> findByProductIdIn(@Param("productIds") Iterable<Integer> productIds);
 
     /**
      * Lấy tất cả reviews của một sản phẩm, sắp xếp theo ID giảm dần
      */
-    @Query("SELECT r FROM Review r WHERE r.product.id = :productId ORDER BY r.id DESC")
+    @Query("SELECT r FROM Review r WHERE r.visible = true AND r.product.id = :productId ORDER BY r.id DESC")
     List<Review> findByProductIdOrderByIdDesc(@Param("productId") Integer productId);
 
     /**

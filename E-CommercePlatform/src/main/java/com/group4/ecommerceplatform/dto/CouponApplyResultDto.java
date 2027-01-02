@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class CouponApplyResultDto {
     private boolean valid;
     private String code;
@@ -21,6 +20,12 @@ public class CouponApplyResultDto {
     private BigDecimal discountAmount;
     private BigDecimal finalPrice;
     private String message;
+    private String quoteToken;
+    public CouponApplyResultDto(boolean valid,String code,String description,String discountType,BigDecimal discountValue,
+        BigDecimal subtotal,BigDecimal discountAmount,BigDecimal finalPrice,String message){
+        this.valid=valid;this.code=code;this.description=description;this.discountType=discountType;this.discountValue=discountValue;
+        this.subtotal=subtotal;this.discountAmount=discountAmount;this.finalPrice=finalPrice;this.message=message;
+    }
 
     public static CouponApplyResultDto invalid(String code, BigDecimal subtotal, String message) {
         BigDecimal safeSubtotal = subtotal != null ? subtotal : BigDecimal.ZERO;

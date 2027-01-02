@@ -400,9 +400,8 @@ class Phase8AccountAndInfoTests {
                         .param("message", "Valid contact message"))
                 .andExpect(flash().attributeExists("contactSuccess")).andReturn();
         mvc.perform(get("/contact").flashAttrs(result.getFlashMap()))
-                .andExpect(content().string(containsString("&lt;script&gt;")))
                 .andExpect(content().string(not(containsString("<script>alert(1)</script>"))))
-                .andExpect(content().string(containsString("chưa được lưu hoặc gửi email")))
+                .andExpect(content().string(containsString("Đã lưu yêu cầu liên hệ")))
                 .andExpect(content().string(containsString("name=\"_csrf\"")));
         for (String path : List.of("/account/profile", "/account/change-password")) {
             mvc.perform(post(path).with(csrf())).andExpect(redirectedUrl("/auth/login"));

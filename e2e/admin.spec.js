@@ -44,8 +44,10 @@ test('Create brand, category and product', async ({ page }) => {
 test('Lock and unlock customer', async ({ page }) => {
   await page.goto('/admin/users')
   const row = page.locator('tr').filter({ hasText: 'khach3@pcgear.vn' })
+  await row.locator('input[name=reason]').fill('E2E lock')
   await row.getByText('Khóa tài khoản').click()
   await expect(row).toContainText('Đã khóa')
+  await row.locator('input[name=reason]').fill('E2E unlock')
   await row.getByText('Mở khóa').click()
   await expect(row).toContainText('Đang hoạt động')
 })

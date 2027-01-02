@@ -46,7 +46,7 @@
                         <span th:text="${accountUser.role == 'ADMIN' ? 'Quản trị viên' : 'Thành viên PCGear'}">Thành viên</span>
                     </span>
 
-                    <div class="profile-nav-links">
+                    <div class="profile-nav-links"><a class="profile-nav-link" th:href="@{/account/addresses}">Sổ địa chỉ giao hàng</a>
                         <a href="#profile-info" class="profile-nav-link">
                             <span class="material-symbols-outlined">badge</span>
                             <span>Thông tin &amp; Địa chỉ giao hàng</span>

@@ -368,25 +368,25 @@ UPDATE pc_builds SET total_price = (
 );
 
     INSERT INTO orders (user_id, order_code, receiver_name, receiver_phone, shipping_address, note, subtotal_price, discount_amount, final_price, payment_method, payment_status, shipping_status, paid_at, created_at, updated_at)
-    VALUES ((SELECT id FROM users WHERE email = 'khach1@pcgear.vn'), 'PCG-2026-0001', 'Nguyễn Minh Khoa', '0902111222', '45 Lê Lợi, Quận 1, TP.HCM', 'Giao giờ hành chính', 9970000, 0, 9970000, 'MOMO', 'PAID', 'DELIVERED', DATEADD(DAY, -10, CURRENT_TIMESTAMP), DATEADD(DAY, -10, CURRENT_TIMESTAMP), DATEADD(DAY, -10, CURRENT_TIMESTAMP));
+    VALUES ((SELECT id FROM users WHERE email = 'khach1@pcgear.vn'), 'PCG-2026-0001', 'Nguyễn Minh Khoa', '0902111222', '45 Lê Lợi, Quận 1, TP.HCM', 'Giao giờ hành chính', 9970000, 0, 9970000, 'BANK_TRANSFER', 'PAID', 'DELIVERED', DATEADD(DAY, -10, CURRENT_TIMESTAMP), DATEADD(DAY, -10, CURRENT_TIMESTAMP), DATEADD(DAY, -10, CURRENT_TIMESTAMP));
 
     INSERT INTO order_details (order_id, product_id, product_name_snapshot, quantity, price)
     SELECT 1, id, name, 1, price FROM products WHERE id IN ((SELECT id FROM products WHERE sku = 'CPU-INT-13400F'), (SELECT id FROM products WHERE sku = 'MB-ASU-B760MD4'), (SELECT id FROM products WHERE sku = 'RAM-KIN-16D4'));
 
     INSERT INTO transaction_histories (order_id, transaction_code, payment_gateway, amount, status, paid_at, created_at)
-    VALUES (1, 'MOMO-TRX-0001', 'MOMO', 9970000, 'SUCCESS', DATEADD(DAY, -10, CURRENT_TIMESTAMP), DATEADD(DAY, -10, CURRENT_TIMESTAMP));
+    VALUES (1, 'BANK-SEED-0001', 'BANK_TRANSFER', 9970000, 'SUCCESS', DATEADD(DAY, -10, CURRENT_TIMESTAMP), DATEADD(DAY, -10, CURRENT_TIMESTAMP));
 
     INSERT INTO reviews (user_id, order_id, product_id, rating, comment, created_at)
     VALUES ((SELECT id FROM users WHERE email = 'khach1@pcgear.vn'), 1, (SELECT id FROM products WHERE sku = 'CPU-INT-13400F'), 5, 'CPU Intel Core i5-13400F chạy rất mát, chiến game mượt và đóng gói cẩn thận!', DATEADD(DAY, -7, CURRENT_TIMESTAMP));
 
     INSERT INTO orders (user_id, order_code, receiver_name, receiver_phone, shipping_address, note, subtotal_price, discount_amount, final_price, payment_method, payment_status, shipping_status, paid_at, created_at, updated_at)
-    VALUES ((SELECT id FROM users WHERE email = 'khach2@pcgear.vn'), 'PCG-2026-0002', 'Trần Thảo Vy', '0903333444', '120 Nguyễn Trãi, Quận 5, TP.HCM', NULL, 10580000, 0, 10580000, 'MOMO', 'PAID', 'DELIVERED', DATEADD(DAY, -6, CURRENT_TIMESTAMP), DATEADD(DAY, -6, CURRENT_TIMESTAMP), DATEADD(DAY, -6, CURRENT_TIMESTAMP));
+    VALUES ((SELECT id FROM users WHERE email = 'khach2@pcgear.vn'), 'PCG-2026-0002', 'Trần Thảo Vy', '0903333444', '120 Nguyễn Trãi, Quận 5, TP.HCM', NULL, 10580000, 0, 10580000, 'BANK_TRANSFER', 'PAID', 'DELIVERED', DATEADD(DAY, -6, CURRENT_TIMESTAMP), DATEADD(DAY, -6, CURRENT_TIMESTAMP), DATEADD(DAY, -6, CURRENT_TIMESTAMP));
 
     INSERT INTO order_details (order_id, product_id, product_name_snapshot, quantity, price)
     SELECT 2, id, name, 1, price FROM products WHERE id IN ((SELECT id FROM products WHERE sku = 'GPU-ASU-4060D'), (SELECT id FROM products WHERE sku = 'SSD-SAM-980P1T'));
 
     INSERT INTO transaction_histories (order_id, transaction_code, payment_gateway, amount, status, paid_at, created_at)
-    VALUES (2, 'MOMO-TRX-0002', 'MOMO', 10580000, 'SUCCESS', DATEADD(DAY, -6, CURRENT_TIMESTAMP), DATEADD(DAY, -6, CURRENT_TIMESTAMP));
+    VALUES (2, 'BANK-SEED-0002', 'BANK_TRANSFER', 10580000, 'SUCCESS', DATEADD(DAY, -6, CURRENT_TIMESTAMP), DATEADD(DAY, -6, CURRENT_TIMESTAMP));
 
     INSERT INTO reviews (user_id, order_id, product_id, rating, comment, created_at)
     VALUES ((SELECT id FROM users WHERE email = 'khach2@pcgear.vn'), 2, (SELECT id FROM products WHERE sku = 'GPU-ASU-4060D'), 5, 'RTX 4060 êm ru, nhiệt độ full load chỉ khoảng 63 độ, giao hàng nhanh.', DATEADD(DAY, -3, CURRENT_TIMESTAMP));
@@ -404,13 +404,13 @@ UPDATE pc_builds SET total_price = (
     VALUES ((SELECT id FROM users WHERE email = 'khach3@pcgear.vn'), 3, (SELECT id FROM products WHERE sku = 'CPU-AMD-7800X3D'), 5, 'Ryzen 7 7800X3D chơi Valorant và CS2 FPS cực cao, shop tư vấn nhiệt tình.', DATEADD(DAY, -2, CURRENT_TIMESTAMP));
 
     INSERT INTO orders (user_id, order_code, receiver_name, receiver_phone, shipping_address, note, subtotal_price, discount_amount, final_price, payment_method, payment_status, shipping_status, paid_at, created_at, updated_at)
-    VALUES ((SELECT id FROM users WHERE email = 'khach1@pcgear.vn'), 'PCG-2026-0004', 'Nguyễn Minh Khoa', '0902111222', '45 Lê Lợi, Quận 1, TP.HCM', NULL, 19580000, 0, 19580000, 'MOMO', 'PAID', 'DELIVERING', DATEADD(DAY, -2, CURRENT_TIMESTAMP), DATEADD(DAY, -2, CURRENT_TIMESTAMP), DATEADD(DAY, -2, CURRENT_TIMESTAMP));
+    VALUES ((SELECT id FROM users WHERE email = 'khach1@pcgear.vn'), 'PCG-2026-0004', 'Nguyễn Minh Khoa', '0902111222', '45 Lê Lợi, Quận 1, TP.HCM', NULL, 19580000, 0, 19580000, 'BANK_TRANSFER', 'PAID', 'DELIVERING', DATEADD(DAY, -2, CURRENT_TIMESTAMP), DATEADD(DAY, -2, CURRENT_TIMESTAMP), DATEADD(DAY, -2, CURRENT_TIMESTAMP));
 
     INSERT INTO order_details (order_id, product_id, product_name_snapshot, quantity, price)
     SELECT 4, id, name, 1, price FROM products WHERE id IN ((SELECT id FROM products WHERE sku = 'GPU-MSI-4070SV'), (SELECT id FROM products WHERE sku = 'PSU-COR-RM750E'));
 
     INSERT INTO transaction_histories (order_id, transaction_code, payment_gateway, amount, status, paid_at, created_at)
-    VALUES (4, 'MOMO-TRX-0004', 'MOMO', 19580000, 'SUCCESS', DATEADD(DAY, -2, CURRENT_TIMESTAMP), DATEADD(DAY, -2, CURRENT_TIMESTAMP));
+    VALUES (4, 'BANK-SEED-0004', 'BANK_TRANSFER', 19580000, 'SUCCESS', DATEADD(DAY, -2, CURRENT_TIMESTAMP), DATEADD(DAY, -2, CURRENT_TIMESTAMP));
 
     INSERT INTO orders (user_id, order_code, receiver_name, receiver_phone, shipping_address, note, subtotal_price, discount_amount, final_price, payment_method, payment_status, shipping_status, paid_at, created_at, updated_at)
     VALUES ((SELECT id FROM users WHERE email = 'khach2@pcgear.vn'), 'PCG-2026-0005', 'Trần Thảo Vy', '0903333444', '120 Nguyễn Trãi, Quận 5, TP.HCM', 'Kiểm tra kỹ kính cường lực trước khi giao', 3325000, 0, 3325000, 'COD', 'PENDING', 'PROCESSING', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

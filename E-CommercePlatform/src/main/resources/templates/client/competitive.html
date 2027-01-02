@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html class="pc-light" xmlns:th="http://www.thymeleaf.org" lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PCGear Deals & Smart PC</title>
+<link rel="stylesheet" th:href="@{/client/global.css}"><link rel="stylesheet" th:href="@{/client/pcgear-light.css}"><link rel="stylesheet" th:href="@{/client/competitive.css}"></head><body>
+<div th:replace="~{client/fragments/header :: header}"></div>
+<main class="competitive">
+<section class="comp-hero"><div><h1>Deals & Smart PC</h1><p>Săn ưu đãi linh kiện, nhận gợi ý nâng cấp và theo dõi mức giá mong muốn.</p></div><span>PCGear Store</span></section>
+<nav class="comp-links" aria-label="Tính năng"><a href="#battle">Price Battle</a><a href="#flash">Flash Sale</a><a th:href="@{/competitive/upgrade}">Smart Upgrade</a><a th:href="@{/competitive/combo}">Smart Combo</a><a href="#alerts">Price Alert</a></nav>
+<div th:if="${successMessage}" class="comp-alert" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="comp-error" role="alert" th:text="${errorMessage}"></div>
+<p class="comp-callout">Đăng nhập bằng tài khoản đã xác minh Email để tham gia chiến dịch hoặc theo dõi giá. Mỗi ưu đãi áp dụng cho một linh kiện, một đơn và không cộng dồn mã khác.</p>
+<section th:each="kind : ${ {'BATTLE','FLASH'} }" th:id="${kind == 'BATTLE' ? 'battle' : 'flash'}">
+<h2 th:text="${kind == 'BATTLE' ? 'Price Battle · Chém giá cùng bạn bè' : 'Flash Sale · Săn suất ưu đãi'}"></h2>
+<div class="comp-grid">
+<article class="comp-card" th:each="c : ${campaigns}" th:if="${c.kind == kind}">
+<div class="comp-row"><span class="comp-chip" th:classappend="${kind == 'FLASH' ? 'hot' : ''}" th:text="${kind == 'BATTLE' ? 'CHÉM GIÁ' : 'FLASH SALE'}"></span><span class="comp-clock" th:attr="data-seconds=${c.secondsLeft()}" th:text="${c.ends}"></span></div>
+<h3 th:text="${c.title}"></h3><a th:href="@{/products/{id}(id=${c.productId})}" th:text="${c.product}"></a>
+<p class="comp-muted" th:text="'Giá hiện tại: ' + ${#numbers.formatDecimal(c.price,1,'POINT',0,'COMMA')} + ' đ'"></p>
+<div class="comp-price" th:if="${c.offerPrice().compareTo(c.floor)>=0}" th:text="${#numbers.formatDecimal(c.offerPrice(),1,'POINT',0,'COMMA')} + ' đ'"></div>
+<p class="comp-muted" th:text="'Giảm tối đa ' + ${#numbers.formatDecimal(c.maxDiscount(),1,'POINT',0,'COMMA')} + ' đ'"></p>
+<p th:if="${kind == 'BATTLE'}" th:text="${c.target} + ' bạn bè · giảm ' + ${#numbers.formatDecimal(c.step,1,'POINT',0,'COMMA')} + ' đ/lượt · tối đa 24 giờ'"></p>
+<progress class="comp-progress" th:value="${c.claimed}" th:max="${c.quota}" aria-label="Số suất đã đăng ký"></progress><span class="comp-muted" th:text="${c.claimed}+'/'+${c.quota}+' suất đã đăng ký (không giữ tồn kho)'"></span>
+<form method="post" th:if="${authenticated}" th:action="@{/competitive/join/{id}(id=${c.id})}"><button class="comp-btn" type="submit" th:disabled="${!c.claimable()}" th:text="${kind == 'BATTLE' ? 'Tạo thử thách' : 'Nhận mã Flash Sale'}"></button></form>
+<a class="comp-btn" th:unless="${authenticated}" th:href="@{/auth/login}">Đăng nhập để tham gia</a>
+</article></div>
+<p class="comp-empty" th:if="${(kind == 'BATTLE' and battleCount == 0) or (kind == 'FLASH' and flashCount == 0)}">Chưa có chiến dịch đang mở. Vui lòng quay lại sau.</p>
+</section>
+<section th:if="${authenticated}"><h2>Ưu đãi của tôi</h2><div class="comp-panel"><p th:if="${claims.isEmpty()}" class="comp-muted">Bạn chưa đăng ký ưu đãi.</p>
+<div class="comp-line" th:each="r : ${claims}"><strong th:text="${r['title']}"></strong>
+<p th:text="'Hạn: '+${r['expires_at']}"></p><p th:if="${r['code']!=null}" th:text="'Mã: '+${r['code']}+' · Lượt dùng: '+${r['used_count']}+'/1'"></p>
+<a th:href="@{/competitive/battle/{token}(token=${r['token']})}">Chi tiết ưu đãi</a></div></div></section>
+<section><h2>Chọn linh kiện thông minh</h2><div class="comp-grid">
+<article class="comp-card"><span class="comp-chip">SMART UPGRADE</span><h3>Nâng cấp đúng nhu cầu</h3><p>Nhập cấu hình hiện tại và ngân sách; tìm linh kiện thay thế phù hợp thông số.</p><a class="comp-btn" th:href="@{/competitive/upgrade}">Phân tích nâng cấp</a></article>
+<article class="comp-card"><span class="comp-chip">SMART COMBO</span><h3>Combo nền tảng phù hợp</h3><p>CPU, mainboard và RAM tương thích socket/DDR, nằm trong ngân sách.</p><a class="comp-btn" th:href="@{/competitive/combo}">Tìm combo</a></article>
+</div></section>
+<section id="alerts"><h2>Price Alert · Theo dõi giá</h2>
+<div class="comp-panel" th:if="${authenticated}">
+<p>Nhận một Email khi giá còn hàng giảm đến mức bạn chọn. Nếu máy chủ chưa bật SMTP, hệ thống giữ theo dõi để xử lý sau.</p>
+<form class="comp-form" method="post" th:action="@{/competitive/alert}"><label>Sản phẩm<select name="productId" required><option value="">Chọn sản phẩm</option><option th:each="p : ${products}" th:value="${p.id}" th:selected="${selectedProduct != null and selectedProduct == p.id}" th:text="${p.name}+' · '+${#numbers.formatDecimal(p.price,1,'POINT',0,'COMMA')}+' đ'"></option></select></label><label>Giá mong muốn (VND)<input name="target" type="number" min="1" max="1000000000" step="1" required></label><button class="comp-btn">Theo dõi giá</button></form>
+<div th:each="a : ${alerts}" class="comp-line"><div class="comp-row"><strong th:text="${a['name']}"></strong><span class="comp-chip" th:text="${a['state']}"></span></div><p th:text="'Mức mong muốn: '+${#numbers.formatDecimal(a['target_price'],1,'POINT',0,'COMMA')}+' đ · Hiện tại: '+${#numbers.formatDecimal(a['price'],1,'POINT',0,'COMMA')}+' đ'"></p><form method="post" th:if="${a['state']!='CANCELLED' and a['state']!='SENDING'}" th:action="@{/competitive/alert/{id}/cancel(id=${a['id']})}"><button class="comp-btn secondary">Hủy theo dõi</button></form></div>
+<p class="comp-muted" th:if="${alerts.isEmpty()}">Chưa có sản phẩm theo dõi.</p>
+</div><a th:unless="${authenticated}" class="comp-btn" th:href="@{/auth/login}">Đăng nhập để theo dõi</a></section>
+</main><div th:replace="~{client/fragments/footer :: footer}"></div><script defer th:src="@{/client/js/competitive.js}"></script></body></html>

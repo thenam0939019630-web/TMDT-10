@@ -1,0 +1,122 @@
+PASS valid signature and stable line ordering
+PASS foreign customer
+PASS different order token
+PASS equal-total basket substitution
+PASS coupon replacement
+PASS discount change
+PASS shipping fee change
+PASS expired at ten minutes
+PASS tampered HMAC
+PASS unambiguous request fingerprint
+Portable checks passed: 10
+PASS HMAC SHA256 hex
+PASS valid OTP
+PASS leading zero preserved
+PASS wrong code
+PASS different challenge
+PASS different purpose
+PASS different email
+PASS no null code
+PASS non-digit rejected
+PASS different secret
+PASS short secret refused
+PASS 100 generated OTP format
+PASS fresh OTP usable
+PASS expired at boundary
+PASS expired after boundary
+PASS consumed OTP unusable
+PASS zero attempts
+PASS cooldown blocks resend
+PASS cooldown boundary
+PASS hourly cap
+PASS new hourly window
+PASS CPU socket valid
+PASS CPU multiple RAM standards
+PASS zero M2 slots valid
+PASS decimal clocks valid
+PASS CPU cannot declare PSU wattage
+PASS negative GPU length
+PASS dimension text
+PASS non-integer RAM capacity
+PASS invalid RAM type
+PASS malformed socket
+PASS custom descriptive key retained
+Portable V1.3 checks passed: 32
+PASS valid battle
+PASS valid flash
+PASS floor protects campaign
+PASS invalid quota
+PASS invalid target
+PASS flash must have 1 step
+PASS invalid expiry
+PASS invalid amount
+PASS active at start
+PASS inactive at end
+PASS disabled campaign
+PASS battle max 24h
+PASS battle bounded by campaign
+PASS flash ends with campaign
+PASS fixed reward
+PASS valid helper
+PASS self help rejected
+PASS completed battle rejected
+PASS expired battle rejected
+PASS eligible private coupon
+PASS foreign account rejected
+PASS anonymous rejected
+PASS wrong SKU rejected
+PASS price floor checked against current one unit
+PASS reserved prefix normalized
+PASS normal voucher unchanged
+PASS invalid budget
+PASS budget cap
+PASS valid platform
+PASS wrong socket
+PASS wrong DDR
+PASS unknown critical spec rejected
+PASS CPU cores parsed
+PASS RAM capacity parsed
+PASS GPU VRAM parsed
+PASS unknown specs are zero
+PASS no fake improvement
+PASS gaming prioritizes GPU
+PASS work prioritizes RAM
+PASS invalid goal
+Portable V1.5 checks passed: 40
+PASS only two methods
+PASS bank normalization
+PASS reject MOMO
+PASS reject MOMO_PERSONAL
+PASS reject SIMULATED
+PASS reject unknown
+PASS amount and memo
+PASS independent CRC16
+PASS zero rejected
+PASS fraction rejected
+PASS bad bank BIN rejected
+PASS bad account rejected
+PASS bad reference rejected
+PASS too large amount rejected
+Portable V1.6 checks passed: 14 (QR payload only, not gateway or PNG runtime)
+PASS new campaign DDL parsed
+PASS quota overflow denied
+PASS invalid mode denied
+PASS flash with multiple steps denied
+PASS expiry before start denied
+PASS missing product FK denied
+PASS same account/campaign claim unique
+PASS unknown user FK denied
+PASS duplicate helper denied
+PASS unknown challenge denied
+PASS helper count upper bound
+PASS claim quota guarded
+PASS voucher linked
+PASS duplicate alert denied
+PASS zero alert target denied
+PASS unknown alert state denied
+PASS invalid attempt limit denied
+PASS first worker claims
+PASS second worker cannot duplicate claim
+PASS sent alert no longer claimable
+PASS claim insertion rollback
+SQLite adapted V1.5 constraint checks passed: 21 (not MSSQL/H2)

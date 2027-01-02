@@ -31,13 +31,13 @@
             <div class="filter-section">
                 <h1 class="catalog-title">Linh kiện máy tính</h1>
                 <div class="filter-buttons">
-                    <a th:href="@{/products(brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size})}"
+                    <a th:href="@{/products(brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size}, specKey=${specKey}, specValue=${specValue})}"
                        class="filter-btn"
                        th:classappend="${categoryId == null ? 'active' : ''}">
                         Tất cả linh kiện
                     </a>
                     <a th:each="cate : ${categories}"
-                       th:href="@{/products(category=${cate.id}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size})}"
+                       th:href="@{/products(category=${cate.id}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size}, specKey=${specKey}, specValue=${specValue})}"
                        class="filter-btn"
                        th:classappend="${categoryId == cate.id ? 'active' : ''}"
                        th:text="${cate.name}">
@@ -83,8 +83,14 @@
                     </div>
 
                     <div class="filter-field">
+                        <label for="specKey">Mã thông số (chọn danh mục trước)</label>
+                        <input id="specKey" name="specKey" class="filter-control" th:value="${specKey}" placeholder="socket, memory_type..." maxlength="100">
+                        <label for="specValue">Giá trị thông số</label>
+                        <input id="specValue" name="specValue" class="filter-control" th:value="${specValue}" placeholder="AM5, DDR5..." maxlength="255">
+                        <p th:if="${filterError}" th:text="${filterError}" role="alert"></p>
                         <label for="sortFilter">Sắp xếp</label>
                         <select id="sortFilter" name="sort" class="filter-control">
+                            <option value="updated" th:selected="${sort == 'updated'}">Cập nhật mới nhất</option>
                             <option value="newest" th:selected="${sort == 'newest'}">Mới nhất</option>
                             <option value="featured" th:selected="${sort == 'featured'}">Nổi bật</option>
                             <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá thấp đến cao</option>
@@ -192,20 +198,20 @@
             <!-- Pagination -->
             <div class="pagination" th:if="${totalPages > 1}">
                 <a th:if="${currentPage > 1}"
-                   th:href="@{/products(page=${currentPage - 1}, category=${categoryId}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size})}">
+                   th:href="@{/products(page=${currentPage - 1}, category=${categoryId}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size}, specKey=${specKey}, specValue=${specValue})}">
                     « Trước
                 </a>
 
                 <span th:each="i : ${#numbers.sequence(1, totalPages)}"
                       th:classappend="${i == currentPage ? 'active' : ''}">
                     <a th:if="${i != currentPage}"
-                       th:href="@{/products(page=${i}, category=${categoryId}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size})}"
+                       th:href="@{/products(page=${i}, category=${categoryId}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size}, specKey=${specKey}, specValue=${specValue})}"
                        th:text="${i}"></a>
                     <span th:if="${i == currentPage}" th:text="${i}"></span>
                 </span>
 
                 <a th:if="${currentPage < totalPages}"
-                   th:href="@{/products(page=${currentPage + 1}, category=${categoryId}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size})}">
+                   th:href="@{/products(page=${currentPage + 1}, category=${categoryId}, brand=${brandId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, search=${search}, size=${size}, specKey=${specKey}, specValue=${specValue})}">
                     Sau »
                 </a>
             </div>

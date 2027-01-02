@@ -105,6 +105,9 @@
                     <div class="shipping-form">
                         <h2>Thông tin giao hàng</h2>
                         <form th:action="@{/cart/checkout/proceed}" method="post" id="checkoutForm">
+                            <input type="hidden" id="checkoutToken" name="checkoutToken" th:value="${checkoutToken}">
+                            <input type="hidden" id="quoteToken" name="quoteToken" th:value="${quoteToken}">
+                            <input type="hidden" name="expectedSubtotal" th:value="${cartTotal}">
                             <input type="hidden" id="appliedCouponCode" name="couponCode" value="">
 
                             <div class="form-group">
@@ -115,6 +118,11 @@
                                     </span>
                                     <a href="/account/profile" style="font-size: 0.8rem; color: #b00c28; text-decoration: none; font-weight: 500;">Cập nhật địa chỉ mặc định</a>
                                 </label>
+                                <label for="savedAddressSelect">Chọn từ sổ địa chỉ (tùy chọn)</label>
+                                <select id="savedAddressSelect" onchange="if(this.value){const o=this.selectedOptions[0];document.getElementById('address').value=o.dataset.address; document.getElementById('phone').value=o.dataset.phone;}">
+                                    <option value="">Nhập địa chỉ khác</option>
+                                    <option th:each="a : ${addresses}" th:value="${a.id()}" th:text="${a.label()}" th:attr="data-address=${a.address()},data-phone=${a.phone()}"></option>
+                                </select>
                                 <textarea id="address"
                                           name="address"
                                           rows="3"
@@ -178,7 +186,7 @@
                 </div>
 
                 <!-- Right: Order Summary -->
-                <div class="order-summary" id="orderSummary" th:data-subtotal="${cartTotal}">
+                <div class="order-summary" id="orderSummary" th:data-subtotal="${cartTotal}" th:data-shipping="${shippingFee}">
                     <h2>Tóm tắt đơn hàng</h2>
 
                     <!-- Coupon Box -->
@@ -195,7 +203,7 @@
                             <button type="button" id="btnApplyCoupon" class="btn-apply-coupon">Áp dụng</button>
                             <button type="button" id="btnRemoveCoupon" class="btn-remove-coupon" style="display: none;" title="Gỡ mã">✕</button>
                         </div>
-                        <div id="couponFeedback" role="status" aria-live="polite" class="coupon-feedback"></div>
+                        <a th:href="@{/competitive}" style="display:block;margin-top:8px;color:#075cae">Xem mã Price Battle / Flash Sale của tôi</a><div id="couponFeedback" role="status" aria-live="polite" class="coupon-feedback"></div>
 
                         <div class="coupon-suggestions" th:if="${availableCoupons != null && !availableCoupons.isEmpty()}">
                             <span class="coupon-suggestions-title">Mã hiện có:</span>
@@ -223,7 +231,7 @@
 
                     <div class="summary-row">
                         <span>Phí vận chuyển</span>
-                        <span class="summary-price">Miễn phí</span>
+                        <span class="summary-price" th:text="${#numbers.formatDecimal(shippingFee, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
                     </div>
 
                     <div class="summary-divider"></div>
@@ -231,7 +239,7 @@
                     <div class="summary-row summary-total">
                         <span>Tổng cộng</span>
                         <span class="total-price" id="summaryFinalTotal"
-                              th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                              th:text="${#numbers.formatDecimal(cartTotal + shippingFee, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
                     </div>
 
                     <div class="summary-note">
@@ -250,8 +258,12 @@
         (function () {
             const summary = document.getElementById('orderSummary');
             const subtotalVal = Number(summary?.dataset.subtotal || 0);
+            const shippingVal = Number(summary?.dataset.shipping || 0);
             const couponInput = document.getElementById('couponInput');
             const appliedCouponHidden = document.getElementById('appliedCouponCode');
+            const nonce = document.getElementById('checkoutToken');
+            const quote = document.getElementById('quoteToken');
+            const baseQuote = quote.value;
             const applyBtn = document.getElementById('btnApplyCoupon');
             const removeBtn = document.getElementById('btnRemoveCoupon');
             const feedback = document.getElementById('couponFeedback');
@@ -269,9 +281,10 @@
 
             function resetCouponUi() {
                 appliedCouponHidden.value = '';
+                quote.value = baseQuote;
                 discountRow.style.display = 'none';
                 removeBtn.style.display = 'none';
-                summaryFinalTotal.textContent = formatVnd(subtotalVal);
+                summaryFinalTotal.textContent = formatVnd(subtotalVal + shippingVal);
             }
 
             let couponRequest = 0;
@@ -297,15 +310,16 @@
                     const resp = await fetch('/cart/checkout/apply-coupon', {
                         method: 'POST',
                         headers: headers,
-                        body: 'couponCode=' + encodeURIComponent(code)
+                        body: 'couponCode=' + encodeURIComponent(code) + '&checkoutToken=' + encodeURIComponent(nonce.value) + '&baseQuote=' + encodeURIComponent(baseQuote)
                     });
                     const data = await resp.json();
                     if (requestId !== couponRequest) return;
-                    if (resp.ok && data.valid) {
+                    if (resp.ok && data.valid && data.quoteToken) {
+                        quote.value = data.quoteToken;
                         appliedCouponHidden.value = data.code || code;
                         discountCodeBadge.textContent = data.code || code;
                         summaryDiscount.textContent = '-' + formatVnd(data.discountAmount);
-                        summaryFinalTotal.textContent = formatVnd(data.finalPrice);
+                        summaryFinalTotal.textContent = formatVnd(Number(data.finalPrice)+shippingVal);
                         discountRow.style.display = 'flex';
                         removeBtn.style.display = 'inline-flex';
                         feedback.className = 'coupon-feedback success';

@@ -17,11 +17,17 @@ public interface ProductRepository extends JpaRepository<Product, Integer>, Prod
     @Query("SELECT p FROM Product p WHERE p.id = :id")
     Optional<Product> findByIdForUpdate(@Param("id") Integer id);
     Page<Product> findByNameContaining(String name, Pageable pageable);
+    @Query("SELECT p FROM Product p WHERE p.isActive = true AND p.category.isActive = true AND p.brand.isActive = true")
     Page<Product> findByIsActiveTrue(Pageable pageable);
-    Page<Product> findByCategoryIdAndIsActiveTrue(Integer categoryId, Pageable pageable);
-    Page<Product> findByBrandIdAndIsActiveTrue(Integer brandId, Pageable pageable);
-    Page<Product> findByNameContainingIgnoreCaseAndIsActiveTrue(String name, Pageable pageable);
+    @Query("SELECT p FROM Product p WHERE p.isActive = true AND p.category.isActive = true AND p.brand.isActive = true AND p.category.id = :categoryId")
+    Page<Product> findByCategoryIdAndIsActiveTrue(@Param("categoryId") Integer categoryId, Pageable pageable);
+    @Query("SELECT p FROM Product p WHERE p.isActive = true AND p.category.isActive = true AND p.brand.isActive = true AND p.brand.id = :brandId")
+    Page<Product> findByBrandIdAndIsActiveTrue(@Param("brandId") Integer brandId, Pageable pageable);
+    @Query("SELECT p FROM Product p WHERE p.isActive = true AND p.category.isActive = true AND p.brand.isActive = true AND LOWER(p.name) LIKE LOWER(CONCAT('%',:name,'%'))")
+    Page<Product> findByNameContainingIgnoreCaseAndIsActiveTrue(@Param("name") String name, Pageable pageable);
+    @Query("SELECT p FROM Product p WHERE p.isActive = true AND p.category.isActive = true AND p.brand.isActive = true ORDER BY p.price ASC")
     List<Product> findByIsActiveTrueOrderByPriceAsc();
+    @Query("SELECT p FROM Product p WHERE p.isActive = true AND p.category.isActive = true AND p.brand.isActive = true AND p.isFeatured = true")
     List<Product> findByIsFeaturedTrueAndIsActiveTrue();
     Optional<Product> findBySku(String sku);
     Optional<Product> findBySlug(String slug);
@@ -30,7 +36,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer>, Prod
 
     @Query("SELECT DISTINCT p FROM Product p " +
             "LEFT JOIN p.specifications s " +
-            "WHERE p.isActive = true " +
+            "WHERE p.isActive = true AND p.category.isActive = true AND p.brand.isActive = true " +
             "AND (:category IS NULL OR LOWER(p.category.name) LIKE LOWER(CONCAT('%', :category, '%')) " +
             "     OR LOWER(p.category.code) LIKE LOWER(CONCAT('%', :category, '%'))) " +
             "AND (:brand IS NULL OR LOWER(p.brand.name) LIKE LOWER(CONCAT('%', :brand, '%'))) " +

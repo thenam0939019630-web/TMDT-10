@@ -52,6 +52,10 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public User register(User user) {
+        return userRepository.save(prepareRegistration(user));
+    }
+
+    public User prepareRegistration(User user) {
         if (user != null && user.getId() != null) {
             throw new IllegalArgumentException("Đăng ký không được chỉ định ID người dùng");
         }
@@ -67,11 +71,12 @@ public class AuthServiceImpl implements AuthService {
             user.setIsActive(true);
         }
         user.setRole("USER");
+        user.setIsActive(true);
 
         // Băm mật khẩu bằng BCrypt trước khi lưu xuống DB
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        return userRepository.save(user);
+        return user;
     }
 
     @Override

@@ -82,7 +82,8 @@ public class ClientProductController {
             @RequestParam(value = "minPrice", required = false) BigDecimal minPrice,
             @RequestParam(value = "maxPrice", required = false) BigDecimal maxPrice,
             @RequestParam(value = "sort", defaultValue = "newest") String sort,
-            @RequestParam(value = "search", required = false) String search) {
+            @RequestParam(value = "search", required = false) String search,
+            @RequestParam(required=false) String specKey,@RequestParam(required=false) String specValue) {
 
         syncAuthenticatedUser(model, session);
 
@@ -92,17 +93,15 @@ public class ClientProductController {
 
         String trimmedSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
         String safeSort = sanitizeSort(sort);
-        minPrice = minPrice == null ? null : minPrice.max(BigDecimal.ZERO);
-        maxPrice = maxPrice == null ? null : maxPrice.max(BigDecimal.ZERO);
-        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
-            BigDecimal temp = minPrice;
-            minPrice = maxPrice;
-            maxPrice = temp;
+        Page<Product> productPage;
+        try{
+            productPage=productService.filterProducts(categoryId,brandId,minPrice,maxPrice,trimmedSearch,safeSort,pageable,specKey,specValue);
+        }catch(IllegalArgumentException ex){
+            model.addAttribute("filterError",ex.getMessage());
+            productPage=Page.empty(PageRequest.of(0,safeSize));
         }
-
-        Page<Product> productPage = productService.filterProducts(
-                categoryId, brandId, minPrice, maxPrice, trimmedSearch, safeSort, pageable
-        );
+        model.addAttribute("specKey",specKey);
+        model.addAttribute("specValue",specValue);
 
         List<Category> categories = categoryRepository.findByIsActiveTrueOrderByDisplayOrderAsc();
         List<Brand> brands = brandRepository.findByIsActiveTrueOrderByNameAsc();
@@ -146,14 +145,15 @@ public class ClientProductController {
         model.addAttribute("product", product);
 
         if (product.getCategory() != null) {
-            Pageable pageable = PageRequest.of(0, 5);
+            Pageable pageable = PageRequest.of(0, 24);
             Page<Product> relatedPage = productService.getProductsByCategory(
                     product.getCategory().getId(),
                     pageable
             );
             model.addAttribute("relatedProducts",
                     relatedPage.getContent().stream()
-                            .filter(p -> !p.getId().equals(id))
+                            .filter(p -> !p.getId().equals(id) && p.getStockQuantity() != null && p.getStockQuantity() > 0)
+                            .sorted(java.util.Comparator.comparing(p -> p.getPrice().subtract(product.getPrice()).abs()))
                             .limit(4)
                             .toList()
             );
@@ -185,7 +185,7 @@ public class ClientProductController {
             return "newest";
         }
         return switch (sort.trim().toLowerCase(Locale.ROOT)) {
-            case "price_asc", "price_desc", "name_asc", "featured", "newest" -> sort.trim().toLowerCase(Locale.ROOT);
+            case "price_asc", "price_desc", "name_asc", "featured", "newest", "updated" -> sort.trim().toLowerCase(Locale.ROOT);
             default -> "newest";
         };
     }

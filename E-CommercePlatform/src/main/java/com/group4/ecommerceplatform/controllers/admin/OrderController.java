@@ -27,7 +27,10 @@ public class OrderController {
 
     @Autowired
     private TransactionHistoryRepository transactionHistoryRepository;
-
+    @Autowired
+    private com.group4.ecommerceplatform.services.client.OrderService clientOrders;
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired
     private com.group4.ecommerceplatform.repositories.OrderRepository orders;
 
@@ -73,7 +76,19 @@ public class OrderController {
         model.addAttribute("title", "Chi tiết đơn hàng " + order.getOrderCode());
         model.addAttribute("order", order);
         model.addAttribute("transactions", transactions);
+        model.addAttribute("history", jdbc == null ? java.util.List.of() : jdbc.queryForList("select * from order_status_history where order_id=? order by id desc",id));
         return "admin/pages/order-detail";
+    }
+
+    @PostMapping("/cancel/{id}")
+    public String cancel(@PathVariable Integer id, @RequestParam(defaultValue="Quản trị yêu cầu hủy") String reason, RedirectAttributes flash) {
+        try {
+            Order order=orderService.getOrderById(id);
+            if(!"COD".equals(order.getPaymentMethod()) && !order.isBankTransfer()) throw new IllegalStateException("Đơn phương thức cũ chỉ lưu lịch sử");
+            clientOrders.cancelOrderWithReason(id,reason);
+            flash.addFlashAttribute("successMessage","Đã hủy đơn");
+        } catch (Exception ex) { flash.addFlashAttribute("errorMessage",ex.getMessage()); }
+        return "redirect:/admin/orders/detail/"+id;
     }
 
     // Chỉ áp dụng cho đơn COD

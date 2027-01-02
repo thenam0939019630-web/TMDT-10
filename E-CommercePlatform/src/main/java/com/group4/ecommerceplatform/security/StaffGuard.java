@@ -30,7 +30,7 @@ public final class StaffGuard extends OncePerRequestFilter {
                 response.sendRedirect("/staff/messages");
                 return;
             }
-            if (!path.startsWith("/staff/") && !path.startsWith("/ws-chat/") &&
+            if (!path.startsWith("/staff/") && !path.equals("/ws-chat") && !path.startsWith("/ws-chat/") &&
                     !path.startsWith("/css/") && !path.startsWith("/js/") &&
                     !path.startsWith("/images/") && !path.equals("/favicon.ico") && !path.equals("/auth/logout")) {
                 response.setStatus(403);

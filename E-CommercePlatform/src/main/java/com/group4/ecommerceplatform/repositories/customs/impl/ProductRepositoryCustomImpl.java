@@ -34,7 +34,12 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
             String keyword,
             String sort,
             Pageable pageable) {
+        return filterActiveProducts(categoryId,brandId,minPrice,maxPrice,keyword,sort,pageable,null,null);
+    }
 
+    @Override
+    public Page<Product> filterActiveProducts(Integer categoryId,Integer brandId,BigDecimal minPrice,BigDecimal maxPrice,
+            String keyword,String sort,Pageable pageable,String specKey,String specValue) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
 
         // 1. Main query
@@ -45,6 +50,7 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
 
         List<Predicate> predicates = buildPredicates(cb, root, categoryJoin, brandJoin,
                 categoryId, brandId, minPrice, maxPrice, keyword);
+        addSpecFilter(cb,query,root,predicates,specKey,specValue);
         query.where(predicates.toArray(new Predicate[0]));
         query.orderBy(buildOrders(cb, root, sort));
 
@@ -56,6 +62,7 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
 
         List<Predicate> countPredicates = buildPredicates(cb, countRoot, countCategoryJoin, countBrandJoin,
                 categoryId, brandId, minPrice, maxPrice, keyword);
+        addSpecFilter(cb,countQuery,countRoot,countPredicates,specKey,specValue);
         countQuery.select(cb.count(countRoot));
         countQuery.where(countPredicates.toArray(new Predicate[0]));
         long total = entityManager.createQuery(countQuery).getSingleResult();
@@ -83,6 +90,8 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
 
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.isTrue(root.get("isActive")));
+        predicates.add(cb.isTrue(root.get("category").get("isActive")));
+        predicates.add(cb.isTrue(root.get("brand").get("isActive")));
 
         if (categoryId != null) {
             predicates.add(cb.equal(categoryJoin.get("id"), categoryId));
@@ -117,12 +126,23 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
         return predicates;
     }
 
+    private void addSpecFilter(CriteriaBuilder cb,CriteriaQuery<?> query,Root<Product> root,List<Predicate> predicates,String key,String value){
+        if(key==null||key.isBlank()||value==null||value.isBlank())return;
+        var sub=query.subquery(Integer.class);
+        var spec=sub.from(com.group4.ecommerceplatform.entities.ProductSpecification.class);
+        sub.select(cb.literal(1)).where(cb.equal(spec.get("product").get("id"),root.get("id")),
+                cb.equal(cb.lower(spec.<String>get("specKey")),key.trim().toLowerCase(Locale.ROOT)),
+                cb.equal(cb.lower(spec.<String>get("specValue")),value.trim().toLowerCase(Locale.ROOT)));
+        predicates.add(cb.exists(sub));
+    }
+
     private List<Order> buildOrders(CriteriaBuilder cb, Root<Product> root, String sort) {
         String normalized = sort == null ? "newest" : sort.trim().toLowerCase(Locale.ROOT);
         return switch (normalized) {
             case "price_asc" -> List.of(cb.asc(root.get("price")), cb.asc(root.get("id")));
             case "price_desc" -> List.of(cb.desc(root.get("price")), cb.asc(root.get("id")));
             case "name_asc" -> List.of(cb.asc(root.get("name")), cb.asc(root.get("id")));
+            case "updated" -> List.of(cb.desc(root.get("updatedAt")),cb.desc(root.get("id")));
             case "featured" -> List.of(cb.desc(root.get("isFeatured")), cb.desc(root.get("id")));
             default -> List.of(cb.desc(root.get("createdAt")), cb.desc(root.get("id")));
         };

@@ -59,6 +59,8 @@
                     </div>
                     <div class="col-md-3 mb-3">
                         <label class="form-label">Tồn kho *</label>
+                        <label for="stockReason">Lý do nếu thay đổi tồn kho</label><input id="stockReason" name="stockReason" class="form-control" maxlength="500">
+                        <input type="hidden" name="expectedStockQuantity" th:value="*{stockQuantity}">
                         <input type="number" min="0" th:field="*{stockQuantity}" class="form-control" required>
                     </div>
                     <div class="col-md-3 mb-3">
