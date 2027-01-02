@@ -25,6 +25,8 @@
 .desk [hidden]{display:none!important}
 body.portal{margin:0;padding:0;background:#f3f6fb;display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
 .portal nav{background:#102440;padding:24px 14px;display:flex;flex-direction:column;gap:6px}
+.portal #portalLinks{display:flex;flex:1;flex-direction:column;gap:6px}
+.portal #navToggle{display:none}
 .portal nav small{color:#9ab3d9;font-weight:600;font-size:11px;letter-spacing:1px;margin:24px 8px 10px}
 .portal .brand{display:flex;align-items:center;color:white;gap:10px;font-weight:750;font-size:19px}
 .portal nav button{width:100%;text-align:left;border:none;padding:13px;background:transparent;color:#e1ebfc}
@@ -59,8 +61,12 @@ body.portal{grid-template-columns:190px minmax(0,1fr)}
 }
 @media(max-width:840px){
 body.portal{display:block}
-.portal nav{flex-direction:row;overflow-x:auto;align-items:center;padding:10px}
-.portal nav button,.portal nav form,.portal .brand{width:auto;white-space:nowrap;flex-shrink:0}
+.portal nav{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px}
+.portal #navToggle{display:block;width:auto;border:1px solid #526782}
+.portal #portalLinks{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+.portal #navToggle[aria-expanded="false"]+#portalLinks{display:none}
+.portal nav button{padding:10px;font-size:13px}
+.portal .brand{font-size:17px}
 .portal nav small{display:none}
 }
 @media(max-width:660px){

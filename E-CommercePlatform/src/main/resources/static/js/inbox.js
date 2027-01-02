@@ -3,7 +3,7 @@
     const staff=location.pathname.startsWith('/staff/')
     const base=staff?'/staff/inbox':'/admin/messages/inbox'
     const labels={OPEN:'Đang chờ',IN_PROGRESS:'Đang hỗ trợ',CLOSED:'Đã hoàn thành'}
-    let data, selected, sequence=0, connected=false
+    let data, selected, sequence=0
     const current=()=>data?.items.find(c=>c.id===selected)
     const input=by('messageInput')
     function choose(id) {
@@ -75,6 +75,8 @@
     }
     async function view(token) {
         const c=current(), box=by('chatContainer'), controls=by('controls'), details=by('details')
+        const previous=controls.querySelector('select')
+        const chosen=previous?.dataset.thread===String(c?.id)?previous.value:null
         controls.replaceChildren()
         details.replaceChildren()
         by('composer').hidden=true
@@ -97,6 +99,8 @@
                 const select=node('select')
                 select.ariaLabel='Nhân viên phụ trách'
                 for(const p of data.staff)select.add(new Option(p.full_name+' · NV-'+p.id,p.id))
+                select.dataset.thread=String(c.id)
+                if(chosen && data.staff.some(p=>String(p.id)===chosen))select.value=chosen
                 controls.append(select,button('Phân công',()=>change('assign',{target:select.value})))
             }
             if(staff&&!open)controls.append(button('Yêu cầu chuyển',()=>{
@@ -120,7 +124,7 @@
             box.append(bubble)
         }
         if(!messages.length)box.textContent='Chưa có tin nhắn.'
-        if(bottom)box.scrollTop=box.scrollHeight
+        if(bottom)requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})
         by('composer').hidden=closed
     }
     by('composer').onsubmit=async e=>{
@@ -134,21 +138,24 @@
     }
     by('search').oninput=()=>{if(data)render()}
     by('state').onchange=()=>{if(data)choose(null)}
-    function connect() {
-        if(!window.Stomp||!window.SockJS) {
+    async function connect() {
+        if(!window.Stomp) {
             by('signal').textContent='Đồng bộ định kỳ'
             return
         }
-        const client=Stomp.over(new SockJS('/ws-chat'))
+        let client
+        try {client=Stomp.over(await chatTransport.open())}
+        catch {by('signal').textContent='Đồng bộ định kỳ';setTimeout(connect,5000);return}
         client.debug=null
         client.connect({},()=>{
-            connected=true
+            chatTransport.ready()
             by('signal').textContent='● Trực tuyến'
             client.subscribe('/topic/support',refresh)
             refresh()
         },()=>{
-            connected=false
+            chatTransport.retry()
             by('signal').textContent='Đang kết nối lại…'
+            refresh()
             setTimeout(connect,5000)
         })
     }
@@ -157,14 +164,17 @@
     setInterval(()=>{if(!document.hidden)refresh()},15000)
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
     if(!staff)return
+    const toggle=by('navToggle')
+    toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'))
     const mail=document.querySelector('[data-view="mail"]')
     for(const btn of document.querySelectorAll('[data-view]'))btn.onclick=()=>{
+        toggle.setAttribute('aria-expanded','false')
         for(const id of ['overview','mail','catalog','account'])by(id).hidden=btn.dataset.view!==id
         for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('selected',b===btn)
         if(btn.dataset.view==='catalog')products()
         else if(btn.dataset.view==='mail'){
             by('state').value=btn.dataset.status||''
-            if(btn.dataset.status)selected=null
+            if(btn.dataset.status){selected=null;input.value=''}
             refresh()
         }
     }

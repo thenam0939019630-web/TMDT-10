@@ -14,5 +14,9 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByEmailIgnoreCase(String email);
     Optional<User> findByEmail(String email);
     boolean existsByIdAndRoleAndIsActiveTrueAndSessionVersion(Integer id, String role, int version);
-    Page<User> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(String fullName, String email, Pageable pageable);
+    @org.springframework.data.jpa.repository.Query("""
+        select u from User u where u.role <> 'STAFF' and
+        (lower(u.fullName) like lower(concat('%',:q,'%')) or lower(u.email) like lower(concat('%',:q,'%')))
+        """)
+    Page<User> nonStaff(@org.springframework.data.repository.query.Param("q") String q, Pageable pageable);
 }

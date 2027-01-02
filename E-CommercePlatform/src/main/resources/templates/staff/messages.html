@@ -9,6 +9,8 @@
 <body class="portal desk">
 <nav aria-label="Khu vực nhân viên">
     <div class="brand"><img src="/images/brand/pcgear-logo.png" alt="" width="42" height="42">PCGear Store</div>
+    <button id="navToggle" aria-expanded="false" aria-controls="portalLinks">☰ Menu</button>
+    <div id="portalLinks">
     <small>CHĂM SÓC KHÁCH HÀNG</small>
     <button data-view="overview">Tổng quan hỗ trợ</button>
     <button data-view="mail" class="selected">Tin nhắn khách hàng</button>
@@ -18,6 +20,7 @@
     <button data-view="catalog">Tra cứu sản phẩm</button>
     <button data-view="account">Tài khoản cá nhân</button>
     <form th:action="@{/auth/logout}" method="post"><button>Đăng xuất ↗</button></form>
+    </div>
 </nav>
 <main>
     <div class="rowline"><b id="agent"></b><span id="counts" class="badgeText"></span></div>

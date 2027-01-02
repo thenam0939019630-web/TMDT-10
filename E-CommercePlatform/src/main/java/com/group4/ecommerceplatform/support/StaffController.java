@@ -46,8 +46,11 @@ public class StaffController {
                              @AuthenticationPrincipal CustomUserDetails actor) { staff.password(id,current,next,actor); }
 
     @PostMapping("/staff/password")
-    @ResponseBody void change(@RequestParam String current,@RequestParam String next,@AuthenticationPrincipal CustomUserDetails actor) {
+    @ResponseBody void change(@RequestParam String current,@RequestParam String next,@AuthenticationPrincipal CustomUserDetails actor,
+                              jakarta.servlet.http.HttpSession session) {
         staff.password(actor.getId(),current,next,actor);
+        session.invalidate();
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
     }
 
     @ExceptionHandler({IllegalArgumentException.class,DataIntegrityViolationException.class})

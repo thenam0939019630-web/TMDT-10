@@ -21,7 +21,8 @@ public final class StaffGuard extends OncePerRequestFilter {
                     !users.existsByIdAndRoleAndIsActiveTrueAndSessionVersion(d.getId(), "STAFF", d.getSessionVersion())) {
                 if (request.getSession(false) != null) request.getSession().invalidate();
                 SecurityContextHolder.clearContext();
-                response.setStatus(403);
+                if (request.getRequestURI().equals("/auth/login")) response.sendRedirect("/auth/login");
+                else response.setStatus(403);
                 return;
             }
             String path = request.getRequestURI().substring(request.getContextPath().length());

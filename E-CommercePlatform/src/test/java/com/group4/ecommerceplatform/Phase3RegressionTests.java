@@ -40,6 +40,31 @@ class Phase3RegressionTests {
         ChannelInterceptor interceptor() { return getInterceptors().getFirst(); }
     }
 
+    @Test
+    void staffCanOnlySubscribeToRefreshAndRevokedPrincipalCannotSubscribe() {
+        var config = new WebSocketConfig();
+        var repo = mock(UserRepository.class);
+        ReflectionTestUtils.setField(config, "users", repo);
+        var channel = new CapturedChannel();
+        config.configureClientInboundChannel(channel);
+        User agent = new User();
+        agent.setId(42);
+        agent.setRole("STAFF");
+        var principal = new CustomUserDetails(agent);
+        var auth = new UsernamePasswordAuthenticationToken(principal,null,principal.getAuthorities());
+        when(repo.existsByIdAndRoleAndIsActiveTrueAndSessionVersion(42,"STAFF",0)).thenReturn(true);
+        var interceptor = channel.interceptor();
+        assertNotNull(interceptor.preSend(frame(StompCommand.SUBSCRIBE,"/topic/support",auth),null));
+        for (String path : List.of("/topic/admin/messages","/user/topic/messages","/topic/**","/topic/messages-user123")) {
+            assertThrows(AccessDeniedException.class,()->interceptor.preSend(frame(StompCommand.SUBSCRIBE,path,auth),null));
+        }
+        for (String path : List.of("/app/chat.sendToAdmin","/app/chat.sendToUser","/topic/support")) {
+            assertThrows(AccessDeniedException.class,()->interceptor.preSend(frame(StompCommand.SEND,path,auth),null));
+        }
+        when(repo.existsByIdAndRoleAndIsActiveTrueAndSessionVersion(42,"STAFF",0)).thenReturn(false);
+        assertThrows(AccessDeniedException.class,()->interceptor.preSend(frame(StompCommand.SUBSCRIBE,"/topic/support",auth),null));
+    }
+
     private Authentication authentication(boolean admin) {
         return new UsernamePasswordAuthenticationToken("test@example.invalid", "unused",
                 AuthorityUtils.createAuthorityList(admin ? "ROLE_ADMIN" : "ROLE_USER"));

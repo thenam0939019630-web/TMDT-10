@@ -19,11 +19,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public Page<User> getUserList(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return userRepository.findAll(pageable);
-        }
-        String q = keyword.trim();
-        return userRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(q, q, pageable);
+        return userRepository.nonStaff(keyword == null ? "" : keyword.strip(),pageable);
     }
 
     @Override

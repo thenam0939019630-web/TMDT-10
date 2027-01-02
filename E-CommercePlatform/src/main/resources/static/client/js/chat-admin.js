@@ -33,7 +33,7 @@ function toggleAdminChat() {
     }
 }
 
-function connectToChatServer() {
+async function connectToChatServer() {
     if (!currentCustomerId) {
         console.error("Không thể kết nối: Chưa có thông tin user");
         return;
@@ -41,12 +41,20 @@ function connectToChatServer() {
 
     if (connecting || isChatConnected) return;
     connecting = true;
-    const socket = new SockJS('/ws-chat');
+    let socket;
+    try {
+        socket = await chatTransport.open();
+    } catch {
+        connecting = false;
+        setTimeout(connectToChatServer, 5000);
+        return;
+    }
     stompAdminClient = Stomp.over(socket);
 
     stompAdminClient.debug = null;
     stompAdminClient.connect({}, function (frame) {
         connecting = false;
+        chatTransport.ready();
         isChatConnected = true;
 
         // Subscribe đúng kênh cá nhân của user đã đăng nhập (Spring Security tự định tuyến theo Principal)
@@ -54,8 +62,9 @@ function connectToChatServer() {
             const msgData = JSON.parse(message.body);
             displayAdminReply(msgData.content, msgData.timestamp, msgData.senderName);
         });
-    loadChatHistory();
+        loadChatHistory();
     }, function() {
+        chatTransport.retry();
         isChatConnected = connecting = false;
         setTimeout(connectToChatServer, 4000);
     });
@@ -82,7 +91,9 @@ function sendAdminChatMessage() {
         input.value = '';
         container.scrollTop = container.scrollHeight;
     } else {
-        console.log("Chưa kết nối được với Server!");
+        input.setCustomValidity('Hãy đăng nhập và đợi chat kết nối trước khi gửi.');
+        input.reportValidity();
+        input.setCustomValidity('');
     }
 }
 

@@ -18,3 +18,5 @@ Giai đoạn 5 đã tích hợp menu và quản lý nhân viên. node --check v�
 Giai đoạn 6 đã ghép portal, tra cứu và hộp thư. node --check, 13 bài SupportTests và Phase7EndToEndSmokeTests H2 đạt.
 
 Giai đoạn 7 đã bổ sung thống kê. mvn package trên PCGearStaffQA27010215 đạt 137/137, cần kiểm tra hiển thị bằng trình duyệt.
+
+Giai đoạn 8 đã bổ sung kiểm tra STOMP với phiên cũ, mạo danh, dữ liệu hàng chờ, mật khẩu, lọc STAFF khỏi danh sách khách và khóa sau đổi mật khẩu. Đã xác minh 137 bài H2, 140 bài SQL Server. Migration QA chạy hai lần giữ tài khoản, tin nhắn và tồn kho mẫu. Chrome đã đạt 14 bài với WebSocket trực tiếp, đang kiểm tra lại menu điện thoại.

@@ -97,6 +97,47 @@ class SupportTests {
         assertThrows(AccessDeniedException.class,()->inbox.act(first,id,"read",null,null));
     }
 
+    @Test @Transactional void validateAccountsAndProtectPasswordChanges() throws Exception {
+        var agent=create();
+        mvc.perform(post("/admin/staff/api/save").with(user(admin)).with(csrf())
+                .param("name","Another").param("email",agent.getEmail().toUpperCase(java.util.Locale.ROOT))
+                .param("phone","0900123456").param("password",password)).andExpect(status().isBadRequest());
+        mvc.perform(post("/admin/staff/api/save").with(user(admin)).with(csrf())
+                .param("id",admin.getId().toString()).param("name","Another").param("email",agent.getEmail())
+                .param("phone","0900123456")).andExpect(status().isForbidden());
+        mvc.perform(post("/admin/staff/api/"+agent.getId()+"/password").with(user(admin)).with(csrf())
+                .param("current",password).param("next",UUID.randomUUID().toString())).andExpect(status().isBadRequest());
+        var next=UUID.randomUUID().toString();
+        mvc.perform(post("/staff/password").with(user(agent)).with(csrf()).param("id",admin.getId().toString())
+                .param("current",password).param("next",next)).andExpect(status().isOk());
+        users.flush();
+        assertEquals(admin.getPassword(),details(admin.getEmail()).getPassword());
+        mvc.perform(post("/auth/login").with(csrf()).param("email",agent.getEmail()).param("password",next))
+                .andExpect(redirectedUrl("/staff/messages"));
+    }
+
+    @Test @Transactional void queueRedactsContentUntilClaimAndRoleCannotBeForged() throws Exception {
+        var agent=create();
+        var buyer=details("khach2@pcgear.vn");
+        int id=receive(buyer.getId());
+        String path="/staff/inbox/"+id;
+        mvc.perform(get("/staff/inbox").with(user(agent))).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(buyer.getFullName()))));
+        mvc.perform(post(path+"/read").with(user(agent)).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(post(path+"/assign").with(user(agent)).with(csrf()).param("target",agent.getId().toString()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(path+"/claim").with(user(agent)).with(csrf())).andExpect(status().isOk());
+        mvc.perform(post(path+"/reply").with(user(agent)).with(csrf()).param("senderId",admin.getId().toString())
+                .param("receiverId",admin.getId().toString()).param("body","QA-"+agent.getEmail()))
+                .andExpect(status().isOk());
+        assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM messages WHERE sender_id=? AND receiver_id=? AND content=?",
+                Integer.class,agent.getId(),buyer.getId(),"QA-"+agent.getEmail()));
+        for(String period:new String[]{"day","week","month"}) {
+            mvc.perform(get("/admin/staff/stats").with(user(admin)).param("period",period))
+                    .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Tư vấn viên")));
+        }
+    }
+
     @Test void onlyOneConcurrentClaim() throws Exception {
         try(var connection=db.getDataSource().getConnection()) {
             Assumptions.assumeTrue(connection.getMetaData().getURL().startsWith("jdbc:h2:mem:")

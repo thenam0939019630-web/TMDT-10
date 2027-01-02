@@ -78,7 +78,7 @@ public class ChatService {
                     .customerName(customer.getFullName())
                     .lastMessage(lastMessage)
                     .lastMessageTime(lastMessageTime)
-                    .unreadCount(0)
+                    .unreadCount((int) lastMessages.stream().filter(m -> m.getType()==0 && !m.getIsRead()).count())
                     .build();
 
             result.add(dto);
