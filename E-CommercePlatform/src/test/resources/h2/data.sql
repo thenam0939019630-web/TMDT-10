@@ -422,3 +422,7 @@ UPDATE pc_builds SET total_price = (
     VALUES
         ((SELECT id FROM users WHERE email = 'khach1@pcgear.vn'), (SELECT id FROM users WHERE email = 'admin@pcgear.vn'), 0, 'Chào shop, CPU Ryzen 5 7600 có tương thích với Mainboard Gigabyte B650M AORUS Elite AX không ạ?', 1, DATEADD(MINUTE, -30, CURRENT_TIMESTAMP)),
         ((SELECT id FROM users WHERE email = 'admin@pcgear.vn'), (SELECT id FROM users WHERE email = 'khach1@pcgear.vn'), 1, 'Chào bạn! Hoàn toàn tương thích ạ, cả hai đều dùng Socket AM5 và hỗ trợ RAM DDR5. Bạn cần tư vấn thêm RAM và nguồn phù hợp không ạ?', 1, DATEADD(MINUTE, -25, CURRENT_TIMESTAMP));
+
+INSERT INTO support_conversations(customer_id,created_at,updated_at)
+ SELECT sender_id,MIN(created_at),MAX(created_at) FROM messages WHERE type=0 GROUP BY sender_id;
+UPDATE messages SET conversation_id=(SELECT id FROM support_conversations WHERE customer_id=CASE WHEN messages.type=0 THEN messages.sender_id ELSE messages.receiver_id END);

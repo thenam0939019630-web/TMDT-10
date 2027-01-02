@@ -1,0 +1,10 @@
+# Tiến độ PCGear Support
+
+1. Đã đối chiếu 16 bảng thật, source và cấu hình trên feature/staff-support từ 9b36794. H2 ban đầu 131/131, Node thành công. Không thay đổi PCGearDB. Thực hiện trực tiếp theo yêu cầu mới, thay kế hoạch điều phối trước.
+2. Kế hoạch mở rộng role, phiên có phiên bản, một hộp thư mỗi khách, liên kết tin cũ.
+3. Quản lý STAFF qua DTO và thu hồi phiên.
+4. Khóa giao dịch khi phân công, lưu sự kiện theo lượt, STOMP báo cập nhật và tải lại theo quyền.
+5–7. Quản trị, portal, tra cứu, thống kê.
+8–10. Kiểm thử bảo mật và hồi quy trên H2, SQL riêng và trình duyệt, tài liệu.
+
+Giai đoạn 2 đã chạy H2 131/131, migration hai lần trên PCGearStaffQA27010215 từ schema cũ, 2/2 tin được liên kết.

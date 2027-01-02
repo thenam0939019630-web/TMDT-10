@@ -40,6 +40,7 @@ public class UserServiceImpl implements UserService {
         }
         User user = userRepository.findById(targetUserId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
+        if ("STAFF".equals(user.getRole())) throw new IllegalStateException("Sử dụng Quản lý nhân viên");
         user.setIsActive(!Boolean.TRUE.equals(user.getIsActive()));
         userRepository.save(user);
     }

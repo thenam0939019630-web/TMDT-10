@@ -40,6 +40,9 @@ public class ChatMessage {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "conversation_id")
+    private Integer conversationId;
+
     @PrePersist
     protected void onCreate() {
         if (this.isRead == null) {

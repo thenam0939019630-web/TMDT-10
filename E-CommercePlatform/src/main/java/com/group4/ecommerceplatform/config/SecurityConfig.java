@@ -33,6 +33,9 @@ public class SecurityConfig {
     @Autowired
     private CustomAuthenticationFailureHandler authenticationFailureHandler;
 
+    @Autowired
+    private com.group4.ecommerceplatform.repositories.UserRepository users;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(10);
@@ -47,6 +50,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .addFilterBefore(new com.group4.ecommerceplatform.security.StaffGuard(users),
+                        org.springframework.security.web.access.intercept.AuthorizationFilter.class)
                 .securityContext(context -> context.securityContextRepository(securityContextRepository()))
                 .csrf(csrf -> csrf
                         // MoMo IPN callback là webhook server-to-server, đã xác thực bằng chữ ký HMAC-SHA256
@@ -58,6 +63,8 @@ public class SecurityConfig {
                         .sessionFixation(fixation -> fixation.migrateSession())
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/staff/**").hasRole("STAFF")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // Tài nguyên tĩnh
                         .requestMatchers(
                                 "/client/**",

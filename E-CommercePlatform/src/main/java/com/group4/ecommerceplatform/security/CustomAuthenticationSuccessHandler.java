@@ -39,6 +39,11 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
         HttpSession session = request.getSession(true);
         User user = resolveUser(authentication);
 
+        if (user != null && "STAFF".equals(user.getRole())) {
+            requestCache.removeRequest(request, response);
+            response.sendRedirect("/staff/messages");
+            return;
+        }
         if (user != null) {
             session.setAttribute("user", user);
             session.setAttribute("userId", user.getId());
@@ -64,6 +69,7 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
             String targetPath = extractSafeRelativePath(savedRequest.getRedirectUrl());
             if (targetPath != null
                     && !targetPath.startsWith("/admin")
+                    && !targetPath.startsWith("/staff")
                     && !targetPath.startsWith("/api/")
                     && !targetPath.startsWith("/error")
                     && !targetPath.startsWith("/auth/")) {

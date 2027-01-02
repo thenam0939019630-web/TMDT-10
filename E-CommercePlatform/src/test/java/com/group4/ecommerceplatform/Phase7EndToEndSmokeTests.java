@@ -278,10 +278,10 @@ class Phase7EndToEndSmokeTests {
     void databaseStatusIsReadableWithoutBusinessWrites() throws Exception {
         try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
             connection.setReadOnly(true);
-            assertEquals("PCGearDB", connection.getCatalog());
+            assertEquals(System.getenv().getOrDefault("PCGEAR_TEST_CATALOG", "PCGearDB"), connection.getCatalog());
             try (var result = statement.executeQuery("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE='BASE TABLE' AND TABLE_SCHEMA='dbo'")) {
                 assertTrue(result.next());
-                assertEquals(16, result.getInt(1));
+                assertEquals(18, result.getInt(1));
             }
             for (String table : new String[]{"users", "categories", "brands", "products", "product_images",
                     "product_specifications", "carts", "cart_products", "coupons", "orders", "order_details",
