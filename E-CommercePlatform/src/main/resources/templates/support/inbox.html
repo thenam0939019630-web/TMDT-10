@@ -1,0 +1,23 @@
+<section xmlns:th="http://www.thymeleaf.org" th:fragment="inbox">
+    <div class="rowline"><h2>Hộp thư hỗ trợ</h2><small id="signal">Đang kết nối…</small></div>
+    <div class="inbox">
+        <div class="threads">
+            <input type="search" id="search" aria-label="Tìm hội thoại" placeholder="Tìm tên hoặc mã hội thoại">
+            <select id="state" aria-label="Lọc hội thoại">
+                <option value="">Tất cả hội thoại</option><option value="OPEN">Đang chờ</option>
+                <option value="IN_PROGRESS">Đang hỗ trợ</option><option value="CLOSED">Đã hoàn thành</option>
+            </select>
+            <div id="threads">Đang tải…</div>
+        </div>
+        <div class="conversation">
+            <header><h3 id="contact">Chọn một hội thoại</h3><div id="controls" class="rowline"></div></header>
+            <div id="chatContainer" role="log" aria-label="Tin nhắn">Chọn khách hàng trong danh sách để bắt đầu.</div>
+            <form id="composer" hidden><textarea id="messageInput" rows="2" maxlength="2000" aria-label="Nội dung" placeholder="Nhập phản hồi…" required></textarea>
+                <button id="btnSendMessage" class="primary">Gửi</button></form>
+        </div>
+        <aside id="details">Thông tin hỗ trợ</aside>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="/js/support-common.js"></script><script defer src="/js/inbox.js"></script>
+</section>

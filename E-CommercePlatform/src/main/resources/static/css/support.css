@@ -22,3 +22,53 @@
 .desk label input{display:block;width:100%;margin:5px 0}
 .desk #notice{color:#066658;min-height:1em}
 .desk #notice.bad,.desk #invalid{color:#ad2639}
+.desk [hidden]{display:none!important}
+body.portal{margin:0;padding:0;background:#f3f6fb;display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+.portal nav{background:#102440;padding:24px 14px;display:flex;flex-direction:column;gap:6px}
+.portal nav small{color:#9ab3d9;font-weight:600;font-size:11px;letter-spacing:1px;margin:24px 8px 10px}
+.portal .brand{display:flex;align-items:center;color:white;gap:10px;font-weight:750;font-size:19px}
+.portal nav button{width:100%;text-align:left;border:none;padding:13px;background:transparent;color:#e1ebfc}
+.portal nav button.selected{background:#2156d7;color:white}
+.portal nav form{margin-top:auto}
+.portal main{min-width:0;padding:12px clamp(12px,2vw,36px) 32px}
+.portal #agent{margin-right:auto}
+.portal #password{max-width:470px}
+.desk .inbox{display:grid;grid-template-columns:minmax(220px,27%) minmax(0,1fr) minmax(170px,20%);height:clamp(520px,72vh,1000px);border-radius:16px;border:1px solid var(--line);background:white;overflow:hidden}
+.desk .threads,.desk #details{min-width:0;overflow:auto;padding:14px}
+.desk .threads{border-right:1px solid var(--line)}
+.desk #details{border-left:1px solid var(--line)}
+.desk .threads input,.desk .threads select{width:100%;margin-bottom:10px}
+.desk .user-item{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);padding:14px 8px;overflow-wrap:anywhere}
+.desk .user-item small{display:block;font-weight:400;margin-top:4px}
+.desk .avatar{float:left;margin:0 8px 6px 0;display:grid;place-items:center;border-radius:50%;background:#dbe9ff;color:#1849a3;width:34px;height:34px}
+.desk .conversation{min-width:0;min-height:0;display:flex;flex-direction:column}
+.desk .conversation header{padding:4px 18px;overflow:auto;max-height:45%}
+.desk #chatContainer{background:#f4f7fc;overflow:auto;flex:1;padding:18px;display:flex;flex-direction:column;gap:14px}
+.desk .bubble{border:1px solid var(--line);border-radius:14px 14px 14px 2px;max-width:86%;padding:10px 14px;background:white;white-space:pre-wrap;align-self:flex-start}
+.desk .reply{background:#174ac6;color:white;align-self:flex-end;border-radius:14px 14px 2px}
+.desk .bubble small{display:block;font-size:12px;margin-top:4px}
+.desk .reply small{color:#e1edff}
+.desk #composer{display:flex;gap:10px;padding:12px}
+.desk textarea{resize:vertical;flex:1}
+.desk #details p{margin:0 0 16px;font-weight:600}
+@media(max-width:1150px){
+.desk .inbox{grid-template-columns:225px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:76vh}
+.desk #details{grid-column:1/-1;border-top:1px solid var(--line);max-height:90px}
+.desk #details p{display:inline;margin:0 12px 0 5px}
+body.portal{grid-template-columns:190px minmax(0,1fr)}
+}
+@media(max-width:840px){
+body.portal{display:block}
+.portal nav{flex-direction:row;overflow-x:auto;align-items:center;padding:10px}
+.portal nav button,.portal nav form,.portal .brand{width:auto;white-space:nowrap;flex-shrink:0}
+.portal nav small{display:none}
+}
+@media(max-width:660px){
+.desk .inbox{height:auto;display:block}
+.desk .threads{max-height:235px;border-bottom:1px solid var(--line)}
+.desk .conversation{height:65dvh;min-height:420px}
+.desk .conversation header{padding:0 12px}
+.desk #details{max-height:none}
+.desk #chatContainer{padding:10px}
+.desk #composer{padding:8px}
+}

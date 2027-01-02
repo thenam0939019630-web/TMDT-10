@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <title>PCGear Store · Hỗ trợ khách hàng</title>
+    <link rel="icon" href="/images/brand/pcgear-logo.png"><link rel="stylesheet" href="/css/support.css">
+</head>
+<body class="portal desk">
+<nav aria-label="Khu vực nhân viên">
+    <div class="brand"><img src="/images/brand/pcgear-logo.png" alt="" width="42" height="42">PCGear Store</div>
+    <small>CHĂM SÓC KHÁCH HÀNG</small>
+    <button data-view="overview">Tổng quan hỗ trợ</button>
+    <button data-view="mail" class="selected">Tin nhắn khách hàng</button>
+    <button data-view="mail" data-status="OPEN">Đang chờ</button>
+    <button data-view="mail" data-status="IN_PROGRESS">Đang xử lý</button>
+    <button data-view="mail" data-status="CLOSED">Đã hoàn thành</button>
+    <button data-view="catalog">Tra cứu sản phẩm</button>
+    <button data-view="account">Tài khoản cá nhân</button>
+    <form th:action="@{/auth/logout}" method="post"><button>Đăng xuất ↗</button></form>
+</nav>
+<main>
+    <div class="rowline"><b id="agent"></b><span id="counts" class="badgeText"></span></div>
+    <p id="notice" role="status"></p>
+    <section id="overview" hidden><h2>Tổng quan hỗ trợ</h2><div id="metrics" class="tiles"></div></section>
+    <section id="mail"><section th:replace="~{support/inbox :: inbox}"></section></section>
+    <section id="catalog" hidden>
+        <h2>Tra cứu sản phẩm</h2>
+        <form id="lookup" class="rowline"><input type="search" id="keyword" placeholder="Tên linh kiện" aria-label="Tên linh kiện">
+            <select id="category" aria-label="Danh mục"><option value="0">Mọi danh mục</option></select>
+            <button class="primary">Tìm kiếm</button></form>
+        <div id="products" class="tiles"></div>
+    </section>
+    <section id="account" hidden>
+        <h2>Tài khoản cá nhân</h2>
+        <form id="password" class="panel">
+            <label>Mật khẩu hiện tại<input type="password" name="current" autocomplete="current-password" required></label>
+            <label>Mật khẩu mới · từ 12 ký tự<input type="password" name="next" autocomplete="new-password" minlength="12" required></label>
+            <button class="primary">Đổi mật khẩu và đăng nhập lại</button>
+        </form>
+    </section>
+</main>
+</body></html>
