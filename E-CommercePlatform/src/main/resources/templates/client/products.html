@@ -9,9 +9,9 @@
     <link rel="icon" type="image/png" th:href="@{/images/brand/pcgear-logo.png}">
     <link rel="stylesheet" th:href="@{/client/global.css}">
     <link rel="stylesheet" th:href="@{/client/products.css}">
-    <link rel="stylesheet" th:href="@{/client/chat-ai.css}">
     <link rel="stylesheet" th:href="@{/client/chat-admin.css}">
     <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
+    <script defer th:src="@{/client/js/catalog-cart.js}"></script>
 </head>
 <body>
     <!-- Header -->
@@ -123,7 +123,7 @@
             </div>
 
             <!-- Product Grid -->
-            <div class="product-grid" th:if="${not #lists.isEmpty(products)}">
+            <div class="product-grid catalog-grid" th:if="${not #lists.isEmpty(products)}">
                 <div th:each="product : ${products}" class="product-card">
                     <a th:href="@{/products/{id}(id=${product.id})}" class="product-link">
                         <div class="product-image">
@@ -136,7 +136,7 @@
                         </div>
 
                         <div class="product-info">
-                            <h3 class="product-name" th:text="${product.name}">Tên linh kiện</h3>
+                            <h3 class="product-name" th:title="${product.name}" th:text="${product.name}">Tên linh kiện</h3>
 
                             <!-- Key Component Badges -->
                             <div class="product-specs">
@@ -184,8 +184,17 @@
                             </div>
                         </div>
                     </a>
+                    <form class="catalog-cart" th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <button type="submit" th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}">
+                            <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
+                            <span th:text="${product.stockQuantity > 0 ? 'Thêm vào giỏ hàng' : 'Hết hàng'}">Thêm vào giỏ hàng</span>
+                        </button>
+                    </form>
                 </div>
             </div>
+
+            <div id="cart-feedback" role="status" aria-live="polite"></div>
 
             <!-- No Products -->
             <div class="no-products store-empty" th:if="${#lists.isEmpty(products)}">
@@ -217,7 +226,6 @@
             </div>
         </div>
 
-        <div th:replace="~{client/fragments/chat-ai :: chat-widget}"></div>
         <div th:replace="~{client/fragments/chat-admin :: admin-chat-widget}"></div>
     </main>
 

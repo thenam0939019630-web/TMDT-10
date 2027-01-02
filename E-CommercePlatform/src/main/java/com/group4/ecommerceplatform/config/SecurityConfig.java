@@ -94,8 +94,6 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/pc-builder", "/competitive", "/competitive/combo", "/competitive/upgrade", "/competitive/battle/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/pc-builder/check-compatibility").permitAll()
-                        // AI Chatbot công khai cho khách hỏi tư vấn sản phẩm (có CSRF)
-                        .requestMatchers(HttpMethod.POST, "/chat").permitAll()
                         // Khu vực quản trị: chỉ ADMIN
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         // Khu vực khách hàng / người dùng đã đăng nhập
@@ -170,7 +168,6 @@ public class SecurityConfig {
                 || uri.equals("/pc-builder/check-compatibility")
                 || uri.equals("/pc-builder/save")
                 || uri.equals("/pc-builder/add-to-cart")
-                || uri.equals("/chat")
                 || (accept != null && accept.contains(MediaType.APPLICATION_JSON_VALUE))
                 || "XMLHttpRequest".equalsIgnoreCase(xrw);
     }

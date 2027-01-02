@@ -52,7 +52,7 @@ class Phase3RegressionTests {
         agent.setRole("STAFF");
         var principal = new CustomUserDetails(agent);
         var auth = new UsernamePasswordAuthenticationToken(principal,null,principal.getAuthorities());
-        when(repo.existsByIdAndRoleAndIsActiveTrueAndSessionVersion(42,"STAFF",0)).thenReturn(true);
+        when(repo.findById(42)).thenReturn(Optional.of(agent));
         var interceptor = channel.interceptor();
         assertNotNull(interceptor.preSend(frame(StompCommand.SUBSCRIBE,"/topic/support",auth),null));
         for (String path : List.of("/topic/admin/messages","/user/topic/messages","/topic/**","/topic/messages-user123")) {
@@ -61,7 +61,7 @@ class Phase3RegressionTests {
         for (String path : List.of("/app/chat.sendToAdmin","/app/chat.sendToUser","/topic/support")) {
             assertThrows(AccessDeniedException.class,()->interceptor.preSend(frame(StompCommand.SEND,path,auth),null));
         }
-        when(repo.existsByIdAndRoleAndIsActiveTrueAndSessionVersion(42,"STAFF",0)).thenReturn(false);
+        agent.setIsActive(false);
         assertThrows(AccessDeniedException.class,()->interceptor.preSend(frame(StompCommand.SUBSCRIBE,"/topic/support",auth),null));
     }
 

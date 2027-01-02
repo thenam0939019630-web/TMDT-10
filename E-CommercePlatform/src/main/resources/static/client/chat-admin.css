@@ -1,9 +1,9 @@
 
 .chat-admin-container {
     position: fixed;
-    bottom: 30px;
-    right: 100px;
-    z-index: 999;
+    bottom: 16px;
+    right: 16px;
+    z-index: 1001;
 }
 
 .admin-theme-btn {

@@ -249,35 +249,13 @@ class Phase6FeatureTests {
                             .contentType(MediaType.APPLICATION_JSON).content(payload))
                     .andExpect(status().isBadRequest());
         }
-        for (String payload : List.of("{}", "{\"message\":42}", "{\"message\":{}}", "[]")) {
-            mvc.perform(post("/chat").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload))
-                    .andExpect(status().isBadRequest());
-        }
     }
 
     @Test
-    void aiChatbotHandlesOfflinePcBuilderAndComponentQueries() throws Exception {
-        mvc.perform(post("/chat")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"message\":\"Tư vấn build pc tương thích\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("chưa được kích hoạt")))
-                .andExpect(content().string(containsString("/pc-builder")));
-
-        mvc.perform(post("/chat")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"message\":\"Tìm CPU dưới 6 triệu\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("chưa được kích hoạt")))
-                .andExpect(content().string(containsString("/products/")));
-
-        mvc.perform(post("/chat")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"message\":\"   \"}"))
-                .andExpect(status().isBadRequest());
+    void retiredChatEndpointIsUnavailableToCustomers() throws Exception {
+        mvc.perform(post("/chat").with(user(user1)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

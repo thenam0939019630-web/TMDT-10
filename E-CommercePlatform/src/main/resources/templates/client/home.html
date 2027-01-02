@@ -10,7 +10,6 @@
     <link rel="stylesheet" th:href="@{/client/global.css}">
     <link rel="stylesheet" th:href="@{/client/products.css}">
     <link rel="stylesheet" th:href="@{/client/home.css}">
-    <link rel="stylesheet" th:href="@{/client/chat-ai.css}">
     <link rel="stylesheet" th:href="@{/client/chat-admin.css}">
     <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
 </head>
@@ -187,14 +186,13 @@
                         <span class="material-symbols-outlined">build</span>
                         <div>
                             <h4>Tư Vấn Tương Thích Chuẩn Xác</h4>
-                            <p>Đội ngũ kỹ thuật và trợ lý AI hỗ trợ kiểm tra Socket, RAM DDR4/DDR5 và nguồn PSU.</p>
+                            <p>Đội ngũ kỹ thuật hỗ trợ kiểm tra Socket, RAM DDR4/DDR5 và nguồn PSU.</p>
                         </div>
                     </div>
                 </div>
             </section>
         </div>
 
-        <div th:replace="~{client/fragments/chat-ai :: chat-widget}"></div>
         <div th:replace="~{client/fragments/chat-admin :: admin-chat-widget}"></div>
     </main>
 

@@ -163,7 +163,7 @@ public class CartServiceImpl implements CartService {
             return 0;
         }
 
-        return (int) cartProductRepository.countByCartId(cart.getId());
+        return (int) cartProductRepository.sumQuantityByCartId(cart.getId());
     }
 
     // ==================== Private Helper Methods ====================

@@ -12,6 +12,7 @@ import com.group4.ecommerceplatform.bank.BankConfig;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/cart")
@@ -68,8 +70,24 @@ public class ClientCartController {
         return "client/cart";
     }
 
-    @PostMapping("/add")
+    @PostMapping(value = "/add", params = "quick")
+    public ResponseEntity<?> quickAdd(@RequestParam("productId") Integer productId, HttpSession session) {
+        Integer userId = getCurrentUserId(session);
+        if (userId == null) {
+            return ResponseEntity.status(401).body(Map.of("error", "Vui lòng đăng nhập để tiếp tục"));
+        }
+        try {
+            cartService.addProductToCart(userId, productId, 1);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+        updateCartCountInSession(session, userId);
+        return ResponseEntity.ok(Map.of("count", session.getAttribute("cartItemCount")));
+    }
+
+    @PostMapping(value = "/add", params = "!quick")
     public String addToCart(
+            @RequestParam(value = "buyNow", defaultValue = "false") boolean buyNow,
             @RequestParam("productId") Integer productId,
             @RequestParam(value = "quantity", defaultValue = "1") Integer quantity,
             HttpSession session,
@@ -85,9 +103,9 @@ public class ClientCartController {
 
         try {
             cartService.addProductToCart(userId, productId, quantity);
-            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm sản phẩm vào giỏ hàng");
-            // Cập nhật số lượng giỏ hàng trong session
             updateCartCountInSession(session, userId);
+            if (buyNow) return "redirect:/cart/checkout";
+            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm sản phẩm vào giỏ hàng");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (Exception e) {

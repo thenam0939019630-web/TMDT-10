@@ -5,6 +5,14 @@ let connecting = false;
 let isChatConnected = false;
 let isChatHistoryLoaded = false;
 
+const chatToggle = document.querySelector('#chat-admin-widget .chat-toggle-btn');
+const chatBack = document.querySelector('#adminChatBox .chat-back');
+chatToggle.addEventListener('click', toggleAdminChat);
+chatBack.addEventListener('click', toggleAdminChat);
+document.getElementById('chat-admin-widget').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && chatToggle.getAttribute('aria-expanded') === 'true') toggleAdminChat();
+});
+
 function toggleAdminChat() {
     const chatBox = document.getElementById('adminChatBox');
     const adminIcon = document.querySelector('.admin-icon');
@@ -12,6 +20,9 @@ function toggleAdminChat() {
 
     if (chatBox.style.display === 'none' || chatBox.style.display === '') {
         chatBox.style.display = 'flex';
+        chatToggle.setAttribute('aria-expanded', 'true');
+        chatToggle.setAttribute('aria-label', 'Đóng trò chuyện');
+        chatBack.focus({preventScroll:true});
         adminIcon.style.display = 'none';
         closeIcon.style.display = 'block';
 
@@ -23,11 +34,14 @@ function toggleAdminChat() {
             loadChatHistory();
         }
 
-        if(!isChatConnected) {
+        if(currentCustomerId && !isChatConnected) {
             connectToChatServer();
         }
     } else {
         chatBox.style.display = 'none';
+        chatToggle.setAttribute('aria-expanded', 'false');
+        chatToggle.setAttribute('aria-label', 'Chat với nhân viên PCGear');
+        chatToggle.focus({preventScroll:true});
         adminIcon.style.display = 'block';
         closeIcon.style.display = 'none';
     }

@@ -6,6 +6,8 @@ import com.group4.ecommerceplatform.entities.Product;
 import com.group4.ecommerceplatform.repositories.BrandRepository;
 import com.group4.ecommerceplatform.repositories.CategoryRepository;
 import com.group4.ecommerceplatform.repositories.ProductRepository;
+import com.group4.ecommerceplatform.repositories.UserRepository;
+import com.group4.ecommerceplatform.security.CustomUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +25,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.HashSet;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
@@ -52,6 +57,27 @@ class Phase4StorefrontTests {
         mvc = MockMvcBuilders.webAppContextSetup(webContext)
                 .apply(springSecurity())
                 .build();
+    }
+
+    @Test
+    @Transactional
+    void quickAddRequiresCsrfAndRejectsUnavailableStock(@Autowired UserRepository users) throws Exception {
+        var buyer = new CustomUserDetails(users.findByEmail("khach1@pcgear.vn").orElseThrow());
+        Product product = productRepository.findBySku("CPU-AMD-7600").orElseThrow();
+        String id = product.getId().toString();
+        mvc.perform(post("/cart/add").with(user(buyer)).param("quick", "true").param("productId", id))
+                .andExpect(status().isForbidden());
+
+        product.setStockQuantity(0);
+        productRepository.saveAndFlush(product);
+        String listing = mvc.perform(get("/products").param("search", "Ryzen 5 7600"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(listing.matches("(?s).*<form class=\"catalog-cart\"[^>]*>.*?<button[^>]*disabled[^>]*>.*?Hết hàng.*"));
+        mvc.perform(post("/cart/add").with(user(buyer)).with(csrf())
+                        .param("quick", "true").param("productId", id))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(containsString("tồn kho")));
     }
 
     @Test
