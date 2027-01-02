@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: pcgear-tmdt10
+    branch: deploy/render-neon
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./E-CommercePlatform/Dockerfile
+    dockerContext: ./E-CommercePlatform
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false

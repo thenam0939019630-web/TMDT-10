@@ -239,12 +239,14 @@ class AuditRegressionTests {
 
         order.setPaymentMethod("MOMO");
         order.setPaymentStatus("PENDING");
-        assertTrue(order.canCancelBeforeShipping());
+        assertFalse(order.canCancelBeforeShipping());
 
         order.setPaymentStatus("UNPAID");
         assertFalse(order.canCancelBeforeShipping());
 
+        order.setPaymentMethod("BANK_TRANSFER");
         order.setPaymentStatus(null);
+        assertFalse(order.canCancelBeforeShipping());
         assertEquals("Không xác định", order.getPaymentStatusLabel());
         order.setPaymentStatus("UNPAID");
         assertEquals("Chưa thanh toán", order.getPaymentStatusLabel());

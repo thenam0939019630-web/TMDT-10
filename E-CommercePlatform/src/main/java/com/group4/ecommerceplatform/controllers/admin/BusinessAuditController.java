@@ -33,7 +33,7 @@ public class BusinessAuditController {
     }
     @PostMapping("/contacts/{id}")
     public String resolve(@PathVariable long id){
-        jdbc.update("update contact_requests set resolved=1 where id=?",id);
+        jdbc.update("update contact_requests set resolved=TRUE where id=?",id);
         return "redirect:/admin/audit";
     }
 }

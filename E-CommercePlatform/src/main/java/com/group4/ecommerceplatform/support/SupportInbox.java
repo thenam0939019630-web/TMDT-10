@@ -79,7 +79,7 @@ public class SupportInbox {
             log(c,customer,null,"REOPEN",null,null,null,now);
         }
         db.update("UPDATE support_conversations SET updated_at=? WHERE id=?",now,id);
-        db.update("INSERT INTO messages(sender_id,conversation_id,type,content,is_read,created_at) VALUES(?,?,0,?,0,?)",
+        db.update("INSERT INTO messages(sender_id,conversation_id,type,content,is_read,created_at) VALUES(?,?,0,?,FALSE,?)",
                 customer,id,text(content,2000),now);
         events.publishEvent(new Change(null,null,null,now));
     }
@@ -112,7 +112,7 @@ public class SupportInbox {
         } else {
             if (!admin && !mine) throw denied();
             if ("read".equals(action)) {
-                if (mine && db.update("UPDATE messages SET is_read=1 WHERE conversation_id=? AND type=0 AND is_read=0",id)>0)
+                if (mine && db.update("UPDATE messages SET is_read=TRUE WHERE conversation_id=? AND type=0 AND is_read=FALSE",id)>0)
                     events.publishEvent(new Change(null,null,null,now));
                 return db.queryForList("""
                     SELECT m.type,m.content,m.created_at,u.full_name FROM messages m JOIN users u ON u.id=m.sender_id
@@ -130,7 +130,7 @@ public class SupportInbox {
                 case "close" -> {
                     if (c.owner==null) throw denied();
                     db.update("UPDATE support_conversations SET status='CLOSED',closed_at=?,updated_at=?,transfer_note=NULL WHERE id=?",now,now,id);
-                    db.update("UPDATE messages SET is_read=1 WHERE conversation_id=? AND type=0",id);
+                    db.update("UPDATE messages SET is_read=TRUE WHERE conversation_id=? AND type=0",id);
                     log(c,uid,c.owner,"CLOSE",null,null,seconds(c.started,now),now);
                 }
                 case "reply" -> {
@@ -141,9 +141,9 @@ public class SupportInbox {
                         UPDATE support_conversations SET assigned_staff_id=?,status='IN_PROGRESS',updated_at=?,
                         started_at=COALESCE(started_at,?),first_reply_at=COALESCE(first_reply_at,?) WHERE id=?
                         """,owner,now,now,now,id);
-                    db.update("INSERT INTO messages(sender_id,receiver_id,conversation_id,type,content,is_read,created_at) VALUES(?,?,?,1,?,0,?)",
+                    db.update("INSERT INTO messages(sender_id,receiver_id,conversation_id,type,content,is_read,created_at) VALUES(?,?,?,1,?,FALSE,?)",
                             uid,c.customer,id,message,now);
-                    db.update("UPDATE messages SET is_read=1 WHERE conversation_id=? AND type=0",id);
+                    db.update("UPDATE messages SET is_read=TRUE WHERE conversation_id=? AND type=0",id);
                     log(c,uid,owner,"REPLY",null,c.first==null?seconds(c.opened,now):null,null,now);
                     String email=db.queryForObject("SELECT email FROM users WHERE id=?",String.class,c.customer);
                     events.publishEvent(new Change(email,account.getFullName(),message,now));
@@ -168,7 +168,7 @@ public class SupportInbox {
             SELECT c.id,c.status,c.updated_at,c.started_at,c.transfer_note,a.full_name owner_name,
              CASE WHEN c.status='OPEN' AND ?=0 THEN NULL ELSE u.full_name END customer_name,
              CASE WHEN c.status='OPEN' AND ?=0 THEN NULL ELSE LEFT(m.content,90) END preview,
-             (SELECT COUNT(*) FROM messages x WHERE x.conversation_id=c.id AND x.type=0 AND x.is_read=0) unread
+             (SELECT COUNT(*) FROM messages x WHERE x.conversation_id=c.id AND x.type=0 AND x.is_read=FALSE) unread
             FROM support_conversations c JOIN users u ON u.id=c.customer_id
             LEFT JOIN users a ON a.id=c.assigned_staff_id
             LEFT JOIN messages m ON m.id=(SELECT MAX(y.id) FROM messages y WHERE y.conversation_id=c.id)
@@ -176,6 +176,6 @@ public class SupportInbox {
             """,admin?1:0,admin?1:0,admin?1:0,uid);
         return Map.of("items",rows,"name",actor.getFullName(),
                 "completed",db.queryForObject("SELECT COUNT(*) FROM support_events WHERE owner_id=? AND action_name='CLOSE'",Integer.class,uid),
-                "staff",admin?db.queryForList("SELECT id,full_name FROM users WHERE role='STAFF' AND is_active=1 ORDER BY full_name"):List.of());
+                "staff",admin?db.queryForList("SELECT id,full_name FROM users WHERE role='STAFF' AND is_active=TRUE ORDER BY full_name"):List.of());
     }
 }

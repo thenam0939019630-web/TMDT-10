@@ -83,7 +83,7 @@ class V15CompetitiveIntegrationTests {
         assertThrows(IllegalArgumentException.class,()->promos.support(token,a));
         promos.toggle(id);assertEquals(token,promos.join(id,b));
         assertTrue(coupons.previewCouponForCart(code,p.getPrice(),b,lines(p)).isValid());
-        db.update("update coupons set end_date=? where code=?",java.sql.Timestamp.valueOf(LocalDateTime.now().minusMinutes(1)),code);
+        db.update("update coupons set start_date=?, end_date=? where code=?",java.sql.Timestamp.valueOf(LocalDateTime.now().minusHours(1)),java.sql.Timestamp.valueOf(LocalDateTime.now().minusMinutes(1)),code);
         assertFalse(coupons.previewCouponForCart(code,p.getPrice(),b,lines(p)).isValid());
     }
     @Test void priceAlertSendsOnlyWhenThresholdReachedAndCannotCancelForeign(){

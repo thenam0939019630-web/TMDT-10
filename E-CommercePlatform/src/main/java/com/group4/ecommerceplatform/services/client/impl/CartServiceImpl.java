@@ -89,6 +89,7 @@ public class CartServiceImpl implements CartService {
             cartProduct = new CartProduct();
             cartProduct.setCartId(cart.getId());
             cartProduct.setProductId(productId);
+            cartProduct.setProduct(product);
             cartProduct.setQuantity(quantity);
         }
 

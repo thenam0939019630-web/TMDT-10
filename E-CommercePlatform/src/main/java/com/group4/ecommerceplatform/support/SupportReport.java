@@ -33,7 +33,7 @@ public class SupportReport {
         model.addAttribute("period",period);
         model.addAttribute("range",start+" — "+end.minusDays(1));
         model.addAttribute("team",db.queryForMap("""
-            SELECT COUNT(*) total,COUNT(CASE WHEN is_active=1 THEN 1 END) enabled FROM users WHERE role='STAFF'
+            SELECT COUNT(*) total,COUNT(CASE WHEN is_active=TRUE THEN 1 END) enabled FROM users WHERE role='STAFF'
             """));
         model.addAttribute("threads",db.queryForMap("""
             SELECT COUNT(*) total,COUNT(CASE WHEN status='OPEN' THEN 1 END) waiting,

@@ -13,11 +13,11 @@ public class AdviceController {
 
     @GetMapping
     Object search(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="0") int category) {
-        return Map.of("categories",db.queryForList("SELECT id,name FROM categories WHERE is_active=1 ORDER BY name"),
+        return Map.of("categories",db.queryForList("SELECT id,name FROM categories WHERE is_active=TRUE ORDER BY name"),
             "products",db.queryForList("""
                 SELECT p.id,p.name,p.price,p.stock_quantity,b.name brand,p.short_specs
                 FROM products p JOIN brands b ON b.id=p.brand_id JOIN categories c ON c.id=p.category_id
-                WHERE p.is_active=1 AND c.is_active=1 AND b.is_active=1 AND LOWER(p.name) LIKE ?
+                WHERE p.is_active=TRUE AND c.is_active=TRUE AND b.is_active=TRUE AND LOWER(p.name) LIKE ?
                 AND (?=0 OR p.category_id=?) ORDER BY p.name
                 ""","%"+q.strip().toLowerCase(Locale.ROOT)+"%",category,category));
     }
@@ -27,7 +27,7 @@ public class AdviceController {
         return db.queryForList("""
             SELECT s.spec_name,s.spec_value,s.spec_unit FROM product_specifications s
             JOIN products p ON p.id=s.product_id JOIN categories c ON c.id=p.category_id JOIN brands b ON b.id=p.brand_id
-            WHERE p.id=? AND p.is_active=1 AND c.is_active=1 AND b.is_active=1 ORDER BY s.sort_order
+            WHERE p.id=? AND p.is_active=TRUE AND c.is_active=TRUE AND b.is_active=TRUE ORDER BY s.sort_order
             """,id);
     }
 }

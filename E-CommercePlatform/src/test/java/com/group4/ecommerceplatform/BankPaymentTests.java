@@ -90,6 +90,21 @@ class BankPaymentTests {
                 .andExpect(redirectedUrl("/orders"));
     }
 
+    @Test void codCannotUseTransferPageOrReportEvenWithBankConfigured() throws Exception {
+        var item = new CartProduct();
+        item.setProductId(gpu.getId());
+        item.setQuantity(1);
+        Order order = service.createOrderFromCart(users.findById(buyer.getId()).orElseThrow(),
+                UUID.randomUUID().toString(), List.of(item), gpu.getPrice(), "COD",
+                "Test shipping address", "0900000000", null);
+        em.flush();
+        assertEquals("UNPAID", order.getPaymentStatus());
+        mvc.perform(get(url(order)).with(user(buyer))).andExpect(status().isForbidden());
+        mvc.perform(get(url(order)+"/qr").with(user(buyer))).andExpect(status().isForbidden());
+        mvc.perform(post(url(order)+"/report").with(user(buyer)).with(csrf())).andExpect(status().isForbidden());
+        assertEquals("UNPAID", orders.findById(order.getId()).orElseThrow().getPaymentStatus());
+    }
+
     @Test void checkoutAndDecodeActualPng() throws Exception {
         mvc.perform(post("/cart/add").with(user(buyer)).with(csrf()).param("productId",gpu.getId().toString()))
                 .andExpect(status().is3xxRedirection());

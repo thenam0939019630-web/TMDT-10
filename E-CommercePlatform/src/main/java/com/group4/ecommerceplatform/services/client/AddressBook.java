@@ -33,8 +33,8 @@ public class AddressBook {
     public void setDefault(Integer user,int id){
         users.findByIdForUpdate(user).orElseThrow();
         if(list(user).stream().noneMatch(a->a.id()==id))throw new IllegalArgumentException("Không tìm thấy địa chỉ");
-        jdbc.update("update addresses set is_default=0 where user_id=?",user);
-        jdbc.update("update addresses set is_default=1 where user_id=? and id=?",user,id);
+        jdbc.update("update addresses set is_default=FALSE where user_id=?",user);
+        jdbc.update("update addresses set is_default=TRUE where user_id=? and id=?",user,id);
     }
     @Transactional
     public void delete(Integer user, int id) {

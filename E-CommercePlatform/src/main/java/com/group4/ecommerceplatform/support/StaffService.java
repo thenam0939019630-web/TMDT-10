@@ -94,7 +94,7 @@ public class StaffService {
     public Map<String,Object> list(String q, String state, int page) {
         String match = "%"+q.strip().toLowerCase(Locale.ROOT)+"%";
         String where = " FROM users u WHERE role='STAFF' AND (LOWER(full_name) LIKE ? OR LOWER(email) LIKE ?)"
-                + switch(state) {case "active" -> " AND is_active=1"; case "locked" -> " AND is_active=0"; default -> "";};
+                + switch(state) {case "active" -> " AND is_active=TRUE"; case "locked" -> " AND is_active=FALSE"; default -> "";};
         int count = db.queryForObject("SELECT COUNT(*)"+where,Integer.class,match,match);
         int offset = Math.max(0,Math.min(page,Math.max(0,(count-1)/10)))*10;
         return Map.of("total",count,"page",offset/10,"items",db.queryForList("""

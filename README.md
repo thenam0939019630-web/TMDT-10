@@ -1,3 +1,5 @@
+> **Nhánh Render + Neon V1.6.1** — [Hướng dẫn nâng cấp và cấu hình](DEPLOY-NEON.md). Phần SQL Server bên dưới là tài liệu gốc.
+
 # PCGear Store V1.6.1 — Unified E-commerce Edition (RC)
 **ECOM430984 · Thương mại điện tử · HCMUTE · GV Nguyễn Thanh Tuấn**
 

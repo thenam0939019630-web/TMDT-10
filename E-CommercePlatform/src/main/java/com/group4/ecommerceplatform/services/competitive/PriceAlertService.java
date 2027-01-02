@@ -22,7 +22,7 @@ public class PriceAlertService {
         var account=users.findByIdForUpdate(user).orElseThrow();
         if(!Boolean.TRUE.equals(account.getIsActive())||!"USER".equals(account.getRole())||account.getEmailVerifiedAt()==null)throw new IllegalArgumentException("Xác minh Email trước khi đăng ký theo dõi giá.");
         CompetitiveRules.validBudget(target);
-        var prices=db.query("select p.price from products p join categories c on c.id=p.category_id join brands b on b.id=p.brand_id where p.id=? and p.is_active=1 and c.is_active=1 and b.is_active=1",(r,n)->r.getBigDecimal(1),product);
+        var prices=db.query("select p.price from products p join categories c on c.id=p.category_id join brands b on b.id=p.brand_id where p.id=? and p.is_active=TRUE and c.is_active=TRUE and b.is_active=TRUE",(r,n)->r.getBigDecimal(1),product);
         if(prices.isEmpty()||target.compareTo(prices.getFirst())>=0)throw new IllegalArgumentException("Mức mong muốn phải nhỏ hơn giá hiện tại của sản phẩm đang bán.");
         int count=db.update("update price_alerts set target_price=?,state='WATCHING',attempts=0,next_attempt_at=?,claim_id=null,sent_at=null where user_id=? and product_id=? and state<>'SENDING'",target,Timestamp.valueOf(LocalDateTime.now()),user,product);
         if(count==1)return;
@@ -41,15 +41,15 @@ public class PriceAlertService {
         var now=Timestamp.valueOf(LocalDateTime.now());
         db.update("update price_alerts set state='FAILED',claim_id=null where state='SENDING' and next_attempt_at<=? and attempts>=5",now);
         db.update("update price_alerts set state='WATCHING',claim_id=null where state='SENDING' and next_attempt_at<=? and attempts<5",now);
-        var rows=db.query("select a.id,u.email,p.name,p.price,a.target_price,a.attempts from price_alerts a join users u on u.id=a.user_id join products p on p.id=a.product_id join categories c on c.id=p.category_id join brands b on b.id=p.brand_id where a.state='WATCHING' and a.attempts<5 and a.next_attempt_at<=? and u.is_active=1 and u.email_verified_at is not null and p.is_active=1 and c.is_active=1 and b.is_active=1 and p.stock_quantity>0 and p.price<=a.target_price order by a.id offset 0 rows fetch next 20 rows only",
+        var rows=db.query("select a.id,u.email,p.name,p.price,a.target_price,a.attempts from price_alerts a join users u on u.id=a.user_id join products p on p.id=a.product_id join categories c on c.id=p.category_id join brands b on b.id=p.brand_id where a.state='WATCHING' and a.attempts<5 and a.next_attempt_at<=? and u.is_active=TRUE and u.email_verified_at is not null and p.is_active=TRUE and c.is_active=TRUE and b.is_active=TRUE and p.stock_quantity>0 and p.price<=a.target_price order by a.id offset 0 rows fetch next 20 rows only",
                 (r,n)->new Pending(r.getLong(1),r.getString(2),r.getString(3),r.getBigDecimal(4),r.getBigDecimal(5),r.getInt(6)),now);
         for(var row:rows){
             String claim=UUID.randomUUID().toString();
-            int n=db.update("update price_alerts set state='SENDING',attempts=attempts+1,next_attempt_at=?,claim_id=? where id=? and state='WATCHING' and target_price=? and attempts=? and next_attempt_at<=? and exists(select 1 from products p where p.id=price_alerts.product_id and p.is_active=1 and p.stock_quantity>0 and p.price<=price_alerts.target_price)",
+            int n=db.update("update price_alerts set state='SENDING',attempts=attempts+1,next_attempt_at=?,claim_id=? where id=? and state='WATCHING' and target_price=? and attempts=? and next_attempt_at<=? and exists(select 1 from products p where p.id=price_alerts.product_id and p.is_active=TRUE and p.stock_quantity>0 and p.price<=price_alerts.target_price)",
                     Timestamp.valueOf(LocalDateTime.now().plusMinutes(2)),claim,row.id,row.target,row.attempts,Timestamp.valueOf(LocalDateTime.now()));
             if(n!=1)continue;
             try{
-                var fresh=db.query("select a.id,u.email,p.name,p.price,a.target_price,a.attempts from price_alerts a join users u on u.id=a.user_id join products p on p.id=a.product_id join categories c on c.id=p.category_id join brands b on b.id=p.brand_id where a.id=? and a.claim_id=? and u.is_active=1 and u.email_verified_at is not null and p.is_active=1 and c.is_active=1 and b.is_active=1 and p.stock_quantity>0 and p.price<=a.target_price",
+                var fresh=db.query("select a.id,u.email,p.name,p.price,a.target_price,a.attempts from price_alerts a join users u on u.id=a.user_id join products p on p.id=a.product_id join categories c on c.id=p.category_id join brands b on b.id=p.brand_id where a.id=? and a.claim_id=? and u.is_active=TRUE and u.email_verified_at is not null and p.is_active=TRUE and c.is_active=TRUE and b.is_active=TRUE and p.stock_quantity>0 and p.price<=a.target_price",
                         (r,i)->new Pending(r.getLong(1),r.getString(2),r.getString(3),r.getBigDecimal(4),r.getBigDecimal(5),r.getInt(6)),row.id,claim);
                 if(fresh.isEmpty()){
                     db.update("update price_alerts set state='WATCHING',attempts=attempts-1,claim_id=null,next_attempt_at=? where id=? and claim_id=?",Timestamp.valueOf(LocalDateTime.now().plusMinutes(1)),row.id,claim);continue;

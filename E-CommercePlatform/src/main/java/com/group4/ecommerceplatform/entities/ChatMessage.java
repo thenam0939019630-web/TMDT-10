@@ -30,7 +30,7 @@ public class ChatMessage {
     @Column(name = "type", nullable = false)
     private Integer type; // 0 = CUSTOMER, 1 = ADMIN
 
-    @Column(name = "content", columnDefinition = "NVARCHAR(MAX)", nullable = false)
+    @Column(name = "content", columnDefinition = "TEXT", nullable = false)
     private String content;
 
     @Builder.Default

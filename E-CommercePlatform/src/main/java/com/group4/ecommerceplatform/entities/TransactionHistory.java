@@ -35,7 +35,7 @@ public class TransactionHistory {
     @Column(name = "status", length = 50, nullable = false)
     private String status;
 
-    @Column(name = "raw_response", columnDefinition = "NVARCHAR(MAX)")
+    @Column(name = "raw_response", columnDefinition = "TEXT")
     private String rawResponse;
 
     @Column(name = "paid_at")

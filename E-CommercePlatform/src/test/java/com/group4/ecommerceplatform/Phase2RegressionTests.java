@@ -102,7 +102,7 @@ class Phase2RegressionTests {
     }
 
     @Test
-    void codOrderStartsPendingAndStoresSnapshotAndReceiverFields() {
+    void codOrderStartsUnpaidAndStoresSnapshotAndReceiverFields() {
         Product p = product();
         when(products.findByIdForUpdate(2)).thenReturn(Optional.of(p));
         when(orders.save(any(Order.class))).thenAnswer(call -> {
@@ -112,7 +112,7 @@ class Phase2RegressionTests {
         });
         Order order = orderService().createOrderFromCart(user(), "TEST-ORDER", List.of(item(p, 2)),
                 new BigDecimal("200.50"), "COD", "Test delivery address", "0900000000", "Test note");
-        assertEquals("PENDING", order.getPaymentStatus());
+        assertEquals("UNPAID", order.getPaymentStatus());
         assertNull(order.getPaidAt());
         assertEquals(new BigDecimal("200.50"), order.getSubtotalPrice());
         assertEquals("0900000000", order.getReceiverPhone());
@@ -145,6 +145,8 @@ class Phase2RegressionTests {
         Product p = product();
         Order o = new Order();
         o.setId(4);
+        o.setPaymentMethod("COD");
+        o.setPaymentStatus("UNPAID");
         OrderDetail d = new OrderDetail();
         d.setProductId(2);
         d.setQuantity(2);

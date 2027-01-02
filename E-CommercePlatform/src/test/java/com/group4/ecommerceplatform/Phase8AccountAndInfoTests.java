@@ -263,9 +263,10 @@ class Phase8AccountAndInfoTests {
         try {
             for (String role : List.of("USER", "ADMIN")) {
                 User fixture = accountFixture(role);
+                fixture.setId(userRepository.findByEmail("ADMIN".equals(role) ? "admin@pcgear.vn" : "khach1@pcgear.vn").orElseThrow().getId());
                 String originalHash = fixture.getPassword();
                 UserRepository repo = mock(UserRepository.class);
-                when(repo.findById(9)).thenReturn(Optional.of(fixture));
+                when(repo.findById(fixture.getId())).thenReturn(Optional.of(fixture));
                 when(repo.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
                 AccountServiceImpl service = new AccountServiceImpl();
                 ReflectionTestUtils.setField(service, "userRepository", repo);
@@ -275,7 +276,7 @@ class Phase8AccountAndInfoTests {
                 var result = mvc.perform(post("/account/profile").with(csrf())
                                 .with(user(new CustomUserDetails(fixture)))
                                 .param("fullName", "Updated Name").param("phone", "0901234567")
-                                .param("address", "New Address").param("id", "1")
+                                .param("address", "New Address").param("id", "98765")
                                 .param("role", "SUPERADMIN").param("isActive", "false")
                                 .param("email", "injected@example.com").param("password", "injected"))
                         .andExpect(redirectedUrl("/account/profile"))
@@ -285,7 +286,7 @@ class Phase8AccountAndInfoTests {
                 assertTrue(fixture.getIsActive());
                 assertEquals(originalHash, fixture.getPassword());
                 verify(repo).save(fixture);
-                verify(repo, never()).findById(1);
+                verify(repo, never()).findById(98765);
                 MockHttpSession session = (MockHttpSession) result.getRequest().getSession();
                 SecurityContext context = (SecurityContext) session.getAttribute(
                         HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
@@ -311,8 +312,9 @@ class Phase8AccountAndInfoTests {
         var controller = webContext.getBean(AccountController.class);
         AccountService original = (AccountService) ReflectionTestUtils.getField(controller, "accountService");
         User fixture = accountFixture("ADMIN");
+        fixture.setId(userRepository.findByEmail("admin@pcgear.vn").orElseThrow().getId());
         UserRepository repo = mock(UserRepository.class);
-        when(repo.findById(9)).thenReturn(Optional.of(fixture));
+        when(repo.findById(fixture.getId())).thenReturn(Optional.of(fixture));
         PasswordEncoder encoder = new BCryptPasswordEncoder();
         AccountServiceImpl service = new AccountServiceImpl();
         ReflectionTestUtils.setField(service, "userRepository", repo);
@@ -353,7 +355,7 @@ class Phase8AccountAndInfoTests {
     void passwordRejectsShortSameAndOversizedCurrentAndAcceptsExactly72Utf8Bytes() {
         User fixture = accountFixture("USER");
         UserRepository repo = mock(UserRepository.class);
-        when(repo.findById(9)).thenReturn(Optional.of(fixture));
+        when(repo.findById(fixture.getId())).thenReturn(Optional.of(fixture));
         PasswordEncoder encoder = new BCryptPasswordEncoder();
         AccountServiceImpl service = new AccountServiceImpl();
         ReflectionTestUtils.setField(service, "userRepository", repo);

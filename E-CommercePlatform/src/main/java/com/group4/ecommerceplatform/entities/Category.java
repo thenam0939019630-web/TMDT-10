@@ -26,13 +26,13 @@ public class Category {
 
     @NotBlank(message = "Tên danh mục không được để trống")
     @Size(min = 2, max = 255, message = "Tên danh mục phải có từ 2 đến 255 ký tự")
-    @Column(name = "name", columnDefinition = "NVARCHAR(255)", nullable = false)
+    @Column(name = "name", columnDefinition = "VARCHAR(255)", nullable = false)
     private String name;
 
     @Column(name = "slug", length = 150, nullable = false, unique = true)
     private String slug;
 
-    @Column(name = "description", columnDefinition = "NVARCHAR(500)")
+    @Column(name = "description", columnDefinition = "VARCHAR(500)")
     private String description;
 
     @Column(name = "icon", length = 100)
