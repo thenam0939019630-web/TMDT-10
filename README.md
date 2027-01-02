@@ -4,11 +4,21 @@
 
 ---
 
+## Thanh toán COD và VietQR
+
+Đơn mới dùng COD hoặc BANK_TRANSFER. Máy chủ tạo QR riêng theo giá sau coupon. Khách báo chuyển tiền rồi Admin đối chiếu sao kê trước khi ghi nhận PAID. Đơn MoMo cũ tiếp tục có lịch sử và IPN.
+
+- [Cấu hình ngân hàng và chạy trên macOS](docs/BANK_QR_PAYMENT.md)
+- [Đối soát, hủy và hoàn tiền](docs/PAYMENT_WORKFLOW.md)
+- [Báo cáo kiểm thử và danh sách file](docs/PAYMENT_TEST_REPORT.md)
+
+**Nâng cấp database hiện có** cần sao lưu, kiểm tra bản phục hồi và được chủ cửa hàng xác nhận trước khi chạy script. Nếu chưa có STAFF, chạy [staff_support.sql](database/staff_support.sql) trước. Sau đó chạy [bank_transfer.sql](database/bank_transfer.sql) trên đúng catalog. Cài mới chỉ cần [pcgear_db.sql](database/pcgear_db.sql).
+
 ## Hỗ trợ nhiều nhân viên
 
 Admin tạo tài khoản tại `/admin/staff`, theo dõi hộp thư tại `/admin/messages` và xem thống kê ngày, tuần, tháng tại `/admin/staff/stats`. Nhân viên đăng nhập qua `/auth/login` và vào `/staff/messages`.
 
-**Database hiện có cần sao lưu và nâng cấp trước khi chạy mã mới.** Chọn đúng PCGearDB và dùng [migration riêng](database/staff_support.sql). Chỉ dùng script khởi tạo đầy đủ cho cài đặt mới.
+Xem thứ tự nâng cấp cả hai tính năng ở phần thanh toán phía trên.
 
 - [Cài đặt macOS, quản lý nhân viên và GitHub](docs/STAFF_MANAGEMENT.md)
 - [Bảng phân quyền](docs/ROLE_PERMISSIONS.md)
@@ -23,7 +33,7 @@ Admin tạo tài khoản tại `/admin/staff`, theo dõi hộp thư tại `/admi
 - **Danh mục & Bộ lọc đa tiêu chí (`/products`)**: Lọc đồng thời theo danh mục, thương hiệu, khoảng giá, từ khóa, thông số kỹ thuật động (`socket`, `ram_type`, `vram`, `psu_wattage`...), sắp xếp và phân trang an toàn.
 - **Chi tiết linh kiện (`/products/{id}`)**: Thư viện ảnh nhiều góc nhìn, bảng thông số kỹ thuật động theo nhóm (`product_specifications`), tình trạng tồn kho, thời hạn bảo hành, đánh giá từ khách hàng đã mua hàng.
 - **Giỏ hàng & Thanh toán (`/cart`, `/cart/checkout`)**:
-  - Hỗ trợ **COD (Thanh toán khi nhận hàng)** và **MoMo** (xác thực chữ ký HMAC-SHA256 qua IPN server-to-server, ghi nhận `transaction_histories`).
+  - Hỗ trợ **COD (Thanh toán khi nhận hàng)** và **chuyển khoản VietQR** qua đối soát thủ công.
   - Áp dụng **mã giảm giá (Coupon)** trực tiếp tại Checkout (`PERCENT` có trần giảm tối đa hoặc `FIXED`), kiểm tra điều kiện đơn tối thiểu/thời hạn/giới hạn lượt dùng dưới khóa bi quan `PESSIMISTIC_WRITE`, tự động hoàn tồn kho & lượt mã khi hủy đơn hoặc giao dịch MoMo thất bại.
 - **Theo dõi đơn hàng & Đánh giá (`/orders`, `/orders/{id}`)**: Tiến trình vận chuyển 5 bước (`PENDING → PROCESSING → PACKAGING → DELIVERING → DELIVERED`), xác nhận đã nhận hàng và gửi đánh giá 1 lần cho từng sản phẩm trong đơn đã giao.
 
@@ -45,7 +55,7 @@ Admin tạo tài khoản tại `/admin/staff`, theo dõi hộp thư tại `/admi
 - **Dashboard (`/admin/dashboard`)**: Doanh thu theo ngày/tháng/năm và top sản phẩm bán chạy (tương thích Azure SQL Edge & SQL Server không cần .NET CLR `FORMAT()`).
 - **Quản lý Sản phẩm (`/admin/products`)**: CRUD sản phẩm kèm thông số kỹ thuật động (`product_specifications`), thư viện ảnh (`product_images`) và bật/tắt trạng thái kinh doanh.
 - **Quản lý Danh mục & Thương hiệu (`/admin/categories`, `/admin/brands`)**: CRUD kèm khóa xóa an toàn khi còn sản phẩm liên kết.
-- **Quản lý Đơn hàng (`/admin/orders`, `/admin/orders/detail/{id}`)**: Xem chi tiết đơn hàng, cập nhật tiến trình giao hàng và trạng thái thanh toán COD (chặn sửa đơn `CANCELLED` và đơn `MOMO`).
+- **Quản lý Đơn hàng (`/admin/orders`, `/admin/orders/detail/{id}`)**: Xem chi tiết đơn hàng, đối soát VietQR, cập nhật tiến trình giao hàng và trạng thái thanh toán COD (chặn sửa đơn `CANCELLED` và đơn `MOMO`).
 - **Quản lý Mã giảm giá (`/admin/coupons`)**: Tạo/sửa/bật-tắt coupon (`PERCENT`/`FIXED`), bảo vệ bộ đếm `used_count`.
 - **Quản lý Người dùng (`/admin/users`)**: Tìm kiếm và khóa/mở tài khoản (chặn admin tự khóa chính mình).
 - **Tin nhắn hỗ trợ (`/admin/messages`)**: Trao đổi realtime với khách hàng.
@@ -109,9 +119,10 @@ DB_PASSWORD=YOUR_LOCAL_SQL_PASSWORD
 SERVER_PORT=8080
 
 # Tùy chọn — có thể để trống, website vẫn khởi chạy bình thường
-MOMO_PARTNER_CODE=
-MOMO_ACCESS_KEY=
-MOMO_SECRET_KEY=
+BANK_CODE=
+BANK_ACCOUNT_NUMBER=
+BANK_ACCOUNT_NAME=
+BANK_NAME=
 GEMINI_API_KEY=
 ```
 
@@ -177,6 +188,7 @@ HSF_TEST-main/
 ├── .gitignore                      # Chặn commit .env và target/
 ├── README.md                       # Tài liệu hướng dẫn PCGear Store
 ├── database/
+│   ├── bank_transfer.sql          # Nâng cấp VietQR
 │   ├── pcgear_db.sql               # Script khởi tạo 18 bảng + dữ liệu mẫu PCGearDB
 │   └── PHASE*_REVIEW.md            # Báo cáo review & kiểm thử từng giai đoạn
 └── E-CommercePlatform/
@@ -203,7 +215,7 @@ HSF_TEST-main/
 ## Lưu ý bảo mật & giới hạn triển khai
 
 - Không commit file `.env`, mật khẩu SQL Server hay API key vào Git.
-- Khi để trống `MOMO_*`, đơn hàng **COD** hoạt động đầy đủ; thanh toán MoMo báo cấu hình thiếu một cách an toàn và tự hoàn tồn kho/lượt mã giảm giá.
+- Thiếu cấu hình BANK_* sẽ tắt VietQR. COD vẫn khả dụng. MOMO_* chỉ dùng để xử lý giao dịch cũ.
 - Khi để trống `GEMINI_API_KEY`, chatbot AI không chặn khởi động ứng dụng và chuyển sang chế độ gợi ý linh kiện nội bộ từ `PCGearDB`.
 - `/chat` là API POST JSON (`{"message":"Tư vấn CPU"}`) có CSRF, không phải trang GET; `/ws-chat` là endpoint SockJS/STOMP dành cho người dùng đã đăng nhập.
 - Trước production, cấu hình HTTPS, cookie session `secure`, thông tin SQL riêng với quyền tối thiểu và callback MoMo công khai phù hợp môi trường; URL localhost và `trustServerCertificate=true` chỉ phục vụ phát triển local.
