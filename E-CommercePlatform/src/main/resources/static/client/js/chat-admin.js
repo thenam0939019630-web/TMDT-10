@@ -1,6 +1,7 @@
 let stompAdminClient = null;
 let currentCustomerId = null;
 let currentCustomerName = null;
+let connecting = false;
 let isChatConnected = false;
 let isChatHistoryLoaded = false;
 
@@ -32,25 +33,40 @@ function toggleAdminChat() {
     }
 }
 
-function connectToChatServer() {
+async function connectToChatServer() {
     if (!currentCustomerId) {
         console.error("Không thể kết nối: Chưa có thông tin user");
         return;
     }
 
-    const socket = new SockJS('/ws-chat');
+    if (connecting || isChatConnected) return;
+    connecting = true;
+    let socket;
+    try {
+        socket = await chatTransport.open();
+    } catch {
+        connecting = false;
+        setTimeout(connectToChatServer, 5000);
+        return;
+    }
     stompAdminClient = Stomp.over(socket);
 
+    stompAdminClient.debug = null;
     stompAdminClient.connect({}, function (frame) {
+        connecting = false;
+        chatTransport.ready();
         isChatConnected = true;
 
         // Subscribe đúng kênh cá nhân của user đã đăng nhập (Spring Security tự định tuyến theo Principal)
         stompAdminClient.subscribe('/user/topic/messages', function (message) {
             const msgData = JSON.parse(message.body);
-            displayAdminReply(msgData.content, msgData.timestamp);
+            displayAdminReply(msgData.content, msgData.timestamp, msgData.senderName);
         });
-    }, function(error) {
-        console.error("Lỗi kết nối WebSocket: ", error);
+        loadChatHistory();
+    }, function() {
+        chatTransport.retry();
+        isChatConnected = connecting = false;
+        setTimeout(connectToChatServer, 4000);
     });
 }
 
@@ -60,9 +76,6 @@ function sendAdminChatMessage() {
 
     if (text !== "" && stompAdminClient && isChatConnected) {
         const chatMessage = {
-            senderId: currentCustomerId,
-            senderName: currentCustomerName,
-            receiverId: null,
             content: text,
             type: 'CHAT'
         };
@@ -78,17 +91,27 @@ function sendAdminChatMessage() {
         input.value = '';
         container.scrollTop = container.scrollHeight;
     } else {
-        console.log("Chưa kết nối được với Server!");
+        input.setCustomValidity('Hãy đăng nhập và đợi chat kết nối trước khi gửi.');
+        input.reportValidity();
+        input.setCustomValidity('');
     }
 }
 
-function displayAdminReply(text, timestamp) {
+function displayAdminReply(text, timestamp, name) {
     const container = document.getElementById('adminChatMessages');
     const msgDiv = document.createElement('div');
     msgDiv.className = 'message bot';
 
     const textNode = document.createElement('span');
-    textNode.textContent = text;
+    textNode.textContent = (name || 'PCGear') + ' · ';
+    for (const part of text.split(/(https?:\/\/[^\s]+\/products\/\d+)/g)) {
+        if (part.startsWith(location.origin + '/products/') && /^\d+$/.test(part.split('/').pop())) {
+            const link = document.createElement('a');
+            link.href = part;
+            link.textContent = 'Xem sản phẩm';
+            textNode.append(link);
+        } else textNode.append(part);
+    }
     msgDiv.appendChild(textNode);
 
     if (timestamp) {
@@ -151,7 +174,7 @@ function initializeUserInfo() {
         }
     }
 
-    console.log('User initialized:', currentCustomerId, currentCustomerName);
+
 }
 
 // Hàm load lịch sử chat
@@ -182,7 +205,7 @@ function loadChatHistory() {
                     displayUserMessage(msg.content, msg.timestamp);
                 } else {
                     // Tin nhắn từ admin
-                    displayAdminReply(msg.content, msg.timestamp);
+                    displayAdminReply(msg.content, msg.timestamp, msg.senderName);
                 }
             });
 

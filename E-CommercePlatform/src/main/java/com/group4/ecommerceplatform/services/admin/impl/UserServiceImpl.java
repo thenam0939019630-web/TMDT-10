@@ -19,11 +19,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public Page<User> getUserList(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return userRepository.findAll(pageable);
-        }
-        String q = keyword.trim();
-        return userRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(q, q, pageable);
+        return userRepository.nonStaff(keyword == null ? "" : keyword.strip(),pageable);
     }
 
     @Override
@@ -40,6 +36,7 @@ public class UserServiceImpl implements UserService {
         }
         User user = userRepository.findById(targetUserId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy người dùng"));
+        if ("STAFF".equals(user.getRole())) throw new IllegalStateException("Sử dụng Quản lý nhân viên");
         user.setIsActive(!Boolean.TRUE.equals(user.getIsActive()));
         userRepository.save(user);
     }

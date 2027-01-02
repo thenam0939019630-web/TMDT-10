@@ -8,7 +8,7 @@ import com.group4.ecommerceplatform.security.CurrentUserHelper;
 import com.group4.ecommerceplatform.services.client.CartService;
 import com.group4.ecommerceplatform.services.client.CouponClientService;
 import com.group4.ecommerceplatform.services.client.OrderService;
-import com.group4.ecommerceplatform.services.payment.MomoPaymentService;
+import com.group4.ecommerceplatform.bank.BankConfig;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -30,7 +30,7 @@ public class ClientCartController {
     private CartService cartService;
 
     @Autowired
-    private MomoPaymentService momoPaymentService;
+    private BankConfig bank;
 
     @Autowired
     private OrderService orderService;
@@ -212,6 +212,7 @@ public class ClientCartController {
         model.addAttribute("savedAddress", currentUser != null ? currentUser.getAddress() : null);
         model.addAttribute("savedPhone", currentUser != null ? currentUser.getPhone() : null);
 
+        model.addAttribute("bankAvailable", bank != null && bank.available());
         return "client/checkout";
     }
 
@@ -261,7 +262,7 @@ public class ClientCartController {
             @RequestParam("address") String address,
             @RequestParam(value = "phone", required = false) String phone,
             @RequestParam(value = "note", required = false) String note,
-            @RequestParam(value = "paymentMethod", defaultValue = "MOMO") String paymentMethod,
+            @RequestParam(value = "paymentMethod", defaultValue = "COD") String paymentMethod,
             @RequestParam(value = "couponCode", required = false) String couponCode,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
@@ -316,26 +317,21 @@ public class ClientCartController {
                 return processCODOrder(session, redirectAttributes, userId, cartItems, cartTotal,
                                       address.trim(), phone, note, couponCode, tempOrderCode);
             } else {
-                if (!"MOMO".equalsIgnoreCase(paymentMethod)) {
-                    throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ");
+                if (!"BANK_TRANSFER".equals(paymentMethod) || bank == null || !bank.available()) {
+                    throw new IllegalArgumentException("Phương thức thanh toán không khả dụng");
                 }
                 User user = orderService.findUserById(userId);
-                Order order = orderService.createOrderFromCart(user, tempOrderCode, cartItems, cartTotal,
-                        "MOMO", address.trim(), phone, note, couponCode);
-                String paymentUrl;
-                try {
-                    paymentUrl = momoPaymentService.createPaymentUrl(order);
-                } catch (Exception ex) {
-                    orderService.cancelOrder(order.getId());
-                    throw ex;
-                }
-                cartService.clearCart(userId);
-                updateCartCountInSession(session, userId);
-                return "redirect:" + paymentUrl;
+                Order order = orderService.checkoutTransfer(user, tempOrderCode, cartItems, cartTotal,
+                        address.trim(), phone, note, couponCode);
+                session.setAttribute("cartItemCount", 0);
+                for (String key : List.of("pendingCartItems","pendingCartTotal","pendingAddress","pendingPhone",
+                        "pendingNote","pendingOrderCode","pendingPaymentMethod")) session.removeAttribute(key);
+                return "redirect:/payment/bank-transfer/" + order.getId();
             }
 
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi xảy ra: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", e instanceof IllegalArgumentException
+                    ? e.getMessage() : "Không thể đặt hàng. Vui lòng kiểm tra lại giỏ hàng.");
             return "redirect:/cart/checkout";
         } finally {
             activeCheckouts.remove(userId);

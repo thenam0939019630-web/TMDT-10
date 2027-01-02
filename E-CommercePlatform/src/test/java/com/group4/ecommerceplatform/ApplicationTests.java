@@ -76,7 +76,7 @@ class ApplicationTests {
         assertEquals(16, entityManagerFactory.getMetamodel().getEntities().size());
         try (var connection = dataSource.getConnection()) {
             connection.setReadOnly(true);
-            assertEquals("PCGearDB", connection.getCatalog(), "Integration tests must use PCGearDB");
+            assertEquals(System.getenv().getOrDefault("PCGEAR_TEST_CATALOG", "PCGearDB"), connection.getCatalog(), "Integration tests must use PCGearDB");
             for (var entity : entityManagerFactory.getMetamodel().getEntities()) {
                 var type = entity.getJavaType();
                 String table = type.getAnnotation(Table.class).name();

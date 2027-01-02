@@ -221,7 +221,7 @@ class Phase6RegressionTests {
     }
 
     @Test
-    void momoRoundsFinalVndAndProductLocksUseStableOrder() {
+    void bankRoundsFinalVndAndProductLocksUseStableOrder() {
         OrderServiceImpl service = new OrderServiceImpl();
         ProductRepository products = mock(ProductRepository.class);
         OrderRepository orders = mock(OrderRepository.class);
@@ -244,8 +244,10 @@ class Phase6RegressionTests {
             item.setQuantity(1);
             items.add(item);
         }
+        ReflectionTestUtils.setField(service,"bank",new com.group4.ecommerceplatform.bank.BankConfig("999999","000000","QA","QA"));
+        ReflectionTestUtils.setField(service,"ledger",mock(com.group4.ecommerceplatform.bank.BankLedger.class));
         Order order = service.createOrderFromCart(user, "TEST", items, new BigDecimal("200.50"),
-                "MOMO", "Test shipping address", null, null, null);
+                "BANK_TRANSFER", "Test shipping address", null, null, null);
         assertEquals(new BigDecimal("200.50"), order.getSubtotalPrice());
         assertEquals(201L, order.getFinalPrice().longValueExact());
         var sequence = inOrder(products);
@@ -337,15 +339,13 @@ class Phase6RegressionTests {
     }
 
     @Test
-    void paymentUrlFailureCancelsCouponOrderAndRetainsCart() throws Exception {
+    void legacyMomoRequestCannotCreateNewOrderOrClearCart() throws Exception {
         ClientCartController controller = new ClientCartController();
         CartService carts = mock(CartService.class);
         OrderService orders = mock(OrderService.class);
-        MomoPaymentService payment = mock(MomoPaymentService.class);
         CurrentUserHelper current = mock(CurrentUserHelper.class);
         ReflectionTestUtils.setField(controller, "cartService", carts);
         ReflectionTestUtils.setField(controller, "orderService", orders);
-        ReflectionTestUtils.setField(controller, "momoPaymentService", payment);
         ReflectionTestUtils.setField(controller, "currentUserHelper", current);
         when(current.getCurrentUserId()).thenReturn(1);
         CartProduct item = new CartProduct();
@@ -353,17 +353,9 @@ class Phase6RegressionTests {
         item.setQuantity(1);
         when(carts.getCartItems(1)).thenReturn(List.of(item));
         when(carts.calculateCartTotal(1)).thenReturn(new BigDecimal("100"));
-        User user = new User();
-        user.setId(1);
-        when(orders.findUserById(1)).thenReturn(user);
-        Order order = new Order();
-        order.setId(7);
-        when(orders.createOrderFromCart(eq(user), anyString(), anyList(), any(), eq("MOMO"),
-                anyString(), any(), any(), eq("TEST"))).thenReturn(order);
-        when(payment.createPaymentUrl(order)).thenThrow(new IllegalStateException("Gateway unavailable"));
         assertEquals("redirect:/cart/checkout", controller.proceedCheckout("Test delivery address", null, null,
                 "MOMO", "TEST", new MockHttpSession(), new RedirectAttributesModelMap()));
-        verify(orders, times(1)).cancelOrder(7);
+        verifyNoInteractions(orders);
         verify(carts, never()).clearCart(anyInt());
     }
 }

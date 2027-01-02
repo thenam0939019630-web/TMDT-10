@@ -70,6 +70,10 @@ public class User {
     @JsonIgnore
     private List<PcBuild> pcBuilds = new ArrayList<>();
 
+    @Column(name = "session_version")
+    @JsonIgnore
+    private int sessionVersion;
+
     @PrePersist
     protected void onCreate() {
         LocalDateTime now = LocalDateTime.now();

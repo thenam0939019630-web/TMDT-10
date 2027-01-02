@@ -12,7 +12,7 @@ import java.util.List;
 @Repository
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
 
-    @Query("SELECT m FROM ChatMessage m WHERE m.sender.id = :userId OR m.receiver.id = :userId ORDER BY m.createdAt ASC")
+    @Query("SELECT m FROM ChatMessage m WHERE (m.type=0 AND m.sender.id = :userId) OR (m.type=1 AND m.receiver.id = :userId) ORDER BY m.createdAt ASC, m.id ASC")
     List<ChatMessage> findChatHistoryByUserId(@Param("userId") Integer userId);
 
     @Query("SELECT DISTINCT u FROM User u WHERE " +

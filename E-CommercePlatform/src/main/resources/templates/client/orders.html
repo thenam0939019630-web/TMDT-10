@@ -118,31 +118,34 @@
                             <span class="total-price" th:text="${#numbers.formatDecimal(order.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
                         </div>
                         <div class="order-actions">
+                            <a th:if="${order.bankTransfer}" class="btn btn-detail"
+                               th:href="@{/payment/bank-transfer/{id}(id=${order.id})}"
+                               th:text="${order.awaitingTransfer ? 'Thanh toán QR' : 'Trạng thái chuyển khoản'}"></a>
                             <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-detail">
                                 <span class="material-symbols-outlined">visibility</span>
                                 Chi tiết
                             </a>
-                            <button th:if="${order.paymentMethod == 'COD' and order.canCancelBeforeShipping()}"
+                            <button th:if="${(order.paymentMethod == 'COD' or order.bankTransfer) and order.canCancelBeforeShipping()}"
                                     type="button"
                                     class="btn btn-cancel"
                                     th:onclick="'if(confirm(\'Bạn có chắc muốn hủy đơn hàng này?\')) { document.getElementById(\'cancelForm' + ${order.id} + '\').submit(); }'">
                                 <span class="material-symbols-outlined">cancel</span>
                                 Hủy đơn
                             </button>
-                            <button th:if="${order.paymentStatus == 'CANCELLED'}"
+                            <button th:if="${order.paymentMethod == 'COD' and order.paymentStatus == 'CANCELLED'}"
                                     type="button"
                                     class="btn btn-delete"
                                     th:onclick="'if(confirm(\'Bạn có chắc muốn xóa đơn hàng này?\')) { document.getElementById(\'deleteForm' + ${order.id} + '\').submit(); }'">
                                 <span class="material-symbols-outlined">delete</span>
                                 Xóa đơn
                             </button>
-                            <form th:if="${order.paymentMethod == 'COD' and order.canCancelBeforeShipping()}"
+                            <form th:if="${(order.paymentMethod == 'COD' or order.bankTransfer) and order.canCancelBeforeShipping()}"
                                   th:id="'cancelForm' + ${order.id}"
                                   th:action="@{/orders/{id}/cancel(id=${order.id})}"
                                   method="post"
                                   style="display: none;">
                             </form>
-                            <form th:if="${order.paymentStatus == 'CANCELLED'}"
+                            <form th:if="${order.paymentMethod == 'COD' and order.paymentStatus == 'CANCELLED'}"
                                   th:id="'deleteForm' + ${order.id}"
                                   th:action="@{/orders/{id}/delete(id=${order.id})}"
                                   method="post"

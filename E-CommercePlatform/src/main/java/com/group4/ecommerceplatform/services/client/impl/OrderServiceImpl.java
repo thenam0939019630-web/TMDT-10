@@ -1,5 +1,7 @@
 package com.group4.ecommerceplatform.services.client.impl;
 
+import com.group4.ecommerceplatform.bank.BankConfig;
+import com.group4.ecommerceplatform.bank.BankLedger;
 import com.group4.ecommerceplatform.entities.CartProduct;
 import com.group4.ecommerceplatform.entities.Order;
 import com.group4.ecommerceplatform.entities.OrderDetail;
@@ -32,6 +34,16 @@ public class OrderServiceImpl implements OrderService {
     private OrderRepository orderRepository;
 
     @Autowired
+    private BankConfig bank;
+
+    @Autowired
+    @org.springframework.beans.factory.annotation.Qualifier("clientCartService")
+    private com.group4.ecommerceplatform.services.client.CartService carts;
+
+    @Autowired
+    private BankLedger ledger;
+
+    @Autowired
     private OrderDetailRepository orderDetailRepository;
 
     @Autowired
@@ -59,8 +71,13 @@ public class OrderServiceImpl implements OrderService {
         String normalizedMethod = ("CASH".equalsIgnoreCase(paymentMethod) || "COD".equalsIgnoreCase(paymentMethod))
                 ? "COD"
                 : paymentMethod == null ? "" : paymentMethod.toUpperCase(java.util.Locale.ROOT);
-        if (!java.util.Set.of("COD", "MOMO").contains(normalizedMethod)) {
+        if (!java.util.Set.of("COD", "BANK_TRANSFER").contains(normalizedMethod)) {
             throw new IllegalArgumentException("Phương thức thanh toán không hợp lệ");
+        }
+
+        boolean transfer = "BANK_TRANSFER".equals(normalizedMethod);
+        if (transfer && !bank.available()) {
+            throw new IllegalArgumentException("Chuyển khoản tạm ngưng. Vui lòng chọn COD.");
         }
 
         // Tạo Order
@@ -77,8 +94,7 @@ public class OrderServiceImpl implements OrderService {
         order.setFinalPrice(total);
         order.setPaymentMethod(normalizedMethod);
 
-        // Only a verified gateway IPN can mark MOMO PAID.
-        order.setPaymentStatus("PENDING");
+        order.setPaymentStatus(transfer ? "UNPAID" : "PENDING");
         order.setPaidAt(null);
 
         order.setCreatedAt(LocalDateTime.now());
@@ -151,11 +167,11 @@ public class OrderServiceImpl implements OrderService {
             finalPrice = consumed.finalPrice();
         }
 
-        if ("MOMO".equals(normalizedMethod)) {
+        if (transfer) {
             finalPrice = finalPrice.setScale(0, java.math.RoundingMode.HALF_UP);
         }
-        if ("MOMO".equals(normalizedMethod) && finalPrice.signum() <= 0) {
-            throw new IllegalArgumentException("Đơn hàng thanh toán MoMo phải có tổng tiền sau giảm giá lớn hơn 0đ. Vui lòng chọn thanh toán COD.");
+        if (transfer && (finalPrice.signum() <= 0 || finalPrice.precision() > 13)) {
+            throw new IllegalArgumentException("Số tiền không phù hợp với VietQR. Vui lòng chọn thanh toán COD.");
         }
 
         order.setSubtotalPrice(actualTotal);
@@ -177,6 +193,15 @@ public class OrderServiceImpl implements OrderService {
         order.getOrderDetails().addAll(savedOrderDetails);
 
         log.info("Order created successfully with ID: {}", order.getId());
+        return order;
+    }
+
+    @Override
+    @Transactional
+    public Order checkoutTransfer(User user, String orderCode, List<CartProduct> items, BigDecimal total,
+                                  String address, String phone, String note, String coupon) {
+        Order order = createOrderFromCart(user, orderCode, items, total, "BANK_TRANSFER", address, phone, note, coupon);
+        carts.clearCart(user.getId());
         return order;
     }
 
@@ -216,12 +241,34 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
+        cancelLocked(order);
+    }
+
+    @Override
+    @Transactional
+    public boolean cancelOwnOrder(Integer orderId, Integer customerId) {
+        Order order = orderRepository.findByIdForUpdate(orderId).orElseThrow();
+        if (!order.getUser().getId().equals(customerId)
+                || (!order.isBankTransfer() && !"COD".equals(order.getPaymentMethod()))) {
+            throw new SecurityException("Không thể hủy đơn này");
+        }
+        cancelLocked(order);
+        return "REFUND_PENDING".equals(order.getPaymentStatus());
+    }
+
+    private void cancelLocked(Order order) {
+        Integer orderId = order.getId();
         if (!order.canCancelBeforeShipping()) {
-            throw new RuntimeException("Chỉ có thể hủy đơn chưa thanh toán và chưa đóng gói");
+            throw new RuntimeException("Không thể hủy đơn ở trạng thái hiện tại");
         }
 
         // Cập nhật trạng thái thành CANCELLED
-        order.setPaymentStatus("CANCELLED");
+        boolean refund = order.isBankTransfer() && "PAID".equals(order.getPaymentStatus());
+        order.setPaymentStatus(refund ? "REFUND_PENDING" : "CANCELLED");
+        if (order.isBankTransfer()) {
+            ledger.record(order, order.getUser(), refund ? "REFUND_REQUEST" : "CANCEL",
+                    refund ? "PENDING" : "FAILED", null, null);
+        }
         order.setShippingStatus("CANCELLED");
         for (OrderDetail detail : order.getOrderDetails().stream()
                 .sorted(java.util.Comparator.comparing(OrderDetail::getProductId)).toList()) {
@@ -246,7 +293,7 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
         // Chỉ cho phép xóa đơn hàng đã bị hủy
-        if (!"CANCELLED".equals(order.getPaymentStatus())) {
+        if (!"COD".equals(order.getPaymentMethod()) || !"CANCELLED".equals(order.getPaymentStatus())) {
             throw new RuntimeException("Chỉ có thể xóa đơn hàng đã bị hủy");
         }
 

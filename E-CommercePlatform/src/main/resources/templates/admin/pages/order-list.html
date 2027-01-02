@@ -24,10 +24,26 @@
                     <div class="row mb-3 mt-3">
                         <div class="col-lg-12">
                             <form class="input-group" th:action="@{/admin/orders}" method="get">
-                <input type="hidden" name="size" th:value="${size}">
+                <select name="method" aria-label="Phương thức" class="form-select">
+                                    <option value="">Mọi phương thức</option>
+                                    <option th:selected="${method=='COD'}" value="COD">COD</option>
+                                    <option th:selected="${method=='BANK_TRANSFER'}" value="BANK_TRANSFER">VietQR</option>
+                                    <option th:selected="${method=='MOMO'}" value="MOMO">MoMo cũ</option>
+                                </select>
+                                <select name="state" aria-label="Thanh toán" class="form-select">
+                                    <option value="">Mọi trạng thái</option>
+                                    <option th:selected="${state=='UNPAID'}" value="UNPAID">Chưa thanh toán</option>
+                                    <option th:selected="${state=='PENDING_VERIFICATION'}" value="PENDING_VERIFICATION">Chờ xác nhận</option>
+                                    <option th:selected="${state=='PAID'}" value="PAID">Đã thanh toán</option>
+                                    <option th:selected="${state=='FAILED'}" value="FAILED">Thất bại</option>
+                                    <option th:selected="${state=='CANCELLED'}" value="CANCELLED">Đã hủy</option>
+                                    <option th:selected="${state=='REFUND_PENDING'}" value="REFUND_PENDING">Chờ hoàn tiền</option>
+                                    <option th:selected="${state=='REFUNDED'}" value="REFUNDED">Đã hoàn tiền</option>
+                                </select>
+                                <input type="hidden" name="size" th:value="${size}">
                                 <input class="form-control"
                                        name="keyword"
-                                       placeholder="Nhập mã đơn hàng..."
+                                       placeholder="Mã đơn hoặc PCGEAR…"
                                        type="text"
                                        th:value="${keyword != null ? keyword : ''}"/>
                                 <button class="btn btn-secondary" type="submit">Tìm kiếm</button>
@@ -60,17 +76,17 @@
                                     <small class="text-muted" th:text="${order.shippingAddress}"></small>
                                 </td>
                                 <td th:text="${#numbers.formatDecimal(order.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
-                                <td><span class="badge bg-info-subtle text-info" th:text="${order.paymentMethod}"></span></td>
+                                <td><span class="badge bg-info-subtle text-info" th:text="${order.bankTransfer ? 'VietQR' : order.paymentMethod}"></span><small class="d-block" th:if="${order.bankTransfer}" th:text="${order.transferMemo}"></small></td>
                                 <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
                                 <td>
                                     <span th:if="${order.shippingStatus == 'CANCELLED'}"
                                           class="badge bg-danger-subtle text-danger">Đã hủy</span>
                                     <span th:if="${order.shippingStatus == 'DELIVERED'}"
                                           class="badge bg-success-subtle text-success">Đã giao hàng</span>
-                                    <span th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && (order.paymentStatus == 'CANCELLED' || (order.paymentMethod == 'MOMO' && order.paymentStatus != 'PAID'))}"
+                                    <span th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && (order.paymentStatus == 'CANCELLED' || (order.paymentMethod != 'COD' && order.paymentStatus != 'PAID'))}"
                                           class="badge bg-secondary-subtle text-secondary"
-                                          th:text="${order.paymentStatus == 'CANCELLED' ? 'Đã hủy' : 'Chờ thanh toán MoMo'}">Chờ thanh toán MoMo</span>
-                                    <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED' && (order.paymentMethod != 'MOMO' || order.paymentStatus == 'PAID')}"
+                                          th:text="${order.paymentStatus == 'CANCELLED' ? 'Đã hủy' : (order.bankTransfer ? 'Chờ đối soát' : 'Chờ thanh toán MoMo')}">Chờ thanh toán MoMo</span>
+                                    <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED' && (order.paymentMethod == 'COD' || order.paymentStatus == 'PAID')}"
                                           th:action="@{/admin/orders/to-next-handle-status/{id}(id=${order.id})}" method="post">
                                         <button type="submit" th:if="${order.shippingStatus == 'PENDING'}"
                                                 class="btn badge bg-secondary-subtle text-secondary border-secondary">
@@ -96,7 +112,7 @@
                                     <span th:if="${order.paymentMethod != 'COD' && order.paymentStatus != 'CANCELLED' && order.paymentStatus != 'FAILED'}"
                                           class="badge"
                                           th:classappend="${order.paymentStatus == 'PAID' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}"
-                                          th:text="${order.paymentStatus == 'PAID' ? 'Đã thanh toán' : 'Chờ thanh toán'}"></span>
+                                          th:text="${order.paymentStatusLabel}"></span>
                                     <form th:if="${order.paymentMethod == 'COD' && order.paymentStatus != 'CANCELLED' && order.shippingStatus != 'CANCELLED'}"
                                           th:action="@{/admin/orders/change-status/{id}/{status}(id=${order.id}, status=${order.paymentStatus == 'PAID' ? 'UNPAID' : 'PAID'})}" method="post">
                                         <button type="submit" th:if="${order.paymentStatus == 'PAID'}" class="btn badge bg-success-subtle text-success">
@@ -125,7 +141,7 @@
                         <div class="col-lg-2 col-md-3 col-6">
                             <select class="form-select" onchange="window.location.href=this.value">
                                 <option th:each="i : ${#numbers.sequence(1, totalPages)}"
-                                        th:value="@{/admin/orders(page=${i}, keyword=${keyword}, size=${size})}"
+                                        th:value="@{/admin/orders(page=${i}, keyword=${keyword}, size=${size}, method=${method}, state=${state})}"
                                         th:selected="${i == currentPage}"
                                         th:text="'Trang ' + ${i}">
                                 </option>

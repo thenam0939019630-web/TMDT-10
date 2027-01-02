@@ -19,6 +19,42 @@
     </div>
 
     <div class="row">
+        <section class="col-12 mb-3" th:if="${order.bankTransfer}">
+            <div class="card card-body">
+                <h5>Đối soát chuyển khoản VietQR</h5>
+                <p>Nội dung <strong th:text="${order.transferMemo}"></strong> ·
+                    Số tiền <strong th:text="|${#numbers.formatInteger(order.finalPrice,1,'POINT')} ₫|"></strong></p>
+                <p>Khách báo chuyển
+                    <span th:text="${order.reportedAt == null ? 'Chưa báo' : #temporals.format(order.reportedAt,'dd/MM/yyyy HH:mm:ss')}"></span>
+                    · Xác nhận thu
+                    <span th:text="${order.paidAt == null ? 'Chưa xác nhận' : #temporals.format(order.paidAt,'dd/MM/yyyy HH:mm:ss')}"></span>
+                </p>
+                <p th:if="${order.shippingStatus=='CANCELLED' and order.reportedAt!=null}" class="alert alert-warning">
+                    Đơn đã hủy. Kiểm tra sao kê và xử lý riêng nếu có tiền về muộn.</p>
+                <div th:if="${order.paymentStatus=='PENDING_VERIFICATION' or order.paymentStatus=='REFUND_PENDING'}"
+                     th:with="refund=${order.paymentStatus=='REFUND_PENDING'}">
+                    <button class="btn btn-primary" type="button" onclick="document.getElementById('bankReview').showModal()"
+                            th:text="${refund ? 'Xác nhận đã hoàn tiền' : 'Xác nhận đã nhận tiền'}"></button>
+                    <dialog id="bankReview" class="border-0 rounded shadow p-4" style="max-width:min(94vw,490px);overflow-wrap:anywhere">
+                        <form th:action="@{/admin/orders/{id}/bank(id=${order.id})}" method="post">
+                            <h5 th:text="${refund ? 'Đã hoàn tiền thực tế?' : 'Đã kiểm tra tiền vào tài khoản?'}"></h5>
+                            <p th:text="|${order.orderCode} · ${order.transferMemo} · ${#numbers.formatInteger(order.finalPrice,1,'POINT')} ₫|"></p>
+                            <input type="hidden" name="action" th:value="${refund ? 'REFUND' : 'CONFIRM'}">
+                            <label class="w-100">Mã tham chiếu ngân hàng<input class="form-control" name="reference" required minlength="3" maxlength="100" autocomplete="off"></label>
+                            <label class="w-100 my-3">Ghi chú nội bộ<textarea class="form-control" name="note" maxlength="500"></textarea></label>
+                            <button type="button" class="btn btn-light" onclick="this.closest('dialog').close()">Quay lại</button>
+                            <button type="submit" class="btn btn-success">Xác nhận giao dịch</button>
+                        </form>
+                    </dialog>
+                    <form th:unless="${refund}" th:action="@{/admin/orders/{id}/bank(id=${order.id})}" method="post" class="mt-3">
+                        <label class="w-100">Nếu chưa khớp, nhập lý do nội bộ
+                            <input class="form-control mb-2" name="note" required maxlength="500"></label>
+                        <button class="btn btn-outline-danger" name="action" value="REJECT">Từ chối xác nhận</button>
+                        <button class="btn btn-outline-secondary" name="action" value="RECHECK">Yêu cầu khách kiểm tra lại</button>
+                    </form>
+                </div>
+            </div>
+        </section>
         <!-- Customer & Shipping Info -->
         <div class="col-lg-6 mb-3">
             <div class="card h-100">
@@ -50,7 +86,7 @@
                         <strong>Trạng thái thanh toán:</strong>
                         <span class="badge"
                               th:classappend="${order.paymentStatus == 'PAID' ? 'bg-success-subtle text-success' : (order.paymentStatus == 'CANCELLED' || order.paymentStatus == 'FAILED' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning')}"
-                              th:text="${order.paymentStatus}">PENDING</span>
+                              th:text="${order.bankTransfer ? order.paymentStatusLabel : order.paymentStatus}">PENDING</span>
                     </p>
                     <p class="mb-2" th:if="${order.paidAt != null}">
                         <strong>Thời gian thanh toán:</strong>
@@ -62,7 +98,7 @@
                     </p>
 
                     <div class="d-flex flex-wrap gap-2">
-                        <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED' && (order.paymentMethod != 'MOMO' || order.paymentStatus == 'PAID')}"
+                        <form th:if="${order.shippingStatus != 'DELIVERED' && order.shippingStatus != 'CANCELLED' && order.paymentStatus != 'CANCELLED' && (order.paymentMethod == 'COD' || order.paymentStatus == 'PAID')}"
                               th:action="@{/admin/orders/to-next-handle-status/{id}(id=${order.id})}" method="post">
                             <input type="hidden" name="fromDetail" value="true">
                             <button type="submit" class="btn btn-primary btn-sm">
@@ -139,7 +175,7 @@
                     <thead class="table-light">
                     <tr>
                         <th>Mã giao dịch</th>
-                        <th>Cổng thanh toán</th>
+                        <th>Cổng thanh toán</th><th>Thao tác · Người thực hiện</th><th>Ghi chú</th>
                         <th class="text-end">Số tiền</th>
                         <th>Trạng thái</th>
                         <th>Thời gian</th>
@@ -149,12 +185,14 @@
                     <tr th:each="tx : ${transactions}">
                         <td><code th:text="${tx.transactionCode}">TRX</code></td>
                         <td th:text="${tx.paymentGateway}">MOMO</td>
+                        <td th:text="${tx.actor == null ? '—' : tx.bankAction + ' · ' + tx.actor.fullName + ' (#' + tx.actor.id + ')'}"></td>
+                        <td th:text="${tx.bankNote}"></td>
                         <td class="text-end" th:text="${#numbers.formatDecimal(tx.amount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
                         <td><span class="badge bg-secondary-subtle text-secondary" th:text="${tx.status}">SUCCESS</span></td>
                         <td th:text="${tx.paidAt != null ? #temporals.format(tx.paidAt, 'dd/MM/yyyy HH:mm') : #temporals.format(tx.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(transactions)}">
-                        <td colspan="5" class="text-center text-muted py-3">Chưa có bản ghi giao dịch nào.</td>
+                        <td colspan="7" class="text-center text-muted py-3">Chưa có bản ghi giao dịch nào.</td>
                     </tr>
                     </tbody>
                 </table>

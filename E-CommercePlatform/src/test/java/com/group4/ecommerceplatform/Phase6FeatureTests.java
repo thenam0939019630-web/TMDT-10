@@ -396,13 +396,14 @@ class Phase6FeatureTests {
         assertEquals(5, p.getStockQuantity());
         verify(couponClientService, times(1)).releaseCouponUsage(7);
 
-        // 100% discount coupon with MOMO is rejected cleanly
+        ReflectionTestUtils.setField(orderService,"bank",new com.group4.ecommerceplatform.bank.BankConfig("999999","000000","QA","QA"));
+        // Reject a zero-value bank transfer
         when(couponClientService.consumeCouponForOrder("FREE100", new BigDecimal("5000000.00")))
                 .thenReturn(new CouponClientService.ConsumedCoupon(
                         coupon, new BigDecimal("5000000.00"), BigDecimal.ZERO));
         assertThrows(IllegalArgumentException.class, () -> orderService.createOrderFromCart(
                 u, "PCG-COUPON-ZERO", List.of(cp), new BigDecimal("5000000.00"),
-                "MOMO", "123 Le Loi, Quan 1, TP.HCM", "0901234567", "Note", "FREE100"));
+                "BANK_TRANSFER", "123 Le Loi, Quan 1, TP.HCM", "0901234567", "Note", "FREE100"));
     }
 
     @Test

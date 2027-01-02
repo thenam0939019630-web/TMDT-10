@@ -20,6 +20,16 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.group4.ecommerceplatform.support.StaffSessions sessions;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.group4.ecommerceplatform.repositories.UserRepository users;
+
+    @Override
+    public void configureWebSocketTransport(org.springframework.web.socket.config.annotation.WebSocketTransportRegistration registry) {
+        registry.addDecoratorFactory(sessions::track);
+    }
+
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws-chat")
@@ -51,13 +61,19 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         throw new AccessDeniedException("Yêu cầu đăng nhập để sử dụng chat realtime");
                     }
 
+                    boolean staff = auth.getAuthorities().stream().anyMatch(a -> "ROLE_STAFF".equals(a.getAuthority()));
+                    if (staff && (!(auth.getPrincipal() instanceof com.group4.ecommerceplatform.security.CustomUserDetails d)
+                            || !users.existsByIdAndRoleAndIsActiveTrueAndSessionVersion(d.getId(),"STAFF",d.getSessionVersion()))) {
+                        throw new AccessDeniedException("Phiên đã hết hạn");
+                    }
                     boolean isAdmin = auth.getAuthorities().stream()
                             .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
                     String destination = accessor.getDestination();
 
                     if (command == StompCommand.SUBSCRIBE) {
                         // Exact destinations also reject wildcard subscriptions and resolved user queues.
-                        boolean allowed = "/user/topic/messages".equals(destination)
+                        boolean allowed = (!staff && "/user/topic/messages".equals(destination))
+                                || ((staff || isAdmin) && "/topic/support".equals(destination))
                                 || (isAdmin && "/topic/admin/messages".equals(destination));
                         if (!allowed) {
                             throw new AccessDeniedException("Không được đăng ký kênh tin nhắn này");
@@ -66,7 +82,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
                     if (command == StompCommand.SEND) {
                         // Never let clients publish directly to the broker, bypassing ChatController.
-                        boolean allowed = "/app/chat.sendToAdmin".equals(destination)
+                        boolean allowed = !staff && "/app/chat.sendToAdmin".equals(destination)
                                 || (isAdmin && "/app/chat.sendToUser".equals(destination));
                         if (!allowed) {
                             throw new AccessDeniedException("Không được gửi tin nhắn tới kênh này");

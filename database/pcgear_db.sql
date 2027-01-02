@@ -40,7 +40,7 @@ BEGIN
         created_at  DATETIME2     NOT NULL CONSTRAINT df_users_created_at DEFAULT SYSDATETIME(),
         updated_at  DATETIME2     NOT NULL CONSTRAINT df_users_updated_at DEFAULT SYSDATETIME(),
         CONSTRAINT uq_users_email UNIQUE (email),
-        CONSTRAINT ck_users_role CHECK (role IN ('USER', 'ADMIN'))
+        CONSTRAINT ck_users_role CHECK (role IN ('USER', 'ADMIN', 'STAFF'))
     );
 END
 GO
@@ -1037,4 +1037,111 @@ UNION ALL SELECT N'order_details', COUNT(*) FROM dbo.order_details
 UNION ALL SELECT N'transaction_histories', COUNT(*) FROM dbo.transaction_histories
 UNION ALL SELECT N'reviews', COUNT(*) FROM dbo.reviews
 UNION ALL SELECT N'messages', COUNT(*) FROM dbo.messages;
+GO
+
+-- Run on the selected PCGear database after backup. No seed or password changes.
+SET XACT_ABORT ON;
+BEGIN TRY
+ BEGIN TRANSACTION;
+ IF OBJECT_ID('dbo.users') IS NULL OR OBJECT_ID('dbo.messages') IS NULL
+    THROW 50001, 'Select a PCGear database first', 1;
+ IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID('dbo.users')
+            AND name='ck_users_role' AND definition NOT LIKE '%STAFF%')
+    ALTER TABLE dbo.users DROP CONSTRAINT ck_users_role;
+ IF OBJECT_ID('dbo.ck_users_role') IS NULL
+    ALTER TABLE dbo.users WITH CHECK ADD CONSTRAINT ck_users_role CHECK(role IN ('ADMIN','STAFF','USER'));
+ IF COL_LENGTH('dbo.users','session_version') IS NULL
+    ALTER TABLE dbo.users ADD session_version INT NOT NULL DEFAULT 0;
+ IF OBJECT_ID('dbo.support_conversations') IS NULL
+ BEGIN
+    CREATE TABLE dbo.support_conversations (
+        id INT IDENTITY PRIMARY KEY,
+        customer_id INT NOT NULL UNIQUE REFERENCES dbo.users(id),
+        assigned_staff_id INT REFERENCES dbo.users(id),
+        status VARCHAR(16) NOT NULL DEFAULT 'OPEN',
+        created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        updated_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        started_at DATETIME2,
+        first_reply_at DATETIME2,
+        closed_at DATETIME2,
+        transfer_note NVARCHAR(250),
+        CHECK ((status='OPEN' AND assigned_staff_id IS NULL AND closed_at IS NULL)
+            OR (status='IN_PROGRESS' AND assigned_staff_id IS NOT NULL AND closed_at IS NULL)
+            OR (status='CLOSED' AND assigned_staff_id IS NOT NULL AND closed_at IS NOT NULL))
+    );
+    CREATE INDEX ix_support_queue ON dbo.support_conversations(status,assigned_staff_id,updated_at);
+ END
+ IF OBJECT_ID('dbo.support_events') IS NULL
+ BEGIN
+    CREATE TABLE dbo.support_events (
+        id BIGINT IDENTITY PRIMARY KEY,
+        conversation_id INT NOT NULL REFERENCES dbo.support_conversations(id),
+        actor_id INT NOT NULL REFERENCES dbo.users(id),
+        previous_id INT REFERENCES dbo.users(id),
+        owner_id INT REFERENCES dbo.users(id),
+        action_name VARCHAR(20) NOT NULL,
+        note NVARCHAR(250),
+        response_seconds BIGINT,
+        handling_seconds BIGINT,
+        created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    );
+    CREATE INDEX ix_support_activity ON dbo.support_events(owner_id,created_at);
+    CREATE INDEX ix_support_thread ON dbo.support_events(conversation_id,created_at);
+ END
+ IF COL_LENGTH('dbo.messages','conversation_id') IS NULL
+    ALTER TABLE dbo.messages ADD conversation_id INT NULL;
+ IF OBJECT_ID('dbo.fk_message_thread') IS NULL
+    EXEC('ALTER TABLE dbo.messages ADD CONSTRAINT fk_message_thread FOREIGN KEY(conversation_id) REFERENCES dbo.support_conversations(id)');
+ IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.messages') AND name='ix_thread_messages')
+    EXEC('CREATE INDEX ix_thread_messages ON dbo.messages(conversation_id,id)');
+ EXEC(N'
+    INSERT INTO dbo.support_conversations(customer_id,created_at,updated_at)
+    SELECT u.id,MIN(m.created_at),MAX(m.created_at)
+    FROM dbo.messages m JOIN dbo.users u ON u.id=CASE WHEN m.type=0 THEN m.sender_id ELSE m.receiver_id END
+    WHERE u.role=''USER'' AND NOT EXISTS(SELECT 1 FROM dbo.support_conversations c WHERE c.customer_id=u.id)
+    GROUP BY u.id;
+    UPDATE m SET conversation_id=c.id FROM dbo.messages m JOIN dbo.support_conversations c
+      ON c.customer_id=CASE WHEN m.type=0 THEN m.sender_id ELSE m.receiver_id END
+      WHERE m.conversation_id IS NULL;');
+ COMMIT;
+END TRY
+BEGIN CATCH
+ IF @@TRANCOUNT>0 ROLLBACK;
+ THROW;
+END CATCH;
+GO
+-- Select the intended PCGear catalog after backup. No seed or business data updates.
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    IF OBJECT_ID('dbo.orders') IS NULL OR OBJECT_ID('dbo.transaction_histories') IS NULL
+        THROW 50101, 'Select a PCGear database first', 1;
+    IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE object_id=OBJECT_ID('dbo.ck_orders_payment_method')
+               AND definition NOT LIKE '%BANK_TRANSFER%')
+        ALTER TABLE dbo.orders DROP CONSTRAINT ck_orders_payment_method;
+    IF OBJECT_ID('dbo.ck_orders_payment_method') IS NULL
+        ALTER TABLE dbo.orders WITH CHECK ADD CONSTRAINT ck_orders_payment_method
+            CHECK (payment_method IN ('COD','MOMO','BANK_TRANSFER'));
+    IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE object_id=OBJECT_ID('dbo.ck_orders_payment_status')
+               AND (definition NOT LIKE '%PENDING_VERIFICATION%' OR definition NOT LIKE '%REFUND_PENDING%'))
+        ALTER TABLE dbo.orders DROP CONSTRAINT ck_orders_payment_status;
+    IF OBJECT_ID('dbo.ck_orders_payment_status') IS NULL
+        ALTER TABLE dbo.orders WITH CHECK ADD CONSTRAINT ck_orders_payment_status
+            CHECK (payment_status IN ('PENDING','PAID','UNPAID','FAILED','CANCELLED','REFUNDED','PENDING_VERIFICATION','REFUND_PENDING'));
+    IF COL_LENGTH('dbo.orders','reported_at') IS NULL
+        ALTER TABLE dbo.orders ADD reported_at DATETIME2 NULL;
+    IF COL_LENGTH('dbo.transaction_histories','actor_id') IS NULL
+        ALTER TABLE dbo.transaction_histories ADD actor_id INT NULL CONSTRAINT fk_tx_actor REFERENCES dbo.users(id);
+    IF COL_LENGTH('dbo.transaction_histories','bank_action') IS NULL
+        ALTER TABLE dbo.transaction_histories ADD bank_action VARCHAR(24) NULL;
+    IF COL_LENGTH('dbo.transaction_histories','bank_note') IS NULL
+        ALTER TABLE dbo.transaction_histories ADD bank_note NVARCHAR(500) NULL;
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.transaction_histories') AND name='uq_bank_code')
+        CREATE UNIQUE INDEX uq_bank_code ON dbo.transaction_histories(transaction_code) WHERE payment_gateway='BANK_TRANSFER';
+    COMMIT;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT>0 ROLLBACK;
+    THROW;
+END CATCH;
 GO

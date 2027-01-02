@@ -32,5 +32,15 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
 
     Optional<Order> findByIdAndPaymentMethod(Integer id, String paymentMethod);
 
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT o FROM Order o WHERE (o.orderCode LIKE CONCAT('%',:keyword,'%') OR
+                (o.paymentMethod='BANK_TRANSFER' AND CONCAT('PCGEAR',CAST(o.id AS string))=UPPER(:keyword)))
+            AND (:method='' OR o.paymentMethod=:method)
+            AND (:state='' OR o.paymentStatus=:state OR (:state='CANCELLED' AND o.shippingStatus='CANCELLED')
+                 OR (:state='UNPAID' AND o.paymentStatus='PENDING'))
+            ORDER BY o.createdAt DESC
+        """)
+    Page<Order> filterOrders(String keyword, String method, String state, Pageable pageable);
+
     Page<Order> findByOrderCodeContainingOrderByCreatedAtDesc(String orderCode, Pageable pageable);
 }

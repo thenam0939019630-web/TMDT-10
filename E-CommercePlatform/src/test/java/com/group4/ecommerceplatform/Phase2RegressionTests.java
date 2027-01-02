@@ -102,7 +102,7 @@ class Phase2RegressionTests {
     }
 
     @Test
-    void momoOrderStartsPendingAndStoresSnapshotAndReceiverFields() {
+    void codOrderStartsPendingAndStoresSnapshotAndReceiverFields() {
         Product p = product();
         when(products.findByIdForUpdate(2)).thenReturn(Optional.of(p));
         when(orders.save(any(Order.class))).thenAnswer(call -> {
@@ -111,7 +111,7 @@ class Phase2RegressionTests {
             return order;
         });
         Order order = orderService().createOrderFromCart(user(), "TEST-ORDER", List.of(item(p, 2)),
-                new BigDecimal("200.50"), "MOMO", "Test delivery address", "0900000000", "Test note");
+                new BigDecimal("200.50"), "COD", "Test delivery address", "0900000000", "Test note");
         assertEquals("PENDING", order.getPaymentStatus());
         assertNull(order.getPaidAt());
         assertEquals(new BigDecimal("200.50"), order.getSubtotalPrice());

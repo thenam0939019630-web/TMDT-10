@@ -44,6 +44,16 @@ public class TransactionHistory {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "actor_id")
+    private User actor;
+
+    @Column(name = "bank_action", length = 24)
+    private String bankAction;
+
+    @Column(name = "bank_note", length = 500)
+    private String bankNote;
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {

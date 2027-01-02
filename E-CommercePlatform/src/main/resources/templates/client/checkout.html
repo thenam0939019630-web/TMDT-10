@@ -10,6 +10,9 @@
     <link rel="stylesheet" th:href="@{/client/global.css}">
     <link rel="stylesheet" th:href="@{/client/checkout.css}">
     <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
+    <style>
+        .payment-option:has(input:disabled) {opacity:.65;cursor:not-allowed}
+    </style>
 </head>
 <body>
     <!-- Header -->
@@ -155,10 +158,12 @@
                                         </span>
                                     </label>
                                     <label class="payment-option">
-                                        <input type="radio" name="paymentMethod" value="MOMO">
+                                        <input type="radio" name="paymentMethod" value="BANK_TRANSFER" th:disabled="${!bankAvailable}">
                                         <span class="payment-label">
-                                            <span class="material-symbols-outlined">account_balance_wallet</span>
-                                            <span>Thanh toán qua MoMo</span>
+                                            <span class="material-symbols-outlined">qr_code_2</span>
+                                            <span>Chuyển khoản ngân hàng qua VietQR
+                                                <small style="display:block" th:text="${bankAvailable ? 'Quét QR sau khi đặt hàng. Cửa hàng sẽ kiểm tra giao dịch.' : 'Tạm ngưng. Vui lòng chọn COD.'}"></small>
+                                            </span>
                                         </span>
                                     </label>
                                 </div>

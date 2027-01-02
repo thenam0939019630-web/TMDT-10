@@ -24,41 +24,15 @@ public class ChatService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private com.group4.ecommerceplatform.support.SupportInbox inbox;
+
     @Transactional
     public void saveMessage(ChatMessageDto dto) {
         if (dto == null || dto.getSenderId() == null || dto.getSenderId() <= 0 || dto.getSenderId() > Integer.MAX_VALUE) {
             throw new IllegalArgumentException("ID người gửi tin nhắn không hợp lệ!");
         }
-        User sender = userRepository.findById(dto.getSenderId().intValue())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy User gửi tin nhắn!"));
-
-        User receiver = null;
-        if (dto.getReceiverId() != null) {
-            if (dto.getReceiverId() <= 0 || dto.getReceiverId() > Integer.MAX_VALUE) {
-                throw new IllegalArgumentException("ID người nhận tin nhắn không hợp lệ!");
-            }
-            receiver = userRepository.findById(dto.getReceiverId().intValue())
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy User nhận tin nhắn!"));
-        }
-
-        Integer messageType = determineMessageType(sender);
-
-        ChatMessage entity = ChatMessage.builder()
-                .sender(sender)
-                .receiver(receiver)
-                .type(messageType)
-                .content(dto.getContent())
-                .isRead(false)
-                .build();
-
-        chatMessageRepository.save(entity);
-    }
-
-    private Integer determineMessageType(User user) {
-        if (user.getRole() != null && user.getRole().toUpperCase().contains("ADMIN")) {
-            return 1;
-        }
-        return 0;
+        inbox.receive(dto.getSenderId().intValue(),dto.getContent());
     }
 
     @Transactional(readOnly = true)
@@ -104,7 +78,7 @@ public class ChatService {
                     .customerName(customer.getFullName())
                     .lastMessage(lastMessage)
                     .lastMessageTime(lastMessageTime)
-                    .unreadCount(0)
+                    .unreadCount((int) lastMessages.stream().filter(m -> m.getType()==0 && !m.getIsRead()).count())
                     .build();
 
             result.add(dto);

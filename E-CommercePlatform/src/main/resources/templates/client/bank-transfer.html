@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Chuyển khoản VietQR · PCGear Store</title>
+    <link rel="icon" href="/images/brand/pcgear-logo.png">
+    <link rel="stylesheet" href="/client/bank.css">
+    <script defer src="/client/js/bank.js"></script>
+</head>
+<body>
+<header><a href="/"><img src="/images/brand/pcgear-logo.png" width="42" height="42" alt=""> PCGear Store</a><a href="/orders">Đơn hàng của tôi</a></header>
+<main>
+    <div class="intro">
+        <small th:text="|Đặt lúc ${#temporals.format(order.createdAt,'HH:mm · dd/MM/yyyy')}|"></small>
+        <h1>Chuyển khoản ngân hàng</h1>
+        <span th:text="|Đơn hàng ${order.orderCode}|"></span>
+    </div>
+    <section th:classappend="${bank != null ? 'payable' : ''}">
+        <aside th:if="${bank != null}">
+            <h2>Quét mã VietQR</h2>
+            <p>Mở ứng dụng ngân hàng và chọn Quét QR.</p>
+            <img id="qr" width="288" height="288" th:src="@{/payment/bank-transfer/{id}/qr(id=${order.id})}" alt="Mã QR chuyển khoản">
+            <a id="download" th:href="@{/payment/bank-transfer/{id}/qr(id=${order.id})}" th:download="|${order.transferMemo}.png|">↓ Tải mã QR</a>
+            <p id="fallback" hidden>Không tải được mã. Vui lòng nhập thông tin chuyển khoản thủ công.</p>
+        </aside>
+        <article>
+            <strong class="status" th:text="${order.paymentStatusLabel}"></strong>
+            <p role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+            <p th:if="${order.paymentStatus=='PENDING_VERIFICATION'}">Cửa hàng đang kiểm tra giao dịch. Không chuyển thêm tiền. Tải lại trang để xem kết quả.</p>
+            <p th:if="${order.paymentStatus=='PAID'}">Cửa hàng đã xác nhận tiền về. Bạn có thể theo dõi giao hàng trong chi tiết đơn.</p>
+            <p th:if="${order.paymentStatus=='REFUND_PENDING'}">Đơn đã hủy. Cửa hàng đã nhận yêu cầu hoàn tiền và sẽ liên hệ để đối soát.</p>
+            <p th:if="${order.paymentStatus=='REFUNDED'}">Cửa hàng đã xác nhận hoàn tiền. Vui lòng kiểm tra sao kê tài khoản.</p>
+            <p th:if="${order.paymentStatus=='CANCELLED'}">Không chuyển tiền cho đơn đã hủy. Nếu đã chuyển, hãy liên hệ hỗ trợ để đối soát.</p>
+            <p th:if="${order.awaitingTransfer and order.reportedAt != null}">Giao dịch chưa khớp. Hãy kiểm tra lại sao kê, số tiền và nội dung. Nếu đã bị trừ tiền, liên hệ hỗ trợ trước khi chuyển thêm.</p>
+            <p th:if="${order.awaitingTransfer and bank == null}">Chuyển khoản tạm ngưng. Vui lòng liên hệ cửa hàng.</p>
+            <dl>
+                <div><dt>Số tiền đơn hàng</dt><dd class="amount" th:text="|${#numbers.formatInteger(order.finalPrice,1,'POINT')} ₫|"></dd>
+                    <button th:if="${bank != null}" th:data-copy="${order.finalPrice.toBigIntegerExact().toString()}" aria-label="Sao chép số tiền">Sao chép</button></div>
+                <div th:if="${bank != null}"><dt>Ngân hàng</dt><dd th:text="${bank.name}"></dd></div>
+                <div th:if="${bank != null}"><dt>Số tài khoản</dt><dd th:text="${bank.account}"></dd>
+                    <button th:data-copy="${bank.account}" aria-label="Sao chép số tài khoản">Sao chép</button></div>
+                <div th:if="${bank != null}"><dt>Chủ tài khoản</dt><dd th:text="${bank.holder}"></dd></div>
+                <div><dt>Nội dung chuyển khoản</dt><dd th:text="${order.transferMemo}"></dd>
+                    <button th:if="${bank != null}" th:data-copy="${order.transferMemo}" aria-label="Sao chép nội dung chuyển khoản">Sao chép</button></div>
+            </dl>
+            <div role="status" id="feedback"></div>
+            <form th:if="${bank != null}" th:action="@{/payment/bank-transfer/{id}/report(id=${order.id})}" method="post">
+                <p>Đối chiếu tên người nhận, số tiền và nội dung trong ứng dụng trước khi chuyển. Chỉ bấm nút dưới đây khi đã chuyển tiền.</p>
+                <button class="report">Tôi đã chuyển khoản</button>
+                <small>Cửa hàng sẽ kiểm tra sao kê trước khi xác nhận.</small>
+            </form>
+        </article>
+    </section>
+    <footer><a th:href="@{/orders/{id}(id=${order.id})}">Xem đơn hàng</a><a href="/products">Tiếp tục mua sắm →</a></footer>
+</main>
+</body></html>

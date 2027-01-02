@@ -33,6 +33,12 @@ public class ChatController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private com.group4.ecommerceplatform.support.SupportInbox inbox;
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate db;
+
     // Khách hàng gửi tới Admin qua đường dẫn: /app/chat.sendToAdmin
     @MessageMapping("/chat.sendToAdmin")
     public void sendToAdmin(@Payload ChatMessageDto chatMessage, Principal principal) {
@@ -77,25 +83,12 @@ public class ChatController {
             throw new IllegalArgumentException("Không tìm thấy khách hàng nhận tin nhắn");
         }
 
-        User receiver = userRepository.findById(receiverId.intValue())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy khách hàng nhận tin nhắn"));
-
-        ChatMessageDto sanitized = ChatMessageDto.builder()
-                .senderId(admin.getId().longValue())
-                .senderName(admin.getFullName())
-                .receiverId(receiver.getId().longValue())
-                .content(chatMessage.getContent().trim())
-                .type(ChatMessageDto.MessageType.CHAT)
-                .timestamp(LocalDateTime.now().format(TIMESTAMP_FORMATTER))
-                .build();
-
-        chatService.saveMessage(sanitized);
-
-        // Định tuyến theo Principal username (email) của khách hàng
-        messagingTemplate.convertAndSendToUser(
-                receiver.getEmail(),
-                "/topic/messages",
-                sanitized
-        );
+        if (!(principal instanceof org.springframework.security.core.Authentication auth) ||
+                !(auth.getPrincipal() instanceof com.group4.ecommerceplatform.security.CustomUserDetails actor)) {
+            throw new AccessDeniedException("Phiên không hợp lệ");
+        }
+        int thread = db.queryForObject("SELECT id FROM support_conversations WHERE customer_id=?",
+                Integer.class,receiverId.intValue());
+        inbox.act(actor,thread,"reply",null,chatMessage.getContent());
     }
 }

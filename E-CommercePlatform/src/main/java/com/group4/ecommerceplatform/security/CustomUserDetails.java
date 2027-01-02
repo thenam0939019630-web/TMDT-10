@@ -14,6 +14,7 @@ import java.util.Locale;
 public class CustomUserDetails implements UserDetails {
 
     private final Integer id;
+    private final int sessionVersion;
     private final String email;
     private final String password;
     private final String fullName;
@@ -22,6 +23,7 @@ public class CustomUserDetails implements UserDetails {
 
     public CustomUserDetails(User user) {
         this.id = user.getId();
+        this.sessionVersion = user.getSessionVersion();
         this.email = user.getEmail();
         this.password = user.getPassword();
         this.fullName = user.getFullName();

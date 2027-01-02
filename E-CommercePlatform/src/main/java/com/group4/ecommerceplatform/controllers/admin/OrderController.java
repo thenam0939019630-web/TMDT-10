@@ -28,8 +28,18 @@ public class OrderController {
     @Autowired
     private TransactionHistoryRepository transactionHistoryRepository;
 
+    @Autowired
+    private com.group4.ecommerceplatform.repositories.OrderRepository orders;
+
+    private Page<Order> search(String keyword,String method,String state,Pageable pageable) {
+        return method.isEmpty() && state.isEmpty() && !keyword.matches("(?i)PCGEAR[0-9]+") ? orderService.getOrderList(keyword,pageable)
+                : orders.filterOrders(keyword,method,state,pageable);
+    }
+
     @GetMapping
     public String getOrderList(Model model,
+                               @RequestParam(defaultValue="") String method,
+                               @RequestParam(defaultValue="") String state,
                                @RequestParam(value = "keyword", required = false) String keyword,
                                @RequestParam(value = "page", required = false, defaultValue = "1") int page,
                                @RequestParam(value = "size", required = false, defaultValue = "10") int size) {
@@ -38,10 +48,10 @@ public class OrderController {
         int safeSize = Math.min(50, Math.max(1, size));
 
         Pageable pageable = PageRequest.of(0, safeSize);
-        Page<Order> orderPage = orderService.getOrderList(trimmed, pageable);
+        Page<Order> orderPage = search(trimmed, method, state, pageable);
         safePage = Math.min(safePage, Math.max(1, orderPage.getTotalPages()));
         if (safePage > 1) {
-            orderPage = orderService.getOrderList(trimmed, PageRequest.of(safePage - 1, safeSize));
+            orderPage = search(trimmed, method, state, PageRequest.of(safePage - 1, safeSize));
         }
 
         model.addAttribute("title", "Quản lý đơn hàng");
@@ -50,6 +60,8 @@ public class OrderController {
         model.addAttribute("totalPages", orderPage.getTotalPages());
         model.addAttribute("totalItems", orderPage.getTotalElements());
         model.addAttribute("keyword", trimmed);
+        model.addAttribute("method", method);
+        model.addAttribute("state", state);
         model.addAttribute("size", safeSize);
         return "admin/pages/order-list";
     }
