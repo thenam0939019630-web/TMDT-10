@@ -8,3 +8,5 @@
 8–10. Kiểm thử bảo mật và hồi quy trên H2, SQL riêng và trình duyệt, tài liệu.
 
 Giai đoạn 2 đã chạy H2 131/131, migration hai lần trên PCGearStaffQA27010215 từ schema cũ, 2/2 tin được liên kết.
+
+Giai đoạn 3 đã có API hồ sơ, mật khẩu, khóa và phiên. 131 kiểm thử hồi quy H2 đạt, cần kiểm thử riêng sau khi tích hợp chat.
