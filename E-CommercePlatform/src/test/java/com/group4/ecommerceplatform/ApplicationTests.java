@@ -1,6 +1,5 @@
 package com.group4.ecommerceplatform;
 
-import com.group4.ecommerceplatform.services.client.ChatAIService;
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -23,12 +22,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class ApplicationTests {
     @Autowired private EntityManagerFactory entityManagerFactory;
     @Autowired private DataSource dataSource;
-    @Autowired private ChatAIService chatAIService;
 
     @Autowired private org.springframework.web.context.WebApplicationContext webContext;
     @Autowired private com.group4.ecommerceplatform.repositories.UserRepository users;
     @Autowired private com.group4.ecommerceplatform.repositories.OrderRepository orders;
-    @Autowired private org.springframework.core.env.Environment environment;
 
     @Test
     void customerTemplatesRenderWithSeededData() throws Exception {
@@ -54,13 +51,6 @@ class ApplicationTests {
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user(userDetails))
                         .session(session))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
-    }
-
-    @Test
-    void chatFallsBackWhenOptionalApiKeyIsMissing() {
-        if (!org.springframework.util.StringUtils.hasText(environment.getProperty("spring.ai.google.genai.api-key"))) {
-            assertTrue(chatAIService.processMessage("Tư vấn CPU").contains("chưa được kích hoạt"));
-        }
     }
 
     @Test

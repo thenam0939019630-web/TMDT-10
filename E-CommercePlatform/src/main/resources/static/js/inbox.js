@@ -169,6 +169,7 @@
     const mail=document.querySelector('[data-view="mail"]')
     for(const btn of document.querySelectorAll('[data-view]'))btn.onclick=()=>{
         toggle.setAttribute('aria-expanded','false')
+        document.querySelector('main').scrollTop=0
         for(const id of ['overview','mail','catalog','account'])by(id).hidden=btn.dataset.view!==id
         for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('selected',b===btn)
         if(btn.dataset.view==='catalog')products()

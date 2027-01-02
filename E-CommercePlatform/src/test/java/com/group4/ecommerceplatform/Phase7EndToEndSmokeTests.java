@@ -111,7 +111,7 @@ class Phase7EndToEndSmokeTests {
         Path appProps = Path.of("src/main/resources/application.properties");
         String propsContent = Files.readString(appProps);
         assertTrue(propsContent.contains("${DB_PASSWORD:}"));
-        assertTrue(propsContent.contains("${GEMINI_API_KEY:}"));
+        assertFalse(propsContent.contains("${GEMINI_API_KEY:}"));
         assertFalse(propsContent.contains("MOMO_SECRET_KEY"));
         assertFalse(propsContent.contains("AIzaSy"));
         assertFalse(propsContent.contains("MOMO_PARTNER_CODE=MOMO"));
@@ -120,7 +120,7 @@ class Phase7EndToEndSmokeTests {
         assertTrue(Files.exists(envExample), ".env.example must exist at repo root");
         String envContent = Files.readString(envExample);
         assertTrue(envContent.contains("DB_URL="));
-        assertTrue(envContent.contains("GEMINI_API_KEY="));
+        assertFalse(envContent.contains("GEMINI_API_KEY="));
         assertFalse(envContent.contains("MOMO_SECRET_KEY="));
         assertFalse(envContent.contains("AIzaSy"));
     }
@@ -190,12 +190,13 @@ class Phase7EndToEndSmokeTests {
     }
 
     @Test
-    void finalJourneyRejectsGuestCheckoutAndSupportsOfflineChatAndSockJs() throws Exception {
+    void finalJourneyRejectsGuestCheckoutAndSupportsStaffChatAndSockJs() throws Exception {
         mvc.perform(get("/cart/checkout")).andExpect(redirectedUrl("/auth/login"));
-        mvc.perform(post("/chat").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"message\":\"Tư vấn CPU\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/pc-builder")));
+        for (String path : new String[]{"/", "/products", "/pc-builder"}) {
+            String html = mvc.perform(get(path)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            assertTrue(html.contains("chat-admin-widget"));
+            assertFalse(html.contains("chat-ai"));
+        }
         mvc.perform(get("/ws-chat/info").with(user(customerDetails)).header("Origin", "http://localhost"))
                 .andExpect(status().isOk());
     }

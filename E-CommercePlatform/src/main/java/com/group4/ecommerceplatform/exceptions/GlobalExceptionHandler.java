@@ -81,7 +81,6 @@ public class GlobalExceptionHandler extends org.springframework.web.servlet.mvc.
                 || uri.equals("/pc-builder/check-compatibility")
                 || uri.equals("/pc-builder/save")
                 || uri.equals("/pc-builder/add-to-cart")
-                || uri.equals("/chat")
                 || (accept != null && accept.contains(MediaType.APPLICATION_JSON_VALUE));
     }
 }

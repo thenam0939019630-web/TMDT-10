@@ -10,9 +10,9 @@
     <link rel="stylesheet" th:href="@{/client/global.css}">
     <link rel="stylesheet" th:href="@{/client/products.css}">
     <link rel="stylesheet" th:href="@{/client/home.css}">
-    <link rel="stylesheet" th:href="@{/client/chat-ai.css}">
     <link rel="stylesheet" th:href="@{/client/chat-admin.css}">
     <link rel="stylesheet" th:href="@{/client/pcgear-light.css}">
+    <script defer th:src="@{/client/js/catalog-cart.js}"></script>
 </head>
 <body>
     <!-- Header -->
@@ -88,7 +88,7 @@
                     </a>
                 </div>
 
-                <div class="product-grid">
+                <div class="product-grid catalog-grid">
                     <div th:each="product : ${featuredProducts}" class="product-card">
                         <a th:href="@{/products/{id}(id=${product.id})}" class="product-link">
                             <div class="product-image">
@@ -144,9 +144,12 @@
                                 </div>
                             </div>
                         </a>
+                        <div th:replace="~{client/products :: quickCart(${product})}"></div>
                     </div>
                 </div>
             </section>
+
+            <div id="cart-feedback" role="status" aria-live="polite"></div>
 
             <!-- Partner Brands -->
             <aside class="build-callout">
@@ -187,14 +190,13 @@
                         <span class="material-symbols-outlined">build</span>
                         <div>
                             <h4>Tư Vấn Tương Thích Chuẩn Xác</h4>
-                            <p>Đội ngũ kỹ thuật và trợ lý AI hỗ trợ kiểm tra Socket, RAM DDR4/DDR5 và nguồn PSU.</p>
+                            <p>Đội ngũ kỹ thuật hỗ trợ kiểm tra Socket, RAM DDR4/DDR5 và nguồn PSU.</p>
                         </div>
                     </div>
                 </div>
             </section>
         </div>
 
-        <div th:replace="~{client/fragments/chat-ai :: chat-widget}"></div>
         <div th:replace="~{client/fragments/chat-admin :: admin-chat-widget}"></div>
     </main>
 

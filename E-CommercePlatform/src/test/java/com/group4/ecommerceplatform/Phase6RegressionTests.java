@@ -1,6 +1,5 @@
 package com.group4.ecommerceplatform;
 
-import com.group4.ecommerceplatform.controllers.client.ChatAIController;
 import com.group4.ecommerceplatform.controllers.client.ClientCartController;
 import com.group4.ecommerceplatform.dto.*;
 import com.group4.ecommerceplatform.entities.*;
@@ -203,18 +202,6 @@ class Phase6RegressionTests {
         coupon.setStartDate(LocalDateTime.now().minusDays(1));
         service.consumeCouponForOrder("test", new BigDecimal("100"));
         assertThrows(IllegalArgumentException.class, () -> service.consumeCouponForOrder("test", new BigDecimal("100")));
-    }
-
-    @Test
-    void chatbotRejectsNonStringAndMissingMessagesWithoutCallingService() {
-        ChatAIController controller = new ChatAIController();
-        ChatAIService service = mock(ChatAIService.class);
-        ReflectionTestUtils.setField(controller, "chatAIService", service);
-        assertEquals(400, controller.chatWithAi(null).getStatusCode().value());
-        for (Object message : List.of(42, List.of("CPU"), Map.of("text", "CPU"), true, "   ")) {
-            assertEquals(400, controller.chatWithAi(Map.of("message", message)).getStatusCode().value());
-        }
-        verifyNoInteractions(service);
     }
 
     @Test

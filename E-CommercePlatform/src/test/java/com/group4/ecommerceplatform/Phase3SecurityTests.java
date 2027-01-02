@@ -151,18 +151,6 @@ class Phase3SecurityTests {
                         .param("quantity", "1"))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(post("/chat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"message\":\"Tư vấn CPU\"}"))
-                .andExpect(status().isForbidden());
-
-        // Có CSRF cho phép gọi /chat
-        mvc.perform(post("/chat")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"message\":\"Tư vấn CPU\"}"))
-                .andExpect(status().isOk());
-
         // Retired webhook has no CSRF exemption
         mvc.perform(post("/payment/momo/notify")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -221,9 +209,9 @@ class Phase3SecurityTests {
         var token = (org.springframework.security.web.csrf.CsrfToken)
                 page.getRequest().getAttribute(org.springframework.security.web.csrf.CsrfToken.class.getName());
         assertTrue(page.getResponse().getContentAsString().contains("name=\"_csrf\""));
-        mvc.perform(post("/chat").session((org.springframework.mock.web.MockHttpSession) page.getRequest().getSession())
+        mvc.perform(post("/pc-builder/check-compatibility").session((org.springframework.mock.web.MockHttpSession) page.getRequest().getSession())
                         .header(token.getHeaderName(), token.getToken())
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"CPU\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"items\":[]}"))
                 .andExpect(status().isOk());
         var login = mvc.perform(get("/auth/login")).andReturn().getResponse().getContentAsString();
         assertTrue(login.contains("name=\"_csrf\" type=\"hidden\"")

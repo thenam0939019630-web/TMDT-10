@@ -6,7 +6,7 @@
   <input type="hidden" id="userId" th:value="${session.user != null ? session.user.id : ''}" />
   <input type="hidden" id="userName" th:value="${session.user != null ? session.user.fullName : ''}" />
 
-  <button type="button" class="chat-toggle-btn admin-theme-btn" onclick="toggleAdminChat()" aria-label="Chat với nhân viên PCGear">
+  <button type="button" class="chat-toggle-btn admin-theme-btn" aria-controls="adminChatBox" aria-expanded="false" aria-label="Chat với nhân viên PCGear">
     <span class="material-symbols-outlined admin-icon">support_agent</span>
     <span class="material-symbols-outlined close-icon-admin" style="display: none;">close</span>
   </button>
@@ -14,11 +14,11 @@
   <div class="chat-box" id="adminChatBox" style="display: none;">
     <div class="chat-header admin-header-bg">
       <img class="chat-brand" src="/images/brand/pcgear-logo.png" alt="" width="38" height="38">
-            <div class="ai-status">
-                <span class="ai-name">PCGear Store</span>
+            <div class="chat-status">
+                <span class="chat-name">PCGear Store</span>
                 <small>Hỗ trợ từ nhân viên</small>
             </div>
-            <button type="button" class="chat-back" aria-label="Quay lại lựa chọn hỗ trợ">
+            <button type="button" class="chat-back" aria-label="Đóng trò chuyện">
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
             </button>
     </div>
