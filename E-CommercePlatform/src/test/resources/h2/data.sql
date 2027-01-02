@@ -426,3 +426,12 @@ UPDATE pc_builds SET total_price = (
 INSERT INTO support_conversations(customer_id,created_at,updated_at)
  SELECT sender_id,MIN(created_at),MAX(created_at) FROM messages WHERE type=0 GROUP BY sender_id;
 UPDATE messages SET conversation_id=(SELECT id FROM support_conversations WHERE customer_id=CASE WHEN messages.type=0 THEN messages.sender_id ELSE messages.receiver_id END);
+
+-- A cancelled transfer fixture keeps historical bank audit data without affecting revenue or stock.
+INSERT INTO orders(user_id,order_code,shipping_address,subtotal_price,discount_amount,final_price,
+                   payment_method,payment_status,shipping_status)
+SELECT id,'BANK-QA-CANCELLED','QA only',100000,0,100000,'BANK_TRANSFER','CANCELLED','CANCELLED'
+FROM users WHERE email='khach3@pcgear.vn';
+INSERT INTO transaction_histories(order_id,transaction_code,payment_gateway,amount,status,actor_id,bank_action)
+SELECT id,'EVENT:QA-CANCEL','BANK_TRANSFER',final_price,'FAILED',user_id,'CANCEL'
+FROM orders WHERE order_code='BANK-QA-CANCELLED';

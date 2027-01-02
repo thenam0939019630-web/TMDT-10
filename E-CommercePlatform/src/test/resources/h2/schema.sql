@@ -186,8 +186,8 @@ CREATE TABLE orders (
     CONSTRAINT ck_orders_subtotal CHECK (subtotal_price >= 0),
     CONSTRAINT ck_orders_discount CHECK (discount_amount >= 0),
     CONSTRAINT ck_orders_final CHECK (final_price >= 0),
-    CONSTRAINT ck_orders_payment_method CHECK (payment_method IN ('COD', 'MOMO')),
-    CONSTRAINT ck_orders_payment_status CHECK (payment_status IN ('PENDING', 'PAID', 'UNPAID', 'FAILED', 'CANCELLED', 'REFUNDED')),
+    CONSTRAINT ck_orders_payment_method CHECK (payment_method IN ('COD', 'MOMO', 'BANK_TRANSFER')),
+    CONSTRAINT ck_orders_payment_status CHECK (payment_status IN ('PENDING', 'PAID', 'UNPAID', 'FAILED', 'CANCELLED', 'REFUNDED', 'PENDING_VERIFICATION', 'REFUND_PENDING')),
     CONSTRAINT ck_orders_shipping_status CHECK (shipping_status IN ('PENDING', 'PROCESSING', 'PACKAGING', 'DELIVERING', 'DELIVERED', 'CANCELLED'))
 );
 
@@ -288,3 +288,9 @@ ALTER TABLE users ADD session_version INT DEFAULT 0 NOT NULL;
     CREATE INDEX ix_support_thread ON support_events(conversation_id,created_at);
 ALTER TABLE messages ADD conversation_id INT REFERENCES support_conversations(id);
 CREATE INDEX ix_thread_messages ON messages(conversation_id,id);
+
+ALTER TABLE orders ADD reported_at TIMESTAMP;
+ALTER TABLE transaction_histories ADD actor_id INT REFERENCES users(id);
+ALTER TABLE transaction_histories ADD bank_action VARCHAR(24);
+ALTER TABLE transaction_histories ADD bank_note VARCHAR(500);
+CREATE UNIQUE INDEX uq_bank_code ON transaction_histories(payment_gateway,transaction_code);

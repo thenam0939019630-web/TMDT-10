@@ -87,7 +87,23 @@ public class Order {
         this.shippingAddress = address;
     }
 
+    @Column(name = "reported_at")
+    private LocalDateTime reportedAt;
+
+    public boolean isBankTransfer() { return "BANK_TRANSFER".equals(paymentMethod); }
+
+    public String getTransferMemo() { return isBankTransfer() ? "PCGEAR" + id : null; }
+
+    public boolean isAwaitingTransfer() {
+        return isBankTransfer() && "PENDING".equals(shippingStatus)
+                && ("UNPAID".equals(paymentStatus) || "FAILED".equals(paymentStatus));
+    }
+
     public boolean canCancelBeforeShipping() {
+        if (isBankTransfer()) {
+            return ("PENDING".equals(shippingStatus) || "PROCESSING".equals(shippingStatus))
+                    && java.util.Set.of("UNPAID","PENDING_VERIFICATION","FAILED","PAID").contains(paymentStatus);
+        }
         return ("PENDING".equals(paymentStatus) || ("COD".equals(paymentMethod) && "UNPAID".equals(paymentStatus)))
                 && ("PENDING".equals(shippingStatus) || "PROCESSING".equals(shippingStatus));
     }
@@ -97,6 +113,8 @@ public class Order {
             return "Không xác định";
         }
         return switch (paymentStatus) {
+            case "PENDING_VERIFICATION" -> "Chờ xác nhận chuyển khoản";
+            case "REFUND_PENDING" -> "Chờ hoàn tiền";
             case "PAID" -> "Đã thanh toán";
             case "PENDING" -> "Chờ thanh toán";
             case "UNPAID" -> "Chưa thanh toán";
