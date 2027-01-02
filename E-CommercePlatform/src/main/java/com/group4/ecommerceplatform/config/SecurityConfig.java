@@ -63,6 +63,7 @@ public class SecurityConfig {
                         .sessionFixation(fixation -> fixation.migrateSession())
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/payment/bank-transfer/**").hasRole("USER")
                         .requestMatchers("/staff/**").hasRole("STAFF")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // Tài nguyên tĩnh

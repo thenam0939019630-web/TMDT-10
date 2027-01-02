@@ -72,8 +72,8 @@ public class OrderServiceImpl implements OrderService {
         if ("CANCELLED".equals(order.getShippingStatus()) || "CANCELLED".equals(order.getPaymentStatus())) {
             throw new IllegalStateException("Không thể chuyển trạng thái vận chuyển cho đơn hàng đã hủy");
         }
-        if ("MOMO".equals(order.getPaymentMethod()) && !"PAID".equals(order.getPaymentStatus())) {
-            throw new IllegalStateException("Đơn MoMo phải được thanh toán trước khi xử lý giao hàng");
+        if (("MOMO".equals(order.getPaymentMethod()) || order.isBankTransfer()) && !"PAID".equals(order.getPaymentStatus())) {
+            throw new IllegalStateException("Đơn trả trước phải được thanh toán trước khi xử lý giao hàng");
         }
         switch (order.getShippingStatus()) {
             case "PENDING" -> order.setShippingStatus("PROCESSING");

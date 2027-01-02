@@ -99,18 +99,12 @@ public class ClientOrderController {
         }
 
         try {
-            // Kiểm tra đơn hàng có thuộc về user này không
-            Order order = orderService.getOrderDetail(id, userId);
-
-            // Chỉ cho phép hủy đơn hàng đang chờ thanh toán
-            if ("COD".equals(order.getPaymentMethod()) && order.canCancelBeforeShipping()) {
-                orderService.cancelOrder(id);
-                redirectAttributes.addFlashAttribute("successMessage", "Đã hủy đơn hàng thành công");
-            } else {
-                redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy đơn hàng này");
-            }
+            boolean refund = orderService.cancelOwnOrder(id, userId);
+            redirectAttributes.addFlashAttribute("successMessage", refund
+                    ? "Đã hủy đơn và ghi nhận yêu cầu hoàn tiền."
+                    : "Đã hủy đơn hàng thành công");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Có lỗi xảy ra: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy đơn hàng này.");
         }
 
         return "redirect:/orders";

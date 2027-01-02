@@ -2,15 +2,11 @@ package com.group4.ecommerceplatform.services.payment.impl;
 
 import com.group4.ecommerceplatform.config.MomoConfig;
 import com.group4.ecommerceplatform.dto.MomoIPNRequest;
-import com.group4.ecommerceplatform.dto.MomoPaymentRequest;
-import com.group4.ecommerceplatform.dto.MomoPaymentResponse;
 import com.group4.ecommerceplatform.entities.Order;
 import com.group4.ecommerceplatform.repositories.OrderRepository;
 import com.group4.ecommerceplatform.services.payment.MomoPaymentService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -23,7 +19,6 @@ import com.group4.ecommerceplatform.entities.TransactionHistory;
 import com.group4.ecommerceplatform.repositories.TransactionHistoryRepository;
 import com.group4.ecommerceplatform.repositories.ProductRepository;
 import com.group4.ecommerceplatform.services.client.CouponClientService;
-import java.util.UUID;
 
 /**
  * Implementation của MomoPaymentService
@@ -46,93 +41,9 @@ public class MomoPaymentServiceImpl implements MomoPaymentService {
     @Autowired(required = false)
     private CouponClientService couponClientService;
 
-    private final RestTemplate restTemplate = new RestTemplate();
-
     @Override
-    public String createPaymentUrl(Order order) throws Exception {
-        if (!isConfigured()) {
-            throw new IllegalStateException(
-                    "Cổng thanh toán MoMo chưa được cấu hình (thiếu biến môi trường MOMO_PARTNER_CODE / MOMO_ACCESS_KEY / MOMO_SECRET_KEY). Vui lòng chọn thanh toán khi nhận hàng (COD)."
-            );
-        }
-
-        // Validate order
-        if (order == null || order.getOrderCode() == null || order.getId() == null
-                || !"MOMO".equals(order.getPaymentMethod()) || !"PENDING".equals(order.getPaymentStatus())
-                || order.getFinalPrice() == null || order.getFinalPrice().signum() <= 0) {
-            throw new IllegalArgumentException("Đơn hàng không hợp lệ");
-        }
-
-        // Tạo requestId và orderId unique
-        String requestId = UUID.randomUUID().toString();
-        String orderId = order.getOrderCode();
-        String amount = Long.toString(order.getFinalPrice().longValueExact());
-        String orderInfo = "Thanh toán đơn hàng " + orderId;
-
-        // Tạo raw signature
-        String rawSignature = String.format(
-            "accessKey=%s&amount=%s&extraData=&ipnUrl=%s&orderId=%s&orderInfo=%s&partnerCode=%s&redirectUrl=%s&requestId=%s&requestType=%s",
-            momoConfig.getAccessKey(),
-            amount,
-            momoConfig.getNotifyUrl(),
-            orderId,
-            orderInfo,
-            momoConfig.getPartnerCode(),
-            momoConfig.getReturnUrl(),
-            requestId,
-            momoConfig.getRequestType()
-        );
-
-        // Tạo signature
-        String signature = signHmacSHA256(rawSignature, momoConfig.getSecretKey());
-
-        // Tạo request
-        MomoPaymentRequest request = new MomoPaymentRequest();
-        request.setPartnerCode(momoConfig.getPartnerCode());
-        request.setAccessKey(momoConfig.getAccessKey());
-        request.setRequestId(requestId);
-        request.setAmount(amount);
-        request.setOrderId(orderId);
-        request.setOrderInfo(orderInfo);
-        request.setRedirectUrl(momoConfig.getReturnUrl());
-        request.setIpnUrl(momoConfig.getNotifyUrl());
-        request.setRequestType(momoConfig.getRequestType());
-        request.setExtraData("");
-        request.setLang("vi");
-        request.setSignature(signature);
-
-        // Gọi API MoMo
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<MomoPaymentRequest> entity = new HttpEntity<>(request, headers);
-
-
-        try {
-            ResponseEntity<MomoPaymentResponse> response = restTemplate.exchange(
-                momoConfig.getEndpoint(),
-                HttpMethod.POST,
-                entity,
-                MomoPaymentResponse.class
-            );
-
-            MomoPaymentResponse momoResponse = response.getBody();
-
-            if (momoResponse == null) {
-                throw new RuntimeException("Không nhận được phản hồi từ MoMo");
-            }
-
-            if (momoResponse.getResultCode() == 0) {
-                if (momoResponse.getPayUrl() == null || !momoResponse.getPayUrl().startsWith("https://")) {
-                    throw new IllegalStateException("URL thanh toán MoMo không hợp lệ");
-                }
-                return momoResponse.getPayUrl();
-            } else {
-                throw new RuntimeException("Lỗi từ MoMo: " + momoResponse.getMessage());
-            }
-
-        } catch (Exception e) {
-            throw new RuntimeException("Không thể tạo thanh toán MoMo: " + e.getMessage());
-        }
+    public String createPaymentUrl(Order order) {
+        throw new IllegalStateException("Đã ngừng tạo giao dịch MoMo mới");
     }
 
     @Override

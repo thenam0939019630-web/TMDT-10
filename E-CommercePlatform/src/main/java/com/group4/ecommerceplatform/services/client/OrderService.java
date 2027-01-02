@@ -20,11 +20,15 @@ public interface OrderService {
         return createOrderFromCart(user, orderCode, cartItems, cartTotal, paymentMethod, address,
                 user != null ? user.getPhone() : null, null, null);
     }
+    Order checkoutTransfer(User user, String orderCode, List<CartProduct> items, BigDecimal total,
+                           String address, String phone, String note, String coupon);
+
     User findUserById(Integer userId);
     List<Order> getOrdersByUserId(Integer userId);
     Order getOrderDetail(Integer orderId, Integer userId);
     Order findByOrderCode(String orderCode);
     void cancelOrder(Integer orderId);
+    boolean cancelOwnOrder(Integer orderId, Integer customerId);
     void deleteOrder(Integer orderId);
     void confirmReceived(Integer orderId, Integer userId);
 }

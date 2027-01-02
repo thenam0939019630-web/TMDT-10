@@ -27,6 +27,7 @@
                 <span class="current" aria-current="page" th:text="${order.orderCode}">Order Code</span>
             </nav>
 
+            <a th:if="${order.bankTransfer}" class="btn btn-detail" th:href="@{/payment/bank-transfer/{id}(id=${order.id})}">Xem thanh toán VietQR →</a>
             <!-- Order Detail Header -->
             <div class="order-detail-header">
                 <div class="header-left">
@@ -182,7 +183,7 @@
                                 <span class="material-symbols-outlined">payment</span>
                                 <div>
                                     <span class="info-label">Phương thức thanh toán</span>
-                                    <span class="info-value" th:text="${order.paymentMethod == 'MOMO' ? 'Thanh toán MoMo' : 'Thanh toán bằng tiền mặt'}">Payment Method</span>
+                                    <span class="info-value" th:text="${order.bankTransfer ? 'Chuyển khoản VietQR' : (order.paymentMethod == 'MOMO' ? 'Thanh toán MoMo' : 'Thanh toán bằng tiền mặt')}">Payment Method</span>
                                 </div>
                             </div>
                             <div class="info-item" th:if="${order.address != null}">

@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface TransactionHistoryRepository extends JpaRepository<TransactionHistory, Integer> {
     List<TransactionHistory> findByOrderIdOrderByCreatedAtDesc(Integer orderId);
+    boolean existsByPaymentGatewayAndTransactionCode(String gateway, String code);
     Optional<TransactionHistory> findByTransactionCode(String transactionCode);
     Optional<TransactionHistory> findByOrderIdAndTransactionCode(Integer orderId, String transactionCode);
 }
