@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{admin/layouts/default}">
+<head><title>Thống kê hỗ trợ</title><link rel="stylesheet" href="/css/support.css"></head>
+<body><main layout:fragment="main" class="desk">
+    <h2>Hoạt động hỗ trợ</h2>
+    <section class="tiles">
+        <article><small>Nhân viên hiện tại</small><h2 th:text="${team.total}"></h2>
+            <p th:text="|${team.enabled} hoạt động · ${team.total - team.enabled} đã khóa|"></p></article>
+        <article><small>Hội thoại hiện tại</small><h2 th:text="${threads.total}"></h2>
+            <p th:text="|${threads.waiting} chờ · ${threads.working} đang xử lý · ${threads.completed} đã đóng|"></p></article>
+    </section>
+    <form class="rowline">
+        <select name="period" aria-label="Kỳ thống kê">
+            <option value="day" th:selected="${period=='day'}">Ngày</option>
+            <option value="week" th:selected="${period=='week'}">Tuần</option>
+            <option value="month" th:selected="${period=='month'}">Tháng</option>
+        </select>
+        <input type="date" name="date" th:value="${day}" aria-label="Mốc thời gian" required>
+        <button class="primary">Xem thống kê</button><small th:text="${range}"></small>
+    </form>
+    <article>
+        <h3 th:text="|${summary.completed} lượt hoàn thành trong kỳ|"></h3>
+        <p>Trung bình toàn bộ phận · Phản hồi đầu <b th:text="${summary.response_avg == null ? '—' : #numbers.formatDecimal(summary.response_avg,1,1)+' giây'}"></b>
+        · Xử lý <b th:text="${summary.handling_avg == null ? '—' : #numbers.formatDecimal(summary.handling_avg,1,1)+' giây'}"></b></p>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Nhân viên</th><th>Hội thoại</th><th>Lượt hoàn thành</th>
+            <th>Phản hồi đầu (giây)</th><th>Xử lý (giây)</th></tr></thead>
+            <tbody><tr th:each="a : ${agents}"><td th:text="|NV-${a.id} · ${a.full_name}|"></td><td th:text="${a.threads_count}"></td>
+                <td><progress aria-label="Tỷ lệ hoàn thành của bộ phận" th:max="${summary.completed+0.0 > 0 ? summary.completed : 1}" th:value="${a.completed}"></progress> <span th:text="${a.completed}"></span></td>
+                <td th:text="${a.response_avg == null ? '—' : #numbers.formatDecimal(a.response_avg,1,1)}"></td>
+                <td th:text="${a.handling_avg == null ? '—' : #numbers.formatDecimal(a.handling_avg,1,1)}"></td></tr></tbody>
+        </table></div>
+        <p th:if="${agents.isEmpty()}">Chưa có nhân viên.</p>
+        <small>Biểu đồ thể hiện tỷ trọng lượt hoàn thành của mỗi người trong tổng số lượt của bộ phận. Dấu — nghĩa là chưa có dữ liệu.</small>
+    </article>
+</main></body></html>

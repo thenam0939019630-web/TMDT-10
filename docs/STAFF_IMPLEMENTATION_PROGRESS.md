@@ -16,3 +16,5 @@ Giai đoạn 4 đã tích hợp hộp thư và STOMP. H2 131 bài cũ và 3 bài
 Giai đoạn 5 đã tích hợp menu và quản lý nhân viên. node --check và SupportTests đạt, chờ nghiệm thu trình duyệt.
 
 Giai đoạn 6 đã ghép portal, tra cứu và hộp thư. node --check, 13 bài SupportTests và Phase7EndToEndSmokeTests H2 đạt.
+
+Giai đoạn 7 đã bổ sung thống kê. mvn package trên PCGearStaffQA27010215 đạt 137/137, cần kiểm tra hiển thị bằng trình duyệt.
