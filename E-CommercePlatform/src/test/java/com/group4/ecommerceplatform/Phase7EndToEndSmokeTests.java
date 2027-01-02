@@ -250,7 +250,8 @@ class Phase7EndToEndSmokeTests {
                 .andExpect(view().name("client/checkout"))
                 .andExpect(content().string(containsString("name=\"_csrf\"")))
                 .andExpect(content().string(containsString("value=\"COD\"")))
-                .andExpect(content().string(containsString("value=\"MOMO\"")))
+                .andExpect(content().string(containsString("value=\"BANK_TRANSFER\"")))
+                .andExpect(content().string(not(containsString("value=\"MOMO\""))))
                 .andExpect(content().string(containsString("name=\"couponCode\"")));
 
         when(cartService.getCartItems(customer.getId())).thenReturn(List.of());

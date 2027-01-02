@@ -141,7 +141,7 @@ class SupportTests {
     @Test void onlyOneConcurrentClaim() throws Exception {
         try(var connection=db.getDataSource().getConnection()) {
             Assumptions.assumeTrue(connection.getMetaData().getURL().startsWith("jdbc:h2:mem:")
-                    || connection.getCatalog().matches("PCGearStaffQA[0-9]+"));
+                    || connection.getCatalog().matches("PCGear(Staff|Bank)QA[0-9]+"));
         }
         var a=create();
         var b=create();
