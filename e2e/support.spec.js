@@ -1,0 +1,77 @@
+const { test, expect } = require('@playwright/test')
+const { randomUUID } = require('node:crypto')
+const { login } = require('./helpers')
+
+test('Staff portal, scoped realtime reply, product lookup, report and revocation', async ({browser,page,baseURL}) => {
+  const errors = []
+  const agent = await browser.newPage({baseURL})
+  const buyer = await browser.newPage({baseURL})
+  for (const tab of [agent,buyer,page]) {
+    tab.on('pageerror', e => errors.push(e.message))
+    tab.on('response', res => {
+      if (res.url().startsWith(baseURL) && res.status() >= 500) errors.push(res.url())
+    })
+  }
+  const email = randomUUID()+'@example.org'
+  const password = randomUUID()
+  try {
+    await login(page,'admin')
+    await page.goto('/admin/staff')
+    await page.click('#create')
+    for(const [field,value] of Object.entries({email,password,name:'Support QA',phone:'0900123456'}))
+      await page.fill('#fields [name='+field+']',value)
+    await page.click('#fields button')
+    await expect(page.locator('#directory')).toContainText(email)
+    const employee = await page.locator('article').filter({hasText:email}).locator('.badgeText').textContent()
+    const staffId = employee.match(/NV-(\d+)/)[1]
+    await agent.goto('/auth/login')
+    await agent.fill('#email',email)
+    await agent.fill('#password',password)
+    const socket = agent.waitForEvent('websocket', ws=>ws.url().includes('/ws-chat/'))
+    await agent.click('.login-form button[type=submit]')
+    await expect(agent).toHaveURL(/staff\/messages/)
+    await expect(agent.locator('#signal')).toContainText('Trực tuyến')
+    const ws = await socket
+    await login(buyer)
+    await buyer.goto('/')
+    await buyer.click('.support-launcher')
+    await buyer.click('.admin-theme-btn')
+    await buyer.waitForFunction(()=>isChatConnected)
+    const question='Hỏi giá '+Date.now()
+    await buyer.fill('#adminInput',question)
+    await buyer.press('#adminInput','Enter')
+    await page.goto('/admin/messages')
+    await page.locator('.user-item').filter({hasText:question}).click()
+    const picker = page.locator('#controls select')
+    await picker.selectOption(staffId)
+    await page.getByText('Phân công',{exact:true}).click()
+    await agent.locator('.user-item').filter({hasText:question}).click()
+    await expect(agent.locator('#chatContainer')).toContainText(question)
+    for(const width of [1440,768,375]) {
+      await agent.setViewportSize({width,height:812})
+      expect(await agent.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+      if (process.env.PCGEAR_SCREENSHOTS) await agent.screenshot({path:'test-results/portal-'+width+'.png',fullPage:true})
+    }
+    await agent.click('#navToggle')
+    await expect(agent.getByRole('button',{name:'Tài khoản cá nhân'})).toBeVisible()
+    await agent.click('[data-view=catalog]')
+    await agent.locator('#products article').first().getByText('Chèn vào chat').click()
+    await expect(agent.locator('#messageInput')).toHaveValue(/\/products\/\d+/)
+    await agent.fill('#messageInput','Hỗ trợ '+question)
+    await agent.click('#btnSendMessage')
+    await expect(buyer.locator('#adminChatBox')).toContainText('Hỗ trợ '+question)
+    await expect(buyer.locator('#adminChatBox')).toContainText('Support QA')
+    await page.goto('/admin/staff/stats?period=week')
+    await expect(page.locator('.desk table')).toContainText('Support QA')
+    await page.goto('/admin/staff')
+    page.once('dialog', dialog=>dialog.accept())
+    await page.locator('article').filter({hasText:email}).getByText('Khóa',{exact:true}).click()
+    await expect.poll(()=>ws.isClosed()).toBeTruthy()
+    const revoked = await agent.request.get('/staff/inbox',{headers:{Accept:'application/json'},maxRedirects:0})
+    expect([401,403]).toContain(revoked.status())
+    expect(errors).toEqual([])
+  } finally {
+    await buyer.close()
+    await agent.close()
+  }
+})

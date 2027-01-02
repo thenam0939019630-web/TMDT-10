@@ -1,12 +1,14 @@
 const { defineConfig } = require('@playwright/test')
 
+const baseURL = 'http://127.0.0.1:' + (process.env.SERVER_PORT || 8080)
 module.exports = defineConfig({
   workers: 1,
   timeout: 60000,
   expect: { timeout: 8000 },
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:8080',
+    baseURL,
+    channel: process.env.PCGEAR_BROWSER || undefined,
     viewport: { width: 1440, height: 900 },
     headless: true,
     actionTimeout: 10000,
@@ -14,7 +16,7 @@ module.exports = defineConfig({
   },
   webServer: {
     command: 'java -jar ../E-CommercePlatform/target/E-CommercePlatform-*.jar',
-    url: 'http://127.0.0.1:8080/auth/login',
+    url: baseURL + '/auth/login',
     timeout: 120000,
     reuseExistingServer: false
   }

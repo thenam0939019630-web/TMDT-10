@@ -14,11 +14,11 @@ function monitor(context) {
   context.on('page', page => {
     page.on('pageerror', error => expect.soft(error.message, 'Uncaught browser error').toBe(''))
     page.on('console', msg => {
-      if (msg.type() === 'error') console.warn('Browser:', msg.text().slice(0, 180))
+      if (msg.type() === 'error') console.warn('Browser:', msg.location().url.split('?')[0], msg.text().slice(0, 180))
     })
   })
   context.on('response', res => {
-    if (res.url().startsWith('http://127.0.0.1:8080/')) {
+    if (res.url().startsWith('http://127.0.0.1:' + (process.env.SERVER_PORT || 8080) + '/')) {
       expect.soft(res.status(), new URL(res.url()).pathname).toBeLessThan(500)
     }
   })
