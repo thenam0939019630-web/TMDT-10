@@ -22,7 +22,7 @@ public class User {
 
     @NotBlank(message = "Họ tên không được để trống")
     @Size(min = 2, max = 255, message = "Họ tên phải có từ 2 đến 255 ký tự")
-    @Column(name = "full_name", columnDefinition = "NVARCHAR(255)", nullable = false)
+    @Column(name = "full_name", columnDefinition = "VARCHAR(255)", nullable = false)
     private String fullName;
 
     @NotBlank(message = "Email không được để trống")
@@ -39,7 +39,7 @@ public class User {
     @Column(name = "phone", length = 20)
     private String phone;
 
-    @Column(name = "address", columnDefinition = "NVARCHAR(500)")
+    @Column(name = "address", columnDefinition = "VARCHAR(500)")
     private String address;
 
     @Column(name = "role", length = 50, nullable = false)

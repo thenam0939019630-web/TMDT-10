@@ -25,7 +25,7 @@ public class Brand {
 
     @NotBlank(message = "Tên thương hiệu không được để trống")
     @Size(min = 2, max = 150, message = "Tên thương hiệu phải có từ 2 đến 150 ký tự")
-    @Column(name = "name", columnDefinition = "NVARCHAR(150)", nullable = false, unique = true)
+    @Column(name = "name", columnDefinition = "VARCHAR(150)", nullable = false, unique = true)
     private String name;
 
     @NotBlank(message = "Slug thương hiệu không được để trống")
@@ -33,10 +33,10 @@ public class Brand {
     @Column(name = "slug", length = 150, nullable = false, unique = true)
     private String slug;
 
-    @Column(name = "logo_url", columnDefinition = "NVARCHAR(500)")
+    @Column(name = "logo_url", columnDefinition = "VARCHAR(500)")
     private String logoUrl;
 
-    @Column(name = "description", columnDefinition = "NVARCHAR(500)")
+    @Column(name = "description", columnDefinition = "VARCHAR(500)")
     private String description;
 
     @Column(name = "is_active", nullable = false)

@@ -29,7 +29,7 @@ public class OrderDetail {
     @JoinColumn(name = "product_id", insertable = false, updatable = false)
     private Product product;
 
-    @Column(name = "product_name_snapshot", columnDefinition = "NVARCHAR(255)", nullable = false)
+    @Column(name = "product_name_snapshot", columnDefinition = "VARCHAR(255)", nullable = false)
     private String productNameSnapshot;
 
     @Column(name = "quantity", nullable = false)

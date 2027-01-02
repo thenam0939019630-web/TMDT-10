@@ -27,7 +27,7 @@ public class Coupon {
     @Column(name = "code", length = 50, nullable = false, unique = true)
     private String code;
 
-    @Column(name = "description", columnDefinition = "NVARCHAR(255)")
+    @Column(name = "description", columnDefinition = "VARCHAR(255)")
     private String description;
 
     @NotBlank

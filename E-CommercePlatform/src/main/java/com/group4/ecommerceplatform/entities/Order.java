@@ -26,16 +26,16 @@ public class Order {
     @Column(name = "order_code", length = 100, nullable = false, unique = true)
     private String orderCode;
 
-    @Column(name = "receiver_name", columnDefinition = "NVARCHAR(255)")
+    @Column(name = "receiver_name", columnDefinition = "VARCHAR(255)")
     private String receiverName;
 
     @Column(name = "receiver_phone", length = 20)
     private String receiverPhone;
 
-    @Column(name = "shipping_address", columnDefinition = "NVARCHAR(500)", nullable = false)
+    @Column(name = "shipping_address", columnDefinition = "VARCHAR(500)", nullable = false)
     private String shippingAddress;
 
-    @Column(name = "note", columnDefinition = "NVARCHAR(500)")
+    @Column(name = "note", columnDefinition = "VARCHAR(500)")
     private String note;
 
     @ManyToOne(fetch = FetchType.LAZY)

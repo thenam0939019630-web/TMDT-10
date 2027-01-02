@@ -31,16 +31,16 @@ public class ProductSpecification {
     @Column(name = "spec_key", length = 100, nullable = false)
     private String specKey;
 
-    @Column(name = "spec_name", columnDefinition = "NVARCHAR(150)", nullable = false)
+    @Column(name = "spec_name", columnDefinition = "VARCHAR(150)", nullable = false)
     private String specName;
 
-    @Column(name = "spec_value", columnDefinition = "NVARCHAR(255)", nullable = false)
+    @Column(name = "spec_value", columnDefinition = "VARCHAR(255)", nullable = false)
     private String specValue;
 
-    @Column(name = "spec_unit", columnDefinition = "NVARCHAR(50)")
+    @Column(name = "spec_unit", columnDefinition = "VARCHAR(50)")
     private String specUnit;
 
-    @Column(name = "spec_group", columnDefinition = "NVARCHAR(100)")
+    @Column(name = "spec_group", columnDefinition = "VARCHAR(100)")
     private String specGroup;
 
     @Column(name = "is_filterable", nullable = false)

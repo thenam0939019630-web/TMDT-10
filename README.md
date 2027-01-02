@@ -1,3 +1,5 @@
+> **Nhánh Render + Neon** — Xem [DEPLOY-NEON.md](DEPLOY-NEON.md). Cấu hình SQL Server bên dưới dành cho main.
+
 # PCGear Store — Website Thương Mại Điện Tử Bán Linh Kiện Máy Tính
 
 **PCGear Store** là hệ thống thương mại điện tử chuyên bán linh kiện máy tính chính hãng (CPU, GPU/VGA, Mainboard, RAM, SSD, HDD, PSU, Case, Cooler, Phụ kiện) được phát triển trực tiếp từ mã nguồn nền tảng `HSF_TEST-main` với **Java 21**, **Spring Boot 4.0.1**, **Spring Security**, **Thymeleaf**, **Spring Data JPA**, **SQL Server** và **Maven**.

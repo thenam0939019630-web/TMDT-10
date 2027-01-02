@@ -28,10 +28,10 @@ public class PcBuild {
     @JsonIgnore
     private User user;
 
-    @Column(name = "name", columnDefinition = "NVARCHAR(255)", nullable = false)
+    @Column(name = "name", columnDefinition = "VARCHAR(255)", nullable = false)
     private String name;
 
-    @Column(name = "purpose", columnDefinition = "NVARCHAR(100)")
+    @Column(name = "purpose", columnDefinition = "VARCHAR(100)")
     private String purpose;
 
     @Column(name = "total_price", precision = 18, scale = 2, nullable = false)

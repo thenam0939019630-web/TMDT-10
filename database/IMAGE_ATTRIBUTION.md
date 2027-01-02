@@ -1,55 +1,45 @@
-# Nguồn Ảnh & Bản Quyền Hình Ảnh — PCGear Store
+# Ảnh PCGear trên nhánh deploy/render-neon
 
-Toàn bộ ảnh sản phẩm và nhận diện thương hiệu của **PCGear Store** được lưu trữ cục bộ tại `E-CommercePlatform/src/main/resources/static/images/` (không còn phụ thuộc placeholder ngoài hay hotlink bên thứ ba).
-
-> **Ghi chú nghiệm thu đồ án (đã được chủ dự án xác nhận ngày 28/12/2026):** Do nhiều mã linh kiện thương mại đời mới (2023–2024) không có ảnh chụp đúng từng SKU theo giấy phép mở trên Wikimedia Commons và hạn mức tạo ảnh AI đạt giới hạn sau 16 ảnh, bộ ảnh cục bộ gồm **16 ảnh minh họa studio tạo bằng AI** và **14 ảnh linh kiện thực tế có giấy phép Creative Commons từ Wikimedia Commons** (đã thay các ảnh lệch rõ rệt sang ảnh đúng chủng loại/thương hiệu). Tất cả ảnh đã được tối ưu hóa kích thước bằng công cụ `sips` trên macOS và đổi tên theo mã SKU viết thường.
-
-## 1. Nhận diện thương hiệu (`static/images/brand/`)
+## Nhận diện thương hiệu (`static/images/brand/`)
 
 | Tập tin | Mô tả | Nguồn & Giấy phép |
 | --- | --- | --- |
 | `pcgear-logo.svg` | Logo vector chính thức & Favicon của PCGear Store | Thiết kế SVG gốc cho dự án PCGear Store (nội bộ, không phụ thuộc tài nguyên ngoài) |
 | `hero-pcgear-rig.jpg` | Ảnh banner dàn PC Gaming tùy biến trang chủ | Wikimedia Commons — [File:Ricer gaming PC with CPU watercooler.jpg](https://commons.wikimedia.org/wiki/File:Ricer_gaming_PC_with_CPU_watercooler.jpg), tác giả: Benlisquare, giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (đã giảm kích thước bằng `sips`) |
 
-## 2. Ảnh minh họa studio tạo bằng AI (16 sản phẩm)
+## Ảnh sản phẩm
 
-- **Công cụ & mô hình tạo ảnh:** Subagent tạo ảnh tích hợp (`image-generator`, model `gemini-nano-banana-3`), tạo ngày **28/12/2026** riêng cho đồ án PCGear Store, sau đó nén JPEG tối ưu kích thước (tối đa 800px) bằng `sips`.
-- **Phạm vi sử dụng:** Ảnh minh họa sản phẩm theo từng loại linh kiện phục vụ giao diện đồ án học thuật, không tuyên bố là ảnh chụp thương mại của nhà sản xuất.
+Ảnh lấy từ các trang sản phẩm và bài đánh giá bên dưới. Quyền ảnh thuộc chủ sở hữu tương ứng. Cần xác minh quyền sử dụng trước khi công bố. Các mã hãng là biến thể được chọn khi dữ liệu cửa hàng chỉ ghi model. Ảnh hãng có thể dùng chung giữa các dung lượng hoặc phiên bản.
 
-1. `cpu-int-13400f.jpg` — Minh họa CPU LGA1700 (`CPU-INT-13400F`)
-2. `cpu-int-14700k.jpg` — Minh họa CPU LGA1700 cao cấp (`CPU-INT-14700K`)
-3. `gpu-asu-4060d.jpg` — Minh họa VGA 2 quạt đen (`GPU-ASU-4060D`)
-4. `gpu-gig-4080sg.jpg` — Minh họa VGA 3 quạt cao cấp (`GPU-GIG-4080SG`)
-5. `gpu-sap-7700xt.jpg` — Minh họa VGA 2 quạt viền đỏ (`GPU-SAP-7700XT`)
-6. `mb-asu-b760md4.jpg` — Minh họa Mainboard Micro-ATX (`MB-ASU-B760MD4`)
-7. `mb-msi-z790am.jpg` — Minh họa Mainboard ATX bạc/đen (`MB-MSI-Z790AM`)
-8. `mb-gig-b650ma.jpg` — Minh họa Mainboard Micro-ATX tối màu (`MB-GIG-B650MA`)
-9. `ram-kin-16d4.jpg` — Minh họa kit 2 thanh RAM DDR4 đen (`RAM-KIN-16D4`)
-10. `ram-cor-32d5.jpg` — Minh họa kit 2 thanh RAM DDR5 nhôm đen (`RAM-COR-32D5`)
-11. `ram-gsk-32d5n.jpg` — Minh họa kit 2 thanh RAM DDR5 LED RGB (`RAM-GSK-32D5N`)
-12. `hdd-sea-2tb.jpg` — Minh họa ổ cứng HDD 3.5" (`HDD-SEA-2TB`)
-13. `hdd-wd-4tb.jpg` — Minh họa ổ cứng HDD 3.5" viền xanh (`HDD-WD-4TB`)
-14. `psu-cm-650b.jpg` — Minh họa nguồn ATX 650W (`PSU-CM-650B`)
-15. `case-nzx-h5f.jpg` — Minh họa vỏ Case Mid Tower mặt lưới kính cường lực (`CASE-NZX-H5F`)
-16. `clr-dc-ak400d.jpg` — Minh họa tản nhiệt khí hiển thị nhiệt độ (`CLR-DC-AK400D`)
-
-## 3. Ảnh linh kiện thực tế có giấy phép Creative Commons từ Wikimedia Commons (14 sản phẩm)
-
-Tất cả ảnh dưới đây đều được tải qua MediaWiki API từ Wikimedia Commons, kiểm tra giấy phép Creative Commons trước khi tải, đổi tên theo SKU và nén tối ưu kích thước bằng `sips`.
-
-| Tập tin | SKU sử dụng | Tệp nguồn Wikimedia Commons | Tác giả | Giấy phép | Ghi chú đối khớp |
-| --- | --- | --- | --- | --- | --- |
-| `cpu-amd-7600.jpg` | `CPU-AMD-7600` (Ryzen 5 7600 AM5) | [File:AMD Ryzen 9 9950X.jpg](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_9_9950X.jpg) | 4300streetcar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Ảnh CPU AMD Ryzen chuẩn Socket AM5 (minh họa cùng nền tảng AM5) |
-| `cpu-amd-7800x3d.jpg` | `CPU-AMD-7800X3D` (Ryzen 7 7800X3D) | [File:AMD Ryzen 7 5800X3D.jpg](https://commons.wikimedia.org/wiki/File:AMD_Ryzen_7_5800X3D.jpg) | Phiarc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ảnh minh họa dòng AMD Ryzen 7 X3D |
-| `gpu-msi-4070sv.jpg` | `GPU-MSI-4070SV` (MSI RTX 4070 Super Ventus) | [File:MSI GeForce RTX 3070 VENTUS 3X OC.jpg](https://commons.wikimedia.org/wiki/File:MSI_GeForce_RTX_3070_VENTUS_3X_OC.jpg) | TheStriker | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Ảnh minh họa cùng dòng MSI GeForce RTX Ventus đen |
-| `mb-asu-b650ef.jpg` | `MB-ASU-B650EF` (ASUS ROG Strix B650E-F) | [File:Asus-ROG-Strix-Z390-F-Gaming-Motherboard 20201120 DSC6025.jpg](https://commons.wikimedia.org/wiki/File:Asus-ROG-Strix-Z390-F-Gaming-Motherboard_20201120_DSC6025.jpg) | PantheraLeo1359531 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Ảnh minh họa cùng dòng ASUS ROG Strix ATX |
-| `ssd-sam-980p1t.jpg` | `SSD-SAM-980P1T` (Samsung 980 PRO 1TB) | [File:SAMSUNG M.2 NVMe SSD 990 PRO 4TB.jpg](https://commons.wikimedia.org/wiki/File:SAMSUNG_M.2_NVMe_SSD_990_PRO_4TB.jpg) | Dinkun Chen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ảnh minh họa cùng dòng Samsung M.2 NVMe PRO |
-| `ssd-wd-850x2t.jpg` | `SSD-WD-850X2T` (WD Black SN850X 2TB) | [File:WesterDigital-Black-NVMe-SSD.jpg](https://commons.wikimedia.org/wiki/File:WesterDigital-Black-NVMe-SSD.jpg) | Kent Madsen | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | Ảnh minh họa cùng dòng WD Black NVMe |
-| `ssd-kin-nv2500.jpg` | `SSD-KIN-NV2500` (Kingston NV2 500GB) | [File:2023 Dysk SSD Kingston NV2 2TB.jpg](https://commons.wikimedia.org/wiki/File:2023_Dysk_SSD_Kingston_NV2_2TB.jpg) | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Đúng dòng Kingston NV2 M.2 NVMe (khác dung lượng tem) |
-| `psu-cor-rm750e.jpg` | `PSU-COR-RM750E` (Corsair RM750e 750W) | [File:Full modular ATX power supply unit.jpg](https://commons.wikimedia.org/wiki/File:Full_modular_ATX_power_supply_unit.jpg) | Project Kei | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ảnh minh họa nguồn ATX Full Modular |
-| `psu-sea-gx850.jpg` | `PSU-SEA-GX850` (Seasonic Focus GX-850) | [File:ATX Computer power supply unit.jpg](https://commons.wikimedia.org/wiki/File:ATX_Computer_power_supply_unit.jpg) | Dmitry Makeev | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ảnh minh họa nguồn máy tính ATX |
-| `case-dc-ch370.jpg` | `CASE-DC-CH370` (DeepCool CH370) | [File:ATX computer case - left - 2018-05-18.jpg](https://commons.wikimedia.org/wiki/File:ATX_computer_case_-_left_-_2018-05-18.jpg) | Bretwa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ảnh minh họa vỏ case PC |
-| `clr-tr-pa120se.jpg` | `CLR-TR-PA120SE` (Thermalright PA120 SE) | [File:CPU-cooler-08 hg.jpg](https://commons.wikimedia.org/wiki/File:CPU-cooler-08_hg.jpg) | Hannes Grobe | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ảnh minh họa tản nhiệt khí ống đồng |
-| `clr-nzx-k240.jpg` | `CLR-NZX-K240` (NZXT Kraken 240 AIO) | [File:Corsair H100i 240mm CPU cooler. On MSI Z590 Torpedo motherboard. (51987363353).jpg](https://commons.wikimedia.org/wiki/File:Corsair_H100i_240mm_CPU_cooler._On_MSI_Z590_Torpedo_motherboard._(51987363353).jpg) | Chi Ho Chan | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | Ảnh minh họa tản nhiệt nước AIO 240mm |
-| `acc-tg-kryo1g.jpg` | `ACC-TG-KRYO1G` (Thermal Grizzly Kryonaut 1g) | [File:2023 Thermal Grizzly Kryonaut.jpg](https://commons.wikimedia.org/wiki/File:2023_Thermal_Grizzly_Kryonaut.jpg) | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Đúng sản phẩm Thermal Grizzly Kryonaut |
-| `acc-cor-ar120.jpg` | `ACC-COR-AR120` (Corsair AR120 RGB) | [File:2023 Corsair SP120 RGB Elite.jpg](https://commons.wikimedia.org/wiki/File:2023_Corsair_SP120_RGB_Elite.jpg) | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Ảnh minh họa cùng dòng quạt case Corsair 120mm RGB |
+| SKU | Model | Trang nguồn | Tệp gốc |
+|---|---|---|---|
+| CPU-INT-13400F | Intel Core i5 13400F | [Xem](<https://www.umart.com.au/corporate/product/intel-core-i5-13400f-10-core-lga-1700-4-6ghz-cpu-processor-bx8071513400f-68193>) | [Ảnh](<https://assets.umart.com.au/newsite/images/202301/goods_img/Intel-CPU-Intel-Core-i5-13400F-10-Core-4-6GHz-CPU-Processor-2.jpg>) |
+| CPU-INT-14700K | Intel Core i7 14700K | [Xem](<https://www.newegg.com/intel-core-i7-14th-gen-core-i7-14700k-raptor-lake-lga-1700-desktop-cpu-processor/p/N82E16819118466>) | [Ảnh](<https://c1.neweggimages.com/ProductImage/19-118-466-01.jpg>) |
+| CPU-AMD-7600 | AMD Ryzen 5 7600 | [Xem](<https://www.startech.com.bd/amd-ryzen-5-7600-processor>) | [Ảnh](<https://www.startech.com.bd/image/cache/catalog/processor/amd/ryzen-5-7600/ryzen-5-7600-01-1200x630.webp>) |
+| CPU-AMD-7800X3D | AMD Ryzen 7 7800X3D | [Xem](<https://www.startech.com.bd/amd-ryzen-7-7800x3d-processor>) | [Ảnh](<https://www.startech.com.bd/image/cache/catalog/processor/amd/ryzen-7-7800x3d/ryzen-7-7800x3d-01-1200x630.webp>) |
+| GPU-ASU-4060D | ASUS DUAL-RTX4060-O8G | [Xem](<https://uplinksupply.com/product/asus-dual-rtx4060-o8g-nvidia-geforce-rtx-4060-oc-graphic-card-8gb/>) | [Ảnh](<https://uplinksupply.com/wp-content/uploads/2026/10/uplink-supply-ULS-02256.webp>) |
+| GPU-MSI-4070SV | MSI RTX 4070 SUPER Ventus 2X OC 12G | [Xem](<https://www.flipkart.com/msi-geforce-rtx-4070-super-12g-ventus-2x-oc-gddr6x-12-gb-nvidia-chipset-192-bit-2505-mhz-graphics-card/p/itm96c0b028b2da3>) | [Ảnh](<https://rukminim2.flixcart.com/image/300/300/xif0q/graphics-card/o/f/f/geforce-rtx-4070-super-12g-ventus-2x-oc-msi-original-imagxhg8jgbxccky.jpeg>) |
+| GPU-GIG-4080SG | Gigabyte RTX 4080 SUPER Gaming OC 16G | [Xem](<https://www.gigabyte.com/eu/Graphics-Card/GV-N408SGAMING-OC-16GD>) | [Ảnh](<https://static.gigabyte.com/StaticFile/Image/Global/748f429d2100d111113b4a35eed953cd/ProductRemoveBg/39052>) |
+| GPU-SAP-7700XT | Sapphire Pulse RX 7700 XT | [Xem](<https://arabgamers.ae/collections/graphics-cards/products/sapphire-pulse-radeon-rx-7700-xt-12gb-black>) | [Ảnh](<http://arabgamers.ae/cdn/shop/files/sapphire-pulse-rx-7700-xt-front.jpg?v=1793702447>) |
+| MB-ASU-B760MD4 | ASUS TUF Gaming B760M-PLUS WIFI D4 | [Xem](<https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760m-plus-wifi-d4/>) | [Ảnh](<https://dlcdnwebimgs.asus.com/gain/dd0c089c-f1c5-45e6-9bcb-b64899e44aff/>) |
+| MB-MSI-Z790AM | MSI PRO Z790-A MAX WIFI | [Xem](<https://www.ldlc.com/en/product/PB00577035.html>) | [Ảnh](<https://media.ldlc.com/r1600/ld/products/00/06/07/46/LD0006074666.jpg>) |
+| MB-GIG-B650MA | Gigabyte B650M Aorus Elite AX | [Xem](<https://www.gigabyte.com/Motherboard/B650M-AORUS-ELITE-AX-rev-13?lan=en>) | [Ảnh](<https://static.gigabyte.com/StaticFile/Image/Global/0a8de351b646ca5a026881568a612a7e/ProductRemoveBg/39422>) |
+| MB-ASU-B650EF | ASUS ROG Strix B650E-F Gaming Wifi | [Xem](<https://rog.asus.com/us/motherboards/rog-strix/rog-strix-b650e-f-gaming-wifi-model/wtb/>) | [Ảnh](<https://dlcdnwebimgs.asus.com/gain/566A4DF8-85E5-4958-9CEE-21F4629E53AB>) |
+| RAM-KIN-16D4 | Kingston KF432C16BBK2/16 | [Xem](<https://www.newegg.com/kingston-technology-corp-fury-beast-16gb-ddr4-3200-cas-latency-cl16-memory-black/p/N82E16820242832>) | [Ảnh](<https://c1.neweggimages.com/ProductImage/20-242-832-01.jpg>) |
+| RAM-COR-32D5 | Corsair CMK32GX5M2B5600C36 | [Xem](<https://altex.com/products/corsair-cmk32gx5m2b5600c36-vengeance-32gb-ddr5-5600mhz-memory-kit>) | [Ảnh](<http://altex.com/cdn/shop/files/corsair-cmk32gx5m2b5600c36-vengeance-32gb-2x16gb-ddr5-dram-5600mhz-c36-memory-kit-716916.jpg?v=1733275777>) |
+| RAM-GSK-32D5N | G.Skill F5-6000J3038F16GX2-TZ5NR | [Xem](<https://www.starshinegaming.com/products/g-skill-trident-z5-neo-rgb-32-1868812>) | [Ảnh](<https://starshinegaming.com/api/store/media/images/g-skill-trident-z5-neo-rgb-32-1868812/g-skill-trident-z5-neo-rgb-32-1868812-1.jpg>) |
+| SSD-SAM-980P1T | Samsung 980 PRO 1TB | [Xem](<https://www.ldlc.com/en/product/PB00383678.html>) | [Ảnh](<https://media.ldlc.com/r1600/ld/products/00/05/73/74/LD0005737471_1.jpg>) |
+| SSD-WD-850X2T | WD Black SN850X 2TB | [Xem](<https://www.startech.com.bd/western-digital-black-sn850x-2tb-ssd>) | [Ảnh](<https://www.startech.com.bd/image/cache/catalog/ssd/western-digital/sn850x-2tb/sn850x-2tb-01-1200x630.webp>) |
+| SSD-KIN-NV2500 | Kingston NV2 500GB | [Xem](<https://www.umart.com.au/product/kingston-nv2-500gb-pcie-4-0-m-2-2280-nvme-ssd-snv2s-500g-65927>) | [Ảnh](<https://assets.umart.com.au/newsite/images/202210/goods_img/SSD-Hard-Drives-Kingston-500GB-NV2-M-2-2280-NVMe-SSD-6.jpg>) |
+| HDD-SEA-2TB | Seagate ST2000DM008 | [Xem](<https://www.startech.com.bd/seagate-barracuda-2tb-7200rpm-hdd>) | [Ảnh](<https://www.startech.com.bd/image/cache/catalog/hdd/seagate/2tb-7200rpm/2tb-7200rpm-1-1200x630.jpg>) |
+| HDD-WD-4TB | WD Blue WD40EZAX | [Xem](<https://www.ldlc.com/en/product/PB00553824.html>) | [Ảnh](<https://media.ldlc.com/r1600/ld/products/00/06/16/20/LD0006162046.jpg>) |
+| PSU-CM-650B | Cooler Master MWE Bronze 650 V2 | [Xem](<https://ecommerce.datablitz.com.ph/products/cooler-master-mwe-650-bronze-v2-230v-650w-80-non-modular-power-supply>) | [Ảnh](<https://ecommerce.datablitz.com.ph/cdn/shop/files/mwe-650-bronze-v2-230v-gallery-1-zoom.jpg?v=1715323887>) |
+| PSU-COR-RM750E | Corsair RM750e 2023 | [Xem](<https://www.corsair.com/us/en/p/psu/cp-9020262-na/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-cp-9020262-na>) | [Ảnh](<https://res.cloudinary.com/corsair-pwa/image/upload/c_scale%2Cq_auto%2Cw_1200/v1680126577/products/Power-Supply-Units/base-rme-series-2023-psu-config/Gallery/750W/RM750e_01.png>) |
+| PSU-SEA-GX850 | Seasonic Focus GX-850 ATX 3.0 | [Xem](<https://www.ginjfo.com/actualites/composants/alimentation/focus-gx-850-atx-3-0-performance-et-equipement-sont-ils-reunis-20231002>) | [Ảnh](<https://www.ginjfo.com/wp-content/uploads/2023/10/FOCUS_GX_850_ATX3_08.jpg>) |
+| CASE-NZX-H5F | NZXT H5 Flow black | [Xem](<https://www.ldlc.com/en/product/PB00650335.html>) | [Ảnh](<https://media.ldlc.com/r1600/ld/products/00/06/18/00/LD0006180043.jpg>) |
+| CASE-DC-CH370 | Deepcool CH370 black | [Xem](<https://www.eventus.si/en/b/deepcool/i_7982_case-deepcool-ch370-micro-atx-tempered-glass-black>) | [Ảnh](<https://cdn.myshopamine.com/images/2/iimg/original/image_36498.jpg?fors3=yes>) |
+| CLR-DC-AK400D | DeepCool AK400 Digital | [Xem](<https://www.newegg.com/deepcool-ak400-digital/p/N82E16835856261>) | [Ảnh](<https://c1.neweggimages.com/ProductImage/35-856-261-01.jpg>) |
+| CLR-TR-PA120SE | Thermalright Peerless Assassin 120 SE | [Xem](<https://www.startech.com.bd/thermalright-peerless-assassin-120-se-cpu-air-cooler>) | [Ảnh](<https://www.startech.com.bd/image/cache/catalog/cpu-cooler/thermalright/peerless-assassin-120-se/peerless-assassin-120-se-01-1200x630.webp>) |
+| CLR-NZX-K240 | NZXT Kraken 240 black | [Xem](<https://www.startech.com.bd/nzxt-kraken-240-aio-liquid-cpu-cooler>) | [Ảnh](<https://www.startech.com.bd/image/cache/catalog/cpu-cooler/nzxt/kraken-240/kraken-240-01-1200x630.webp>) |
+| ACC-TG-KRYO1G | Thermal Grizzly Kryonaut 1g | [Xem](<https://www.thermal-grizzly.com/en/Kryonaut/S-TG-K>) | [Ảnh](<https://www.thermal-grizzly.com/media/81/b8/1a/1763537943/888735-product.webp?ts=1790941491>) |
+| ACC-COR-AR120 | Corsair AR120 RGB black 3 pack | [Xem](<https://www.umart.com.au/product/corsair-icue-ar120-digital-rgb-120mm-pwm-fan-black-3-pack-co-9050167-ww-74070>) | [Ảnh](<https://assets.umart.com.au/newsite/images/202310/goods_img/120mm-Case-Fans-Corsair-iCUE-AR120-Digital-RGB-120mm-PWM-Fan-Black-3-Pack-3.jpg>) |

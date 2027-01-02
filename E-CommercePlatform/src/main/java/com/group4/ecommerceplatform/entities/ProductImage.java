@@ -23,7 +23,7 @@ public class ProductImage {
     @JsonIgnore
     private Product product;
 
-    @Column(name = "image_url", columnDefinition = "NVARCHAR(500)", nullable = false)
+    @Column(name = "image_url", columnDefinition = "VARCHAR(500)", nullable = false)
     private String imageUrl;
 
     @Column(name = "is_primary", nullable = false)

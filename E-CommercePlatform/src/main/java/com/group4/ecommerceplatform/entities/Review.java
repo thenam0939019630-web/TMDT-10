@@ -33,7 +33,7 @@ public class Review {
     @Column(name = "rating", nullable = false)
     private Integer rating;
 
-    @Column(name = "comment", columnDefinition = "NVARCHAR(MAX)", nullable = false)
+    @Column(name = "comment", columnDefinition = "TEXT", nullable = false)
     private String comment;
 
     @Column(name = "created_at", nullable = false, updatable = false)

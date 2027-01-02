@@ -28,7 +28,7 @@ public class Product {
 
     @NotBlank(message = "Tên sản phẩm không được để trống")
     @Size(min = 3, max = 255, message = "Tên sản phẩm phải có từ 3 đến 255 ký tự")
-    @Column(name = "name", columnDefinition = "NVARCHAR(255)", nullable = false)
+    @Column(name = "name", columnDefinition = "VARCHAR(255)", nullable = false)
     private String name;
 
     @Column(name = "slug", length = 255, nullable = false, unique = true)
@@ -64,13 +64,13 @@ public class Product {
     @Column(name = "warranty_months", nullable = false)
     private Integer warrantyMonths = 12;
 
-    @Column(name = "thumbnail_url", columnDefinition = "NVARCHAR(500)")
+    @Column(name = "thumbnail_url", columnDefinition = "VARCHAR(500)")
     private String thumbnailUrl;
 
-    @Column(name = "short_specs", columnDefinition = "NVARCHAR(500)")
+    @Column(name = "short_specs", columnDefinition = "VARCHAR(500)")
     private String shortSpecs;
 
-    @Column(name = "description", columnDefinition = "NVARCHAR(MAX)")
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "is_featured", nullable = false)
