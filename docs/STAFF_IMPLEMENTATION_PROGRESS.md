@@ -10,3 +10,5 @@
 Giai đoạn 2 đã chạy H2 131/131, migration hai lần trên PCGearStaffQA27010215 từ schema cũ, 2/2 tin được liên kết.
 
 Giai đoạn 3 đã có API hồ sơ, mật khẩu, khóa và phiên. 131 kiểm thử hồi quy H2 đạt, cần kiểm thử riêng sau khi tích hợp chat.
+
+Giai đoạn 4 đã tích hợp hộp thư và STOMP. H2 131 bài cũ và 3 bài SupportTests riêng đã đạt, gồm tranh chấp nhận hội thoại.
