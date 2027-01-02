@@ -1,0 +1,24 @@
+.desk{--line:#dae3ef;--ink:#152944;--blue:#174ac6;color:var(--ink);font:15px/1.55 system-ui,sans-serif;min-width:0;padding:20px 0;overflow-wrap:anywhere}
+.desk *{box-sizing:border-box}
+.desk h2,.desk h3{color:var(--ink);font-weight:700;letter-spacing:-.025em;margin:8px 0}
+.desk h2{font-size:clamp(21px,2.5vw,28px)}
+.desk h3{font-size:18px}
+.desk small,.desk time{color:#526782;font-size:13px}
+.desk p{margin:8px 0}
+.desk input,.desk select,.desk button,.desk textarea{border:1px solid #cdd9e8;background:white;color:var(--ink);border-radius:9px;font:inherit;padding:9px 12px;min-width:0;max-width:100%}
+.desk button{cursor:pointer;font-weight:600;font-size:14px}
+.desk button:hover,.desk button.selected{background:#eaf2ff;color:#143d9e}
+.desk button.primary{background:var(--blue);color:white;border-color:transparent}
+.desk button.primary:hover{background:#113c99}
+.desk button:disabled{opacity:.55;cursor:default}
+.desk .rowline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.desk .rowline h2,.desk .rowline h3{margin-right:auto}
+.desk .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px}
+.desk article,.desk .panel{padding:20px;background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+.desk .badgeText{display:inline-block;background:#e8f6f4;color:#006157;padding:4px 10px;border-radius:24px;font-weight:650}
+.desk dialog{width:min(480px,95%);max-height:85vh;border:0;border-radius:18px;padding:24px;color:var(--ink);margin:auto}
+.desk dialog::backdrop{background:#10254880}
+.desk label{display:block;margin-bottom:14px}
+.desk label input{display:block;width:100%;margin:5px 0}
+.desk #notice{color:#066658;min-height:1em}
+.desk #notice.bad,.desk #invalid{color:#ad2639}

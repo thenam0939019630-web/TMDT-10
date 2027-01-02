@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{admin/layouts/default}">
+<head><title>Quản lý nhân viên</title><link rel="stylesheet" href="/css/support.css"></head>
+<body><main layout:fragment="main" class="desk">
+    <div class="rowline"><h2>Quản lý nhân viên</h2><button class="primary" id="create">+ Thêm nhân viên</button></div>
+    <div class="rowline">
+        <input type="search" id="query" placeholder="Tìm theo tên hoặc email" aria-label="Tìm nhân viên">
+        <select id="filter" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="active">Hoạt động</option><option value="locked">Đã khóa</option></select>
+        <a href="/admin/staff/stats">Xem hiệu quả hỗ trợ →</a>
+    </div>
+    <p role="status" id="notice">Đang tải…</p>
+    <section id="directory" class="tiles"></section>
+    <div class="rowline"><button id="prev">Trước</button><span id="page"></span><button id="next">Sau</button></div>
+    <dialog id="editor">
+        <div class="rowline"><h3 id="title"></h3><button id="dismiss" aria-label="Đóng">×</button></div>
+        <form id="fields"></form><div id="history"></div><p id="invalid" role="alert"></p>
+    </dialog>
+    <script src="/js/support-common.js"></script><script src="/js/staff.js"></script>
+</main></body></html>
